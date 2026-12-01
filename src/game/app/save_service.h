@@ -21,6 +21,11 @@ public:
     Result<LoadCandidate>             load_candidate(SaveSlot) const;
     Result<std::vector<SaveSlotInfo>> slots() const;
     Result<void>                      erase(SaveSlot);
+private:
+    ISaveStore* m_store = nullptr; // Borrowed; must outlive this service.
+    const ContentCatalog* m_content = nullptr;
+    //JSONSaveCodec m_codec;
+    //SaveMapper m_mapper;
 };
 
 #endif //PROJECTSKYLAKE_SAVE_SERVICE_H
