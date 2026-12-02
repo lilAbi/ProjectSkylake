@@ -15,6 +15,7 @@ enum class Battle_outcome {
     turn_limit
 };
 
+// Records the battle outcome, participants, turn count, and associated reward table.
 struct BattleResult {
     BattleID                 m_battle;
     Battle_outcome           m_outcome;
@@ -24,6 +25,7 @@ struct BattleResult {
     std::int32_t             m_turns{};
 };
 
+// Reports emitted events, the resulting revision, and any final outcome.
 struct BattleCommandResult {
     BattleID                    m_battle;
     Revision                    m_revision;

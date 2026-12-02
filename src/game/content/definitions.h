@@ -14,6 +14,7 @@
 #include <vector>
 #include <variant>
 
+// Defines a character class and the content used to generate its characters.
 struct CharacterClassDefinition {
     ClassID                   m_id;
     std::string               m_name;
@@ -23,6 +24,7 @@ struct CharacterClassDefinition {
     std::vector<std::int64_t> m_level_thresholds;
 };
 
+// Defines a trait that can influence generated characters.
 struct TraitDefinition {
     TraitID                   m_id;
     std::string               m_name;
@@ -37,6 +39,7 @@ enum class Damage_kind {
     poison
 };
 
+// Defines a damage effect and its scaling parameters.
 struct DamageEffect {
     Damage_kind  m_kind;
     std::int64_t m_base_amount{};
@@ -44,16 +47,19 @@ struct DamageEffect {
     BasisPoints  m_scaling{};
 };
 
+// Defines the amount of healing an ability effect applies.
 struct HealEffect {
     std::int64_t m_base_amount{};
 };
 
+// Defines which status an effect applies and its application parameters.
 struct ApplyStatusEffect {
     StatusID     m_status;
     std::int32_t m_turns{1};
     BasisPoints  m_chance{10'000};
 };
 
+// Defines movement caused by an ability effect.
 struct MoveEffect {
     std::int32_t m_distance{1};
     bool         m_push{true};
@@ -75,6 +81,7 @@ enum class Target_shape {
     line
 };
 
+// Defines the units and positions an ability may target.
 struct TargetingRule {
     Target_relation m_relation;
     Target_shape    m_shape;
@@ -84,6 +91,7 @@ struct TargetingRule {
     bool            m_requires_line_of_sight{true};
 };
 
+// Defines an ability's targeting, costs, and effects.
 struct AbilityDefinition {
     AbilityID                     m_id;
     std::string                   m_name;
@@ -99,6 +107,7 @@ enum class Status_stack_policy {
     stack_and_refresh
 };
 
+// Defines the behavior of a status effect.
 struct StatusDefinition {
     StatusID                      m_id;
     std::string                   m_name;
@@ -108,6 +117,7 @@ struct StatusDefinition {
     std::vector<EffectDefinition> m_turn_start_effects;
 };
 
+// Defines catalog data shared by generated instances of an item.
 struct ItemDefinition {
     ItemDefinitionID          m_id;
     std::string               m_name;
@@ -117,6 +127,7 @@ struct ItemDefinition {
     std::vector<ResourceCost> m_upgrade_costs;
 };
 
+// Defines crafting costs, item outputs, and required unlocks.
 struct RecipeDefinition {
     RecipeID                      m_id;
     ResourceCost                  m_cost;
@@ -124,6 +135,7 @@ struct RecipeDefinition {
     std::vector<UnlockID>         m_required_unlocks;
 };
 
+// Defines a banner's per-pull cost, eligible classes, and required unlocks.
 struct BannerDefinition {
     BannerID              m_id;
     ResourceCost          m_cost_per_summon;
@@ -131,11 +143,13 @@ struct BannerDefinition {
     std::vector<UnlockID> m_required_unlocks;
 };
 
+// Defines a resource type recognized by the content catalog.
 struct ResourceDefinition {
     ResourceID  m_id;
     std::string m_name;
 };
 
+// Defines the shared content for an enemy type.
 struct EnemyDefinition {
     EnemyID                m_id;
     ClassID                m_class_id;
@@ -143,6 +157,7 @@ struct EnemyDefinition {
     std::vector<AbilityID> m_abilities;
 };
 
+// Defines a battlefield layout and its spawn positions.
 struct BattlefieldTemplate {
     BattlefieldID             m_id;
     std::int32_t              m_width{};
@@ -152,12 +167,14 @@ struct BattlefieldTemplate {
     std::vector<GridPosition> m_enemy_spawns;
 };
 
+// Defines the condition a battle objective represents.
 struct ObjectiveDefinition {
     ObjectiveID  m_id;
     std::string  m_kind;
     std::int32_t m_target_count{};
 };
 
+// Defines the content used to assemble a battle encounter.
 struct EncounterDefinition {
     EncounterID              m_id;
     BattlefieldID            m_battlefield;
@@ -166,6 +183,7 @@ struct EncounterDefinition {
     RewardTableID            m_rewards;
 };
 
+// Defines a region and its progression and encounter content.
 struct RegionDefinition {
     RegionID                   m_id;
     FloorNumber                m_first_floor;
@@ -174,6 +192,7 @@ struct RegionDefinition {
     std::vector<EnemyID>       m_enemies;
 };
 
+// Defines the costs and progression of a camp building type.
 struct CampBuildingDefinition {
     BuildingDefinitionID      m_id;
     std::int32_t              m_maximum_level{1};
@@ -183,6 +202,7 @@ struct CampBuildingDefinition {
     std::vector<UnlockID>     m_required_unlocks;
 };
 
+// Defines a resource entry that can be granted by a reward table.
 struct RewardEntry {
     ResourceID    m_resource;
     std::int64_t  m_minimum{};
@@ -190,6 +210,7 @@ struct RewardEntry {
     std::uint64_t m_weight{1};
 };
 
+// Defines an item entry that can be granted by a reward table.
 struct ItemRewardEntry {
     ItemDefinitionID m_definition;
     std::uint64_t    m_weight{1};
@@ -200,6 +221,7 @@ enum class Reward_roll_policy {
     all_entries
 };
 
+// Groups potential resource and item rewards.
 struct RewardTableDefinition {
     RewardTableID                m_id;
     std::vector<RewardEntry>     m_entries;
@@ -210,6 +232,7 @@ struct RewardTableDefinition {
     std::int32_t                 m_item_rolls{};
 };
 
+// Defines an idle activity and its reward parameters.
 struct IdleActivityDefinition {
     IdleActivityID       m_id;
     RewardTableID        m_rewards;

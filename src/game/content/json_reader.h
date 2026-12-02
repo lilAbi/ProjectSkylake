@@ -37,15 +37,19 @@ namespace content::json_detail {
         return result;
     }
 
+    // Identifies types that are not std::vector for JSON decoding.
     template <typename T>
     struct VectorType : std::false_type {};
+    // Identifies std::vector and exposes its element type to the decoder.
     template <typename T>
     struct VectorType<std::vector<T>> : std::true_type {
         using Element = T;
     };
 
+    // Identifies types that are not tagged definition IDs.
     template <typename T>
     struct DefinitionIDType : std::false_type {};
+    // Identifies tagged definition IDs for JSON conversion.
     template <typename Tag>
     struct DefinitionIDType<DefinitionID<Tag>> : std::true_type {};
 
@@ -117,8 +121,10 @@ namespace content::json_detail {
         }
     }
 
+    // Decodes named JSON fields and tracks which keys were consumed for validation.
     class ObjectReader {
     public:
+        // Validates that the JSON value is an object and saves its path for error messages.
         ObjectReader(const Json& value, std::string path, const std::initializer_list<std::string_view> consumed = {})
             : m_value(value), m_path(std::move(path)) {
             if (!m_value.is_object()) {
@@ -129,17 +135,20 @@ namespace content::json_detail {
             }
         }
 
+        // Decodes a required key and reports an error if it is absent.
         template <typename T>
         void required(std::string_view name, T& destination) {
             field(name, destination, true);
         }
 
+        // Decodes a key when present and leaves the destination alone when it is absent.
         template <typename T>
         void optional(std::string_view name, T& destination) {
             field(name, destination, false);
         }
 
         // Call after declaring all fields, including optional fields absent from the JSON.
+        // Rejects keys the decoder did not declare.
         void finish() const {
             for (const auto& [key, ignored] : m_value.items()) {
                 if (std::ranges::find(m_fields, key) == m_fields.end()) {
@@ -149,6 +158,7 @@ namespace content::json_detail {
         }
 
     private:
+        // Looks up a key and records it as handled by the decoder.
         template <typename T>
         void field(std::string_view name, T& destination, const bool required) {
             m_fields.emplace_back(name);

@@ -4,24 +4,31 @@
 #include <string>
 #include <cstdint>
 
+// Wraps a numeric runtime identity and uses a tag to distinguish entity types.
 template <class Tag>
 struct EntityID {
     std::int64_t m_value{};
+    // Compares instances using the declared field order.
     auto         operator<=>(const EntityID&) const = default;
 };
 
+// Wraps a content ID string and uses a tag to distinguish definition types.
 template <class Tag>
 struct DefinitionID {
     std::string m_value;
+    // Compares instances using the declared field order.
     auto        operator<=>(const DefinitionID&) const = default;
 };
 
+// Hashes typed IDs by their underlying values for unordered containers.
 struct IDHash {
+    // Hashes the wrapped ID value.
     template <class Tag>
     std::size_t operator()(const DefinitionID<Tag>& id) const noexcept {
         return std::hash<std::string>{}(id.m_value);
     }
 
+    // Hashes the wrapped ID value.
     template <class Tag>
     std::size_t operator()(const EntityID<Tag>& id) const noexcept {
         return std::hash<std::int64_t>{}(id.m_value);

@@ -25,6 +25,7 @@ enum class Error_code {
     already_completed
 };
 
+// Carries a failure code and a message through the project's result types.
 struct Error {
     Error_code   m_code;
     std::string  m_message;

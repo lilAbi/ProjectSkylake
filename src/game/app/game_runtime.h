@@ -26,36 +26,61 @@
 #include "game/state/game_state.h"
 #include "util/console.hpp"
 
+// Owns the active game state, content catalog, event bus, and application services.
 class GameRuntime {
     friend class SceneCoordinator;
 
 public:
+    // Uses default initialization for the game runtime.
     GameRuntime() = default;
+    // Uses default destruction for the game runtime.
     ~GameRuntime() = default;
 
     //initialize the game runtime
+    // Loads the content manifest and installs the validated catalog.
     Result<void> initialize();
+    // Creates and activates a fresh profile with the requested seed and starting resources.
     Result<void> new_game(const NewGameRequest& new_game_request);
+    // Reserves the entry point for loading a slot. Currently returns success without loading.
     Result<void> load_profile(SaveSlot slot);
+    // Reserves the entry point for saving the active profile. Currently returns success without writing.
     Result<void> save_profile();
+    // Provides the wiring point for a save store. Currently a no-op.
     void         configure_save_store(ISaveStore& store);
+    // On the owner thread, calls the save hook for an active profile and shuts down the event bus.
     Result<void> shutdown();
 
+    // Borrows the runtime's current game state.
     const GameState&             get_state() const;
+    // Borrows the runtime's loaded content catalog.
     const ContentCatalog&        get_content() const;
+    // Provides access to the runtime-owned event bus.
     EventBus&                    get_event_bus();
+    // Provides access to the runtime-owned roster service.
     RosterService&               get_roster_service();
+    // Provides access to the runtime-owned summoning service.
     SummoningService&            get_summoning_service();
+    // Provides access to the runtime-owned equipment service.
     EquipmentService&            get_equipment_service();
+    // Provides access to the runtime-owned character progression service.
     CharacterProgressionService& get_character_progression_service();
+    // Provides access to the runtime-owned crafting service.
     CraftingService&             get_crafting_service();
+    // Provides access to the runtime-owned camp service.
     CampService&                 get_camp_service();
+    // Provides access to the runtime-owned progression service.
     ProgressionService&          get_progression_service();
+    // Provides access to the runtime-owned battle application service.
     BattleApplicationService&    get_battles_service();
+    // Provides access to the runtime-owned idle progression service.
     IdleProgressionService&      get_idle_service();
+    // Provides access to the runtime-owned save service.
     SaveService&                 get_save_service();
+    // Provides access to the runtime-owned navigation coordinator.
     ActivityCoordinator&         get_activities();
+    // Returns the current game-state revision.
     Revision                     get_revision() const noexcept;
+    // Reports whether a profile is active.
     bool                         has_profile() const noexcept;
 
 private:

@@ -14,11 +14,13 @@ struct GameState;
 struct Revision;
 
 // Services borrow this stable context. Never cache references into its containers.
+// Tracks characters reserved by active game activities.
 struct ActivityReservations {
     std::set<CharacterID> m_battle_characters;
     std::set<CharacterID> m_idle_characters;
 };
 
+// Bundles references to shared game state and dependencies used by application services.
 struct ServiceContext {
     GameState&                 m_game_state;
     const ContentCatalog&      m_content_catalog;

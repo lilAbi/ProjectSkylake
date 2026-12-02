@@ -5,6 +5,7 @@
 
 #include <vector>
 
+// Collects loaded definitions by type before they are indexed and validated.
 struct CatalogData {
     std::string                           m_content_version;
     std::vector<CharacterClassDefinition> m_classes;

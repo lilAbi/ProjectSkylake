@@ -7,8 +7,10 @@
 
 #include <cstdint>
 
+// Declares item generation from catalog data and a random stream.
 class ItemGenerator {
 public:
+    // Generates item data for the specified definition using the catalog and supplied stream.
     Result<ItemInstance> generate(ItemID, ItemDefinitionID, std::int32_t tier, const ContentCatalog&, IRandomStream&) const;
 };
 

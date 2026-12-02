@@ -4,6 +4,7 @@
 #include "battle_state.h"
 #include "game/generation/encounter_types.h"
 
+// Captures the initial battle state, generated encounter, and generation metadata.
 struct BattleSnapshot {
     BattleState        m_initial_state;
     GeneratedEncounter m_encounter;

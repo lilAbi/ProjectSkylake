@@ -13,31 +13,37 @@
 #include <vector>
 #include <chrono>
 
+// Holds owned item instances and inventory capacity.
 struct InventoryState {
     std::map<ItemID, ItemInstance> m_items;
     std::int64_t                   m_capacity{100};
 };
 
+// Holds the teams configured in the active profile.
 struct TeamState {
     std::map<TeamID, Team> m_teams;
 };
 
+// Represents a constructed camp building and its current level.
 struct BuildingInstance {
     BuildingID           m_id;
     BuildingDefinitionID m_definition;
     std::int32_t         m_level{1};
 };
 
+// Holds the active profile's camp buildings.
 struct CampState {
     std::map<BuildingID, BuildingInstance> m_buildings;
 };
 
+// Tracks floor completion, region progress, and unlocks.
 struct ProgressionState {
     FloorNumber        m_highest_completed{0};
     RegionID           m_region;
     std::set<UnlockID> m_unlocks;
 };
 
+// Records the team, activity, and timing for an idle assignment.
 struct IdleAssignment {
     IdleAssignmentID         m_id;
     TeamID                   m_team_id;
@@ -45,17 +51,20 @@ struct IdleAssignment {
     std::chrono::sys_seconds m_checkpoint;
 };
 
+// Holds idle assignments and accumulated resources.
 struct IdleProgressionState {
     std::vector<IdleAssignment> m_assignments;
     ResourceBundle              m_pending;
 };
 
+// Identifies the player profile and holds the master random seed.
 struct PlayerProfile {
     std::string m_profile_id;
     std::string m_display_name;
     Seed        m_master_seed;
 };
 
+// Holds the counters used to issue new runtime entity IDs.
 struct IdentityCounters {
     std::int64_t m_next_character{1};
     std::int64_t m_next_item{1};
@@ -66,6 +75,7 @@ struct IdentityCounters {
     std::int64_t m_next_idle_assignment{1};
 };
 
+// Aggregates the active profile's persistent gameplay state.
 struct GameState {
     PlayerProfile                     m_profile{};
     RosterState                       m_roster{};

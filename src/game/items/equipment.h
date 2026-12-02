@@ -20,6 +20,7 @@ enum class Equipment_slot {
     max_equipment_slot_count
 };
 
+// Stores the item IDs assigned to a character's equipment slots.
 struct Equipment {
     std::map<Equipment_slot, ItemID> m_slots;
 };

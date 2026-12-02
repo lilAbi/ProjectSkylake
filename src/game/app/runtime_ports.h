@@ -9,6 +9,7 @@ class ISaveStore;
 class MigrationRegistry;
 class SaveMapper;
 
+// Collects the external dependencies available to the game runtime.
 struct RuntimePorts {
     IContentSource&            m_content;
     ISaveStore&                m_saves;

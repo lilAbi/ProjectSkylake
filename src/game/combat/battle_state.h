@@ -10,6 +10,7 @@
 #include <optional>
 #include <vector>
 
+// Tracks a status effect currently applied to a combatant.
 struct StatusInstance {
     StatusID     m_definition;
     CombatantID  m_source;
@@ -17,6 +18,7 @@ struct StatusInstance {
     std::int32_t m_stacks{1};
 };
 
+// Represents a unit's mutable state within a battle.
 struct Combatant {
     CombatantID                       m_id;
     std::optional<CharacterID>        m_persistent_character;
@@ -37,12 +39,14 @@ enum class Battle_phase {
     finished
 };
 
+// Tracks the current objective and its progress within a battle.
 struct ObjectiveState {
     ObjectiveID  m_definition;
     std::int32_t m_progress{};
     bool         m_completed{};
 };
 
+// Holds the battlefield, combatants, turn information, and objective state.
 struct BattleState {
     BattleID                    m_id;
     Revision                    m_revision;

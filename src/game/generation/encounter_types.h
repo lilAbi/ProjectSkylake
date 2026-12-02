@@ -8,6 +8,7 @@
 
 #include <vector>
 
+// Specifies the floor, region, tier, and generation metadata for an encounter.
 struct EncounterGenerationRequest {
     FloorNumber        m_floor;
     RegionID           m_region;
@@ -15,12 +16,14 @@ struct EncounterGenerationRequest {
     GenerationMetadata m_metadata;
 };
 
+// Pairs an enemy definition with its starting position and stats.
 struct EnemySpawn {
     EnemyID      m_definition;
     GridPosition m_position;
     StatBlock    m_stats;
 };
 
+// Carries the selected encounter definition, initial spawns, and generation metadata.
 struct GeneratedEncounter {
     EncounterDefinition     m_definition;
     FloorNumber             m_floor;

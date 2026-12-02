@@ -9,6 +9,7 @@
 
 #include <map>
 
+// Stores the character instances owned by the active profile.
 struct RosterState {
     std::map<CharacterID, CharacterInstance> m_characters;
 };

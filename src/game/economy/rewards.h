@@ -6,6 +6,7 @@
 
 #include <vector>
 
+// Records rewards granted for an activity and the associated receipt identity.
 struct RewardReceipt {
     ReceiptID                           m_id;
     BattleID                            m_battle;
@@ -14,6 +15,7 @@ struct RewardReceipt {
     std::vector<ItemID>                 m_items;
 };
 
+// Groups resources, character experience, and generated items awarded together.
 struct RewardBundle {
     ResourceBundle                      m_resources;
     std::map<CharacterID, std::int64_t> m_experience;

@@ -7,9 +7,12 @@
 #include <memory>
 #include <vector>
 
+// Owns registered migration steps and applies them in schema-version order.
 class MigrationRegistry {
 public:
+    // Registers a migration step keyed by its source schema version.
     Result<void>         add(std::unique_ptr<SaveMigration>);
+    // Applies registered steps until the document reaches the current schema.
     Result<SaveDocument> migrate_to_current(SaveDocument) const;
 
 private:

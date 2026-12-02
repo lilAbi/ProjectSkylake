@@ -12,29 +12,40 @@
 
 #include <memory>
 
+// Owns the game runtime and wires it into the Godot main scene at startup.
 class GameApplication : public godot::Node {
     GDCLASS(GameApplication, godot::Node)
 
 public:
+    // Uses default initialization for the game application.
     GameApplication() = default;
+    // Uses default destruction for the game application.
     ~GameApplication() override = default;
 
 protected:
+    // Provides the Godot binding hook. No bindings are registered here yet.
     static void _bind_methods();
 
 private:
+    // Resolves the main scene's controllers and debug root.
     inline void get_godot_objects();
+    // Provides a placeholder for connections on the main scene.
     inline void bind_signals();
 
 public:
+    // Creates and initializes the game runtime when the node enters the tree.
     void _enter_tree() override;
+    // Releases the owned game runtime when leaving the tree.
     void _exit_tree() override;
+    // Resolves scene dependencies, wires the coordinator, and starts the game outside the editor.
     void _ready() override;
     //run startup processes
+    // Configures debug tooling and shows the title scene.
     void start_game();
 
 private:
 
+    // Supplies the loaded catalog to the debug browser in debug mode.
     void configure_debug();
 
     //void configure__

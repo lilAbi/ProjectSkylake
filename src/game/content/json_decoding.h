@@ -18,6 +18,7 @@ namespace content::json_detail {
     inline constexpr std::size_t max_definitions = 100'000;
     inline constexpr int         max_json_depth = 64;
 
+    // Carries the decoded content version and source file references.
     struct Manifest {
         std::string              m_content_version;
         std::vector<std::string> m_sources; // Resolved paths, checked for duplicates and self-reference.

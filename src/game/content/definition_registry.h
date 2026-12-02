@@ -29,13 +29,17 @@ inline bool valid_definition_id(std::string_view id) {
     );
 }
 
+// Stores one definition type in ID order with an index for typed lookup.
 template <typename Definition>
 class DefinitionRegistry {
 public:
     using ID = decltype(std::declval<Definition>().m_id);
 
+    // Sorts the definitions and rejects malformed or duplicate IDs while building the index.
     [[nodiscard]] static Result<DefinitionRegistry> build(std::vector<Definition> definitions, std::string_view kind);
+    // Returns a pointer to the indexed definition or nullptr when the ID is absent.
     [[nodiscard]] const Definition*                 find(const ID& id) const;
+    // Borrows the definitions in sorted ID order.
     [[nodiscard]] std::span<const Definition>       all() const noexcept;
 
 private:

@@ -6,6 +6,7 @@
 #include <optional>
 #include <vector>
 
+// Stores a named team's identity and member slots.
 struct Team {
     TeamID                                  m_id;
     std::string                             m_name;
