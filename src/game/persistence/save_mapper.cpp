@@ -1,18 +1,18 @@
 #include "save_mapper.h"
 
 struct GameState;
-Result<SaveGameDTO> SaveMapper::to_dto(const GameState& state, const ContentCatalog& content) {
+Result<SaveGameDTO> SaveMapper::to_dto(const GameState& game_state, const ContentCatalog& content_catalog) {
     try {
-        this->validate_state(state, content);
+        this->validate_state(game_state, content_catalog);
         SaveGameDTO dto;
-        dto.m_content_version = content.content_version();
+        dto.m_content_version = content_catalog.content_version();
         dto.m_saved_at_unix_seconds = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now()).time_since_epoch().count();
         dto.m_player = {
-            .m_profile_id = state.m_profile.m_profile_id,
-            .m_display_name = state.m_profile.m_display_name,
-            .m_master_seed_hex = this->hex_seed(state.m_profile.m_master_seed)
+            .m_profile_id = game_state.m_profile.m_profile_id,
+            .m_display_name = game_state.m_profile.m_display_name,
+            .m_master_seed_hex = this->hex_seed(game_state.m_profile.m_master_seed)
         };
-        for (const auto& [id, character] : state.m_roster.m_characters) {
+        for (const auto& [id, character] : game_state.m_roster.m_characters) {
             CharacterDTO item;
             item.m_id = id.m_value;
             item.m_display_name = character.m_generated.m_display_name;
@@ -47,15 +47,19 @@ Result<SaveGameDTO> SaveMapper::to_dto(const GameState& state, const ContentCata
             item.m_generation = this->pack_generation(character.m_generated.m_generation);
             dto.m_roster.m_characters.push_back(std::move(item));
         }
-        for (const auto& [id, team] : state.m_teams.m_teams) {
-            TeamDTO item{id.m_value, team.m_name, {}};
+        for (const auto& [id, team] : game_state.m_teams.m_teams) {
+            TeamDTO item{
+                .m_id = id.m_value,
+                .m_name = team.m_name,
+                .m_slots = {}
+            };
             for (const auto& member : team.m_slots) {
                 item.m_slots.push_back(member ? std::optional<std::int64_t>{member->m_value} : std::nullopt);
             }
             dto.m_roster.m_teams.push_back(std::move(item));
         }
-        dto.m_inventory.m_capacity = state.m_inventory.m_capacity;
-        for (const auto& [id, item] : state.m_inventory.m_items) {
+        dto.m_inventory.m_capacity = game_state.m_inventory.m_capacity;
+        for (const auto& [id, item] : game_state.m_inventory.m_items) {
             ItemDTO saved{
                 .m_id = id.m_value,
                 .m_definition = item.m_definition.m_value,
@@ -68,8 +72,8 @@ Result<SaveGameDTO> SaveMapper::to_dto(const GameState& state, const ContentCata
             }
             dto.m_inventory.m_items.push_back(std::move(saved));
         }
-        dto.m_wallet.m_balances = pack_resources(state.m_wallet.get_snapshot());
-        for (const auto& [id, building] : state.m_camp.m_buildings) {
+        dto.m_wallet.m_balances = pack_resources(game_state.m_wallet.get_snapshot());
+        for (const auto& [id, building] : game_state.m_camp.m_buildings) {
             dto.m_camp.m_buildings.push_back(
                 BuildingDTO{
                     .m_id = id.m_value,
@@ -78,12 +82,12 @@ Result<SaveGameDTO> SaveMapper::to_dto(const GameState& state, const ContentCata
                 }
             );
         }
-        dto.m_progression.m_highest_completed = state.m_progression.m_highest_completed.m_value;
-        dto.m_progression.m_region = state.m_progression.m_region.m_value;
-        for (const auto& unlock : state.m_progression.m_unlocks) {
+        dto.m_progression.m_highest_completed = game_state.m_progression.m_highest_completed.m_value;
+        dto.m_progression.m_region = game_state.m_progression.m_region.m_value;
+        for (const auto& unlock : game_state.m_progression.m_unlocks) {
             dto.m_progression.m_unlocks.push_back(unlock.m_value);
         }
-        for (const auto& assignment : state.m_idle.m_assignments) {
+        for (const auto& assignment : game_state.m_idle.m_assignments) {
             dto.m_idle.m_assignments.push_back(
                 IdleAssignmentDTO{
                     .m_id = assignment.m_id.m_value,
@@ -93,14 +97,25 @@ Result<SaveGameDTO> SaveMapper::to_dto(const GameState& state, const ContentCata
                 }
             );
         }
-        dto.m_idle.m_pending = pack_resources(state.m_idle.m_pending);
-        const auto& c = state.m_identities;
+        dto.m_idle.m_pending = pack_resources(game_state.m_idle.m_pending);
+        const auto& identity_counter = game_state.m_identities;
         dto.m_identities = {
-            .m_next_character = c.m_next_character,
-            .m_next_item = c.m_next_item,
-            .m_next_team = c.m_next_team, .m_next_building = c.m_next_building, .m_next_battle = c.m_next_battle, .m_next_receipt = c.m_next_receipt, .m_next_idle_assignment = c.m_next_idle_assignment};
-        for (const auto& [battle, receipt] : state.m_settled_battles) {
-            RewardReceiptDTO item{receipt.m_id.m_value, battle.m_value, pack_resources(receipt.m_resources), {}, {}};
+            .m_next_character = identity_counter.m_next_character,
+            .m_next_item = identity_counter.m_next_item,
+            .m_next_team = identity_counter.m_next_team,
+            .m_next_building = identity_counter.m_next_building,
+            .m_next_battle = identity_counter.m_next_battle,
+            .m_next_receipt = identity_counter.m_next_receipt,
+            .m_next_idle_assignment = identity_counter.m_next_idle_assignment
+        };
+        for (const auto& [battle, receipt] : game_state.m_settled_battles) {
+            RewardReceiptDTO item{
+                .m_id = receipt.m_id.m_value,
+                .m_battle = battle.m_value,
+                .m_resources = this->pack_resources(receipt.m_resources),
+                .m_experience = {},
+                .m_items = {}
+            };
             for (const auto& [id, amount] : receipt.m_experience) {
                 item.m_experience.emplace(id.m_value, amount);
             }
@@ -115,7 +130,140 @@ Result<SaveGameDTO> SaveMapper::to_dto(const GameState& state, const ContentCata
     }
 }
 
-Result<GameState> SaveMapper::from_dto(const SaveGameDTO&, const ContentCatalog&) const {
+Result<GameState> SaveMapper::from_dto(const SaveGameDTO& dto, const ContentCatalog& content_catalog) {
+    try {
+        if (dto.m_schema_version != 1 || dto.m_content_version != content_catalog.content_version()) {
+            return Error{
+                .m_code = Error_code::unsupported_version,
+                .m_message = "Save schema/content version differs; a migration is required."
+            };
+        }
+        GameState state;
+        state.m_profile = {
+            .m_profile_id = dto.m_player.m_profile_id,
+            .m_display_name = dto.m_player.m_display_name,
+            .m_master_seed = this->parse_seed(dto.m_player.m_master_seed_hex)
+        };
+        for (const auto& saved : dto.m_roster.m_characters) {
+            CharacterInstance character_instance;
+            character_instance.m_id = CharacterID{saved.m_id};
+            character_instance.m_generated.m_class_id = ClassID{saved.m_class_id};
+            character_instance.m_generated.m_display_name = saved.m_display_name;
+            this->require(saved.m_rolled_stats.size() == stat_names.size(), "Missing or extra saved stats.");
+            for (const auto& [name, amount] : saved.m_rolled_stats) {
+                character_instance.m_generated.m_rolled_stats.m_values[index_of(stat_names, name)] = amount;
+            }
+            for (const auto& trait : saved.m_traits) {
+                character_instance.m_generated.m_traits.push_back(TraitID{trait});
+            }
+            for (const auto& saved_node : saved.m_skill_nodes) {
+                SkillNode node{
+                    .m_id = SkillNodeID{saved_node.m_id},
+                    .m_ability = AbilityID{saved_node.m_ability},
+                    .m_prerequisites = {},
+                    .m_point_cost = saved_node.m_point_cost
+                };
+                for (const auto prerequisite : saved_node.m_prerequisites) {
+                    node.m_prerequisites.push_back(SkillNodeID{prerequisite});
+                }
+                character_instance.m_generated.m_skill_tree.m_nodes.push_back(std::move(node));
+            }
+            for (const auto node : saved.m_unlocked_skills) {
+                this->require(character_instance.m_progression.m_skills.m_unlocked.insert(SkillNodeID{node}).second, "Duplicate unlocked skill.");
+            }
+            character_instance.m_progression.m_skills.m_available_points = saved.m_available_skill_points;
+            character_instance.m_progression.m_level = saved.m_level;
+            character_instance.m_progression.m_experience = saved.m_experience;
+            for (const auto& [slot, id] : saved.m_equipment) {
+                character_instance.m_equipment.m_slots.emplace(static_cast<Equipment_slot>(index_of(slot_names, slot)), ItemID{id});
+            }
+            character_instance.m_generated.m_generation = this->unpack_generation(saved.m_generation);
+            const auto id = character_instance.m_id;
+            this->require(state.m_roster.m_characters.emplace(id, std::move(character_instance)).second, "Duplicate character ID.");
+        }
+        for (const auto& saved : dto.m_roster.m_teams) {
+            Team team{TeamID{saved.m_id}, saved.m_name, {}};
+            for (const auto& member : saved.m_slots) {
+                team.m_slots.push_back(member ? std::optional<CharacterID>{CharacterID{*member}} : std::nullopt);
+            }
+            const auto id = team.m_id;
+            this->require(state.m_teams.m_teams.emplace(id, std::move(team)).second, "Duplicate team ID.");
+        }
+        state.m_inventory.m_capacity = dto.m_inventory.m_capacity;
+        for (const auto& saved : dto.m_inventory.m_items) {
+            ItemInstance item{
+                .m_id = ItemID{saved.m_id},
+                .m_definition = ItemDefinitionID{saved.m_definition},
+                .m_level = saved.m_level,
+                .m_affixes = {},
+                .m_generation = this->unpack_generation(saved.m_generation)
+            };
+            for (const auto& modifier : saved.m_affixes) {
+                item.m_affixes.push_back(this->unpack_modifier(modifier));
+            }
+            const auto id = item.m_id;
+            this->require(state.m_inventory.m_items.emplace(id, std::move(item)).second, "Duplicate item ID.");
+        }
+        auto wallet = ResourceWallet::create_wallet(unpack_resources(dto.m_wallet.m_balances));
+        this->require(std::holds_alternative<ResourceWallet>(wallet), "Invalid saved wallet.");
+        state.m_wallet = std::get<ResourceWallet>(std::move(wallet));
+        for (const auto& saved : dto.m_camp.m_buildings) {
+            const BuildingID id{saved.m_id};
+            this->require(
+                state.m_camp.m_buildings.emplace(id, BuildingInstance{id, BuildingDefinitionID{saved.m_definition}, saved.m_level}).second,
+                "Duplicate building ID."
+            );
+        }
+        state.m_progression.m_highest_completed = FloorNumber{dto.m_progression.m_highest_completed};
+        state.m_progression.m_region = RegionID{dto.m_progression.m_region};
+        for (const auto& unlock : dto.m_progression.m_unlocks) {
+            this->require(state.m_progression.m_unlocks.insert(UnlockID{unlock}).second, "Duplicate saved unlock.");
+        }
+        for (const auto& saved : dto.m_idle.m_assignments) {
+            state.m_idle.m_assignments.push_back(
+                IdleAssignment{
+                    .m_id = IdleAssignmentID{saved.m_id},
+                    .m_team_id = TeamID{saved.m_team},
+                    .m_activity = IdleActivityID{
+                        saved.m_activity
+                    },
+                    .m_checkpoint = std::chrono::sys_seconds{std::chrono::seconds{saved.m_checkpoint_unix_seconds}}
+                }
+            );
+        }
+        state.m_idle.m_pending = this->unpack_resources(dto.m_idle.m_pending);
+        const auto& identity_counter = dto.m_identities;
+        state.m_identities = {
+            identity_counter.m_next_character,
+            identity_counter.m_next_item,
+            identity_counter.m_next_team,
+            identity_counter.m_next_building,
+            identity_counter.m_next_battle,
+            identity_counter.m_next_receipt,
+            identity_counter.m_next_idle_assignment
+        };
+        for (const auto& saved : dto.m_reward_receipts) {
+            RewardReceipt receipt{
+                .m_id = ReceiptID{saved.m_id},
+                .m_battle = BattleID{saved.m_battle},
+                .m_resources = this->unpack_resources(saved.m_resources),
+                .m_experience = {},
+                .m_items = {}
+            };
+            for (const auto& [id, amount] : saved.m_experience) {
+                receipt.m_experience.emplace(CharacterID{id}, amount);
+            }
+            for (const auto id : saved.m_items) {
+                receipt.m_items.push_back(ItemID{id});
+            }
+            const auto battle = receipt.m_battle;
+            this->require(state.m_settled_battles.emplace(battle, std::move(receipt)).second, "Duplicate settled battle.");
+        }
+        this->validate_state(state, content_catalog);
+        return state;
+    } catch (const Error& error) {
+        return error;
+    }
 }
 
 void SaveMapper::require(bool condition, const char* message) {

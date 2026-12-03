@@ -10,9 +10,9 @@
 class SaveMapper {
 public:
     // Validates and maps game state into the persistence DTO.
-    Result<SaveGameDTO> to_dto(const GameState&, const ContentCatalog&);
+    Result<SaveGameDTO> to_dto(const GameState& game_state, const ContentCatalog& content_catalog);
     // Reconstructs and validates game state from the persistence DTO.
-    Result<GameState>   from_dto(const SaveGameDTO&, const ContentCatalog&);
+    Result<GameState>   from_dto(const SaveGameDTO& dto, const ContentCatalog& content_catalog);
 
 private:
     // Throws with the supplied message when a mapping invariant fails.

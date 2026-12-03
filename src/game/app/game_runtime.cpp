@@ -66,7 +66,13 @@ Result<void> GameRuntime::load_profile(SaveSlot) {
 
 Result<void> GameRuntime::save_profile() {
     //todo: implement save
-    return std::monostate{};
+    if (!m_event_bus.is_owner_thread() || !m_profile_active || m_event_bus.is_shutting_down()) {
+        return Error{
+            .m_code = Error_code::not_configured,
+            .m_message = "No live profile available to save on this thread."
+        };
+    }
+    return m_saves_service.save(m_slot, m_game_state);
 }
 
 void GameRuntime::configure_save_store(ISaveStore& store) {

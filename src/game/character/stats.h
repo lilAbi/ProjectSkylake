@@ -25,7 +25,7 @@ enum class Stat_type : std::size_t {
 struct StatBlock {
     std::array<std::int64_t, static_cast<std::size_t>(Stat_type::stat_type_count)> m_values{};
     // Reads the value for the specified stat.
-    std::int64_t                                                                   get(Stat_type stat) const;
+    [[nodiscard]] std::int64_t get(Stat_type stat) const;
 };
 
 enum class Modifier_operation {
