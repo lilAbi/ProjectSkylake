@@ -3,7 +3,7 @@
 #include <map>
 #include <queue>
 
-Result<void> SkillTree::validate() {
+Result<void> SkillTree::validate() const {
     std::map<SkillNodeID, std::size_t> incoming;
     std::map<SkillNodeID, std::vector<SkillNodeID>> outgoing;
     for (const auto& node : m_nodes) {

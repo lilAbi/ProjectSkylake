@@ -18,7 +18,7 @@ struct SkillNode {
 struct SkillTree {
     std::vector<SkillNode> m_nodes;
     // Checks the skill tree's node IDs and prerequisite relationships.
-    Result<void>           validate();
+    Result<void>           validate() const;
 };
 
 // Tracks unlocked skill nodes and available skill points.
