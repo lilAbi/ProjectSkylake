@@ -95,7 +95,10 @@ Result<SaveGameDTO> SaveMapper::to_dto(const GameState& state, const ContentCata
         }
         dto.m_idle.m_pending = pack_resources(state.m_idle.m_pending);
         const auto& c = state.m_identities;
-        dto.m_identities = {c.m_next_character, c.m_next_item, c.m_next_team, c.m_next_building, c.m_next_battle, c.m_next_receipt, c.m_next_idle_assignment};
+        dto.m_identities = {
+            .m_next_character = c.m_next_character,
+            .m_next_item = c.m_next_item,
+            .m_next_team = c.m_next_team, .m_next_building = c.m_next_building, .m_next_battle = c.m_next_battle, .m_next_receipt = c.m_next_receipt, .m_next_idle_assignment = c.m_next_idle_assignment};
         for (const auto& [battle, receipt] : state.m_settled_battles) {
             RewardReceiptDTO item{receipt.m_id.m_value, battle.m_value, pack_resources(receipt.m_resources), {}, {}};
             for (const auto& [id, amount] : receipt.m_experience) {

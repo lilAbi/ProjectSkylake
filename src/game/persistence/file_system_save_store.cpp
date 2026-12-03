@@ -1,6 +1,12 @@
 #include "file_system_save_store.h"
 
 #include <fstream>
+#ifdef _WIN32
+    #ifndef NOMINMAX
+        #define NOMINMAX
+    #endif
+    #include <windows.h>
+#endif
 
 Result<std::vector<std::byte>> FilesystemSaveStore::read(const SaveSlot slot) {
     //validate save slot
