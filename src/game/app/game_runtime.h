@@ -48,7 +48,7 @@ public:
     Result<void> shutdown();
 
     // Borrows the runtime's current game state.
-    const GameState& get_state() const;
+    const GameState& get_game_state() const;
     // Borrows the runtime's loaded content catalog.
     const ContentCatalog& get_content_catalog() const;
     // Provides access to the runtime-owned event bus.

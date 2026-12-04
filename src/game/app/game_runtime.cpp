@@ -126,7 +126,7 @@ Result<void> GameRuntime::shutdown() {
     return saved_result;
 }
 
-const GameState& GameRuntime::get_state() const {
+const GameState& GameRuntime::get_game_state() const {
     return m_game_state;
 }
 

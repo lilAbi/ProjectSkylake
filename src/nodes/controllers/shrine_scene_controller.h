@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/content/catalog.h"
 #include "game/core/ids.h"
 #include "game/core/types.h"
 #include "game/event/event_bus.h"
@@ -61,8 +62,9 @@ private:
     void pull(std::int32_t count);
     // Reserves the hook for refreshing the shrine UI from current game state.
     void refresh();
-    // Declares lookup of a shrine label by its scene-unique name.
-    godot::Label* label(const char* unique_name) const;
+
+private:
+    std::string resource_cost_text(const ResourceBundle& resources, const ContentCatalog& content_catalog);
 
 private:
     Logger* m_logger = Logger::get();
@@ -80,7 +82,7 @@ private:
     godot::Label*       m_stage_title_label = nullptr;
     godot::TextureRect* m_character_preview = nullptr;
     godot::Label*       m_preview_place_holder_label = nullptr;
-    godot::Label*       m_stage_subtitle = nullptr;
+    godot::Label*       m_stage_subtitle_label = nullptr;
     godot::Label*       m_character_name_label = nullptr;
     godot::Label*       m_character_class_label = nullptr;
     godot::Label*       m_vitality_label = nullptr;
@@ -94,6 +96,7 @@ private:
     godot::Label*       m_drawback_name_label = nullptr;
     godot::Label*       m_drawback_description_label = nullptr;
     godot::Label*       m_growth_label = nullptr;
+    godot::Label*       m_cost_label = nullptr;
     godot::Label*       m_status_message_label = nullptr;
     BannerID                   m_banner;
     std::optional<CharacterID> m_last_character;
