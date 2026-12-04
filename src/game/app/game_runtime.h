@@ -33,11 +33,9 @@ class GameRuntime {
 
 public:
     // Uses default initialization for the game runtime.
-    GameRuntime();
+    GameRuntime() = default;
     // Uses default destruction for the game runtime.
     ~GameRuntime() = default;
-
-    //initialize the game runtime
     // Loads the content manifest and installs the validated catalog.
     Result<void> initialize();
     // Creates and activates a fresh profile with the requested seed and starting resources.
@@ -85,7 +83,7 @@ public:
 private:
     Logger*                              m_logger = Logger::get();
     EventBus                             m_event_bus{};
-    std::unique_ptr<FilesystemSaveStore> m_save_store{};
+    std::unique_ptr<FilesystemSaveStore> m_save_store = std::make_unique<FilesystemSaveStore>();
     ContentCatalog                       m_content_catalog{};
     RandomStreamFactory                  m_rng{};
     GameState                            m_game_state{};

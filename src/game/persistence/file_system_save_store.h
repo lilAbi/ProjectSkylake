@@ -10,8 +10,9 @@
 // Stores save slots as files under the configured save directory.
 class FilesystemSaveStore final : public ISaveStore {
 public:
+    FilesystemSaveStore();
     // Stores the directory used for all slot paths.
-    explicit FilesystemSaveStore(std::filesystem::path directory) : m_directory(std::move(directory)) {}
+    //explicit FilesystemSaveStore(std::filesystem::path directory) : m_directory(std::move(directory)) {}
     // Reads the byte buffer stored in the specified slot.
     Result<std::vector<std::byte>> read(SaveSlot slot) override;
     // Writes the supplied bytes and replaces the previous value of the slot.

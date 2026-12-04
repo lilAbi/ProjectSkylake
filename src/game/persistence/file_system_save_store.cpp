@@ -1,5 +1,7 @@
 #include "file_system_save_store.h"
 
+#include "godot_cpp/classes/project_settings.hpp"
+
 #include <fstream>
 #ifdef _WIN32
     #ifndef NOMINMAX
@@ -7,6 +9,11 @@
     #endif
     #include <windows.h>
 #endif
+
+FilesystemSaveStore::FilesystemSaveStore() {
+    const auto directory = godot::ProjectSettings::get_singleton()->globalize_path("user://saves").utf8();
+    m_directory = std::filesystem::path(directory.ptr());
+}
 
 Result<std::vector<std::byte>> FilesystemSaveStore::read(const SaveSlot slot) {
     //validate save slot

@@ -3,11 +3,6 @@
 #include "game/content/json_content_source.h"
 #include "godot_cpp/classes/project_settings.hpp"
 
-GameRuntime::GameRuntime() {
-    const auto directory = godot::ProjectSettings::get_singleton()->globalize_path("user://saves").utf8();
-    m_save_store = std::make_unique<FilesystemSaveStore>(std::filesystem::path(directory.ptr()));
-}
-
 Result<void> GameRuntime::initialize() {
     m_logger->print("[GameRuntime] {}() called", __FUNCTION__);
     // load and extract pre-defined game content data from manifest file
