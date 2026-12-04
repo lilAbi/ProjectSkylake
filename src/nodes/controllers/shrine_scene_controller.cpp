@@ -14,6 +14,9 @@ void ShrineSceneController::_bind_methods() {
 void ShrineSceneController::get_godot_objects() {
     //core::labels::node::Shrine::BackButton
     m_back_button = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::Shrine::BackButton));
+    m_summon_button = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::Shrine::SummonButton));
+    m_multi_summon_button = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::Shrine::MultiSummonButton));
+    m_save_button = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::Shrine::SaveButton));
 }
 
 void ShrineSceneController::bind_signals() {
@@ -28,6 +31,16 @@ void ShrineSceneController::_ready() {
     this->get_godot_objects();
     //bind respective signals to callback functions
     this->bind_signals();
+}
+
+void ShrineSceneController::_process(double delta) {
+    if (!core::Engine::is_editor_active() && m_runtime) {
+        this->refresh();
+    }
+}
+
+void ShrineSceneController::_exit_tree() {
+    m_roster_subscription.disconnect();
 }
 
 void ShrineSceneController::configure(GameRuntime& runtime) {

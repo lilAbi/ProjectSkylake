@@ -129,7 +129,7 @@ namespace core::inline labels {
 
         namespace Shrine {
             constexpr inline auto BackButton{"%BackButton"};
-            constexpr inline auto KeepButton{"%KeepButton"};
+            constexpr inline auto SaveButton{"%SaveButton"};
             constexpr inline auto SummonButton{"%SummonButton"};
             constexpr inline auto MultiSummonButton{"%SummonButton"};
         }

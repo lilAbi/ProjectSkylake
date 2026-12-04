@@ -38,6 +38,11 @@ private:
 public:
     // Resolves scene nodes and connects signals when the scene is ready at runtime.
     void _ready() override;
+    // void update on screen visuals
+    void _process(double delta) override;
+    // disconnect
+    void _exit_tree() override;
+
 
 public:
     // Borrows the runtime's summoning and roster services for shrine actions.
@@ -67,7 +72,7 @@ private:
     godot::Button*             m_back_button = nullptr;
     godot::Button*             m_summon_button = nullptr;
     godot::Button*             m_multi_summon_button = nullptr;
-    godot::Button*             m_save_game_button = nullptr;
+    godot::Button*             m_save_button = nullptr;
     BannerID                   m_banner;
     std::optional<CharacterID> m_last_character;
     Revision                   m_displayed_revision{-1};
