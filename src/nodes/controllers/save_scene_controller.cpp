@@ -43,7 +43,6 @@ void SaveSceneController::configure(GameRuntime& runtime) {
 
 void SaveSceneController::load_slot(const std::int32_t slot) {
     m_logger->print("[SaveSceneController] {}() called", __FUNCTION__);
-    /*
     const auto loaded = m_runtime->load_profile(SaveSlot{slot});
     if (const auto* error = std::get_if<Error>(&loaded)) {
         if (m_status) {
@@ -51,7 +50,6 @@ void SaveSceneController::load_slot(const std::int32_t slot) {
         }
         return;
     }
-    */
     this->emit_signal(core::labels::signal::SaveSceneController::start_game_requested);
 }
 

@@ -18,11 +18,3 @@ Result<void> check_service_mutation(const ServiceContext& context) {
     }
     return std::monostate{};
 }
-
-[[nodiscard]] bool notify_on_roster_changed(const ServiceContext& context) noexcept {
-    try {
-        return context.m_events.post(RosterChanged{.m_revision = context.m_revision}) == Post_result::posted;
-    } catch (...) {
-        return false;
-    }
-}

@@ -1,8 +1,12 @@
 #include "game_runtime.h"
 
 #include "game/content/json_content_source.h"
+#include "godot_cpp/classes/project_settings.hpp"
 
-#include <random>
+GameRuntime::GameRuntime() {
+    const auto directory = godot::ProjectSettings::get_singleton()->globalize_path("user://saves").utf8();
+    m_save_store = std::make_unique<FilesystemSaveStore>(std::filesystem::path(directory.ptr()));
+}
 
 Result<void> GameRuntime::initialize() {
     m_logger->print("[GameRuntime] {}() called", __FUNCTION__);
@@ -58,26 +62,56 @@ Result<void> GameRuntime::new_game(const NewGameRequest& new_game_request) {
     return std::monostate{};
 }
 
-Result<void> GameRuntime::load_profile(SaveSlot) {
+Result<void> GameRuntime::load_profile(SaveSlot slot) {
     m_logger->print("[GameRuntime] {}() called", __FUNCTION__);
-    //load previous saved game file
+    if (!m_initialized || !m_event_bus.is_owner_thread() || m_event_bus.is_shutting_down()) {
+        return Error{
+            .m_code = Error_code::not_configured,
+            .m_message = "Initialize the runtime before loading, on its owner thread."
+        };
+    }
+    if (!m_reservations.m_battle_characters.empty()) {
+        return Error{
+            .m_code = Error_code::busy,
+            .m_message = "Finish the active battle before loading."
+        };
+    }
+    if (m_revision.m_value == std::numeric_limits<std::int64_t>::max()) {
+        return Error{
+            .m_code = Error_code::overflow,
+            .m_message = "Session revision exhausted."
+        };
+    }
+    auto loaded = m_saves_service.load_candidate(slot);
+    if (const auto* error = std::get_if<Error>(&loaded)) {
+        return *error;
+    }
+    auto candidate = std::get<LoadCandidate>(std::move(loaded));
+    ActivityReservations reservations;
+    for (const auto& assignment : candidate.m_state.m_idle.m_assignments) {
+        for (const auto& id : candidate.m_state.m_teams.m_teams.at(assignment.m_team_id).m_slots) {
+            if (id) {
+                reservations.m_idle_characters.insert(*id);
+            }
+        }
+    }
+    m_game_state = std::move(candidate.m_state);
+    m_reservations = std::move(reservations);
+    m_slot = slot;
+    m_profile_active = true;
+    ++m_revision.m_value;
+    (void)notify_on_roster_changed(m_context);
     return std::monostate{};
 }
 
 Result<void> GameRuntime::save_profile() {
-    //todo: implement save
     if (!m_event_bus.is_owner_thread() || !m_profile_active || m_event_bus.is_shutting_down()) {
         return Error{
             .m_code = Error_code::not_configured,
             .m_message = "No live profile available to save on this thread."
         };
     }
-    //return m_saves_service.save(m_slot, m_game_state);
-    return std::monostate{};
-}
-
-void GameRuntime::configure_save_store(ISaveStore& store) {
-    //m_saves_service.configure(store, m_content_catalog);
+    return m_saves_service.save(m_slot, m_game_state);
 }
 
 Result<void> GameRuntime::shutdown() {

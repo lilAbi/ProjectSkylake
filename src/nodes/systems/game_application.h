@@ -39,6 +39,8 @@ public:
     void _exit_tree() override;
     // Resolves scene dependencies, wires the coordinator, and starts the game outside the editor.
     void _ready() override;
+    // process the game event bus
+    void _process(double delta) override;
     //run startup processes
     // Configures debug tooling and shows the title scene.
     void start_game();

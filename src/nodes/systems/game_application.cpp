@@ -55,6 +55,20 @@ void GameApplication::_ready() {
     m_logger->print("[GameApplication] Passed GameRuntime object to SceneCoordinator");
 }
 
+void GameApplication::_process(double delta) {
+    if (!m_runtime || core::Engine::is_editor_active()) {
+        return;
+    }
+    try {
+        const auto stats = m_runtime->get_event_bus().dispatch_pending(256);
+        (void)stats;
+    } catch (const std::exception& error) {
+        m_logger->error("[GameApplication] Event callback failed: {}", error.what());
+    } catch (...) {
+        m_logger->error("[GameApplication] Event callback failed with an unknown exception");
+    }
+}
+
 void GameApplication::start_game() {
     m_logger->print("[GameApplication] {}() called", __FUNCTION__);
     m_logger->print("[GameApplication] Configuring Debug Tools");
