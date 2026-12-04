@@ -82,7 +82,7 @@ void GameApplication::configure_debug() {
         return;
     auto* browser = core::utils::gdcast<ContentCatalogSceneController>(m_debug_root->get_node_or_null(core::labels::node::Main::ContentCatalog));
     if (browser) {
-        browser->configure(m_runtime->get_content());
+        browser->configure(m_runtime->get_content_catalog());
         m_logger->print("[GameApplication] Configured Debug Tools");
     }
 }

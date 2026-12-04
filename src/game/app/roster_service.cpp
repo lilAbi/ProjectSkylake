@@ -3,7 +3,7 @@
 #include "game/state/game_state.h"
 #include <ranges>
 
-RosterView RosterService::get_roster_view() const {
+RosterView RosterService::get_view() const {
     RosterView roster_view;
     roster_view.m_characters.reserve(m_context.m_game_state.m_roster.m_characters.size());
     roster_view.m_teams.reserve(m_context.m_game_state.m_teams.m_teams.size());

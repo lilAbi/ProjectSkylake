@@ -132,9 +132,28 @@ namespace core::inline labels {
             constexpr inline auto SaveButton{"%SaveButton"};
             constexpr inline auto SummonButton{"%SummonButton"};
             constexpr inline auto MultiSummonButton{"%SummonButton"};
+            constexpr inline auto CurrencyLabel{"%CurrencyLabel"};
+            constexpr inline auto RosterCountLabel{"%RosterCountLabel"};
+            constexpr inline auto StageTitle{"%StageTitle"};
+            constexpr inline auto CharacterPreview{"%CharacterPreview"};
+            constexpr inline auto PreviewPlaceholder{"%PreviewPlaceholder"};
+            constexpr inline auto StageSubtitle{"%StageSubtitle"};
+            constexpr inline auto CharacterNameLabel{"%CharacterNameLabel"};
+            constexpr inline auto CharacterClassLabel{"%CharacterClassLabel"};
+            constexpr inline auto VitalityValue{"%VitalityValue"};
+            constexpr inline auto StrengthValue{"%StrengthValue"};
+            constexpr inline auto DefenseValue{"%DefenseValue"};
+            constexpr inline auto AgilityValue{"%AgilityValue"};
+            constexpr inline auto SpiritValue{"%SpiritValue"};
+            constexpr inline auto LuckValue{"%LuckValue"};
+            constexpr inline auto TraitNameLabel{"%TraitNameLabel"};
+            constexpr inline auto TraitDescriptionLabel{"%TraitDescriptionLabel"};
+            constexpr inline auto DrawbackNameLabel{"%DrawbackNameLabel"};
+            constexpr inline auto DrawbackDescriptionLabel{"%DrawbackDescriptionLabel"};
+            constexpr inline auto GrowthLabel{"%GrowthLabel"};
+            constexpr inline auto CostLabel{"%CostLabel"};
+            constexpr inline auto StatusLabel{"%StatusMessageLabel"};
         }
-
-
 
     } //END OF "NODE" NAMESPACE
 

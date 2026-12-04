@@ -13,7 +13,7 @@ public:
     // Uses default destruction for the roster service.
     ~RosterService() = default;
     // Builds a summary of owned characters and teams for display.
-    [[nodiscard]] RosterView                   get_roster_view() const;
+    [[nodiscard]] RosterView                   get_view() const;
     // Builds a detailed character view or reports a missing character.
     [[nodiscard]] Result<CharacterDetailsView> get_detailed_character_view(CharacterID character_id) const;
     // Creates a named team with the requested number of slots.

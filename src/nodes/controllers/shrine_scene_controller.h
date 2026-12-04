@@ -3,6 +3,7 @@
 #include "game/core/ids.h"
 #include "game/core/types.h"
 #include "game/event/event_bus.h"
+#include "godot_cpp/classes/texture_rect.hpp"
 #include "util/console.hpp"
 
 #include <godot_cpp/classes/button.hpp>
@@ -40,9 +41,8 @@ public:
     void _ready() override;
     // void update on screen visuals
     void _process(double delta) override;
-    // disconnect
+    // cleanup resources
     void _exit_tree() override;
-
 
 public:
     // Borrows the runtime's summoning and roster services for shrine actions.
@@ -50,29 +50,51 @@ public:
 
 private:
     // Emits the request to return to camp.
-    void          on_back_button_pressed();
+    void on_back_button_pressed();
     // Reserves the handler for a single summon.
-    void          on_summon_button_pressed();
+    void on_summon_button_pressed();
     // Reserves the handler for a multi-summon.
-    void          on_multi_summon_button_pressed();
+    void on_multi_summon_button_pressed();
     // Reserves the handler for the shrine's save action.
-    void          on_save_game_button_pressed();
+    void on_save_button_pressed();
     // Reserves the helper for requesting the specified number of banner pulls.
-    void          pull(std::int32_t count);
+    void pull(std::int32_t count);
     // Reserves the hook for refreshing the shrine UI from current game state.
-    void          refresh();
+    void refresh();
     // Declares lookup of a shrine label by its scene-unique name.
     godot::Label* label(const char* unique_name) const;
 
 private:
-    Logger*                    m_logger = Logger::get();
-    GameRuntime*               m_runtime = nullptr;
-    SummoningService*          m_summoning_service = nullptr;
-    RosterService*             m_roster_service = nullptr;
-    godot::Button*             m_back_button = nullptr;
-    godot::Button*             m_summon_button = nullptr;
-    godot::Button*             m_multi_summon_button = nullptr;
-    godot::Button*             m_save_button = nullptr;
+    Logger* m_logger = Logger::get();
+    // game sub systems
+    GameRuntime*      m_runtime = nullptr;
+    SummoningService* m_summoning_service = nullptr;
+    RosterService*    m_roster_service = nullptr;
+    // godot objects
+    godot::Button*      m_back_button = nullptr;
+    godot::Button*      m_summon_button = nullptr;
+    godot::Button*      m_multi_summon_button = nullptr;
+    godot::Button*      m_save_button = nullptr;
+    godot::Label*       m_currency_label = nullptr;
+    godot::Label*       m_roster_count_label = nullptr;
+    godot::Label*       m_stage_title_label = nullptr;
+    godot::TextureRect* m_character_preview = nullptr;
+    godot::Label*       m_preview_place_holder_label = nullptr;
+    godot::Label*       m_stage_subtitle = nullptr;
+    godot::Label*       m_character_name_label = nullptr;
+    godot::Label*       m_character_class_label = nullptr;
+    godot::Label*       m_vitality_label = nullptr;
+    godot::Label*       m_strength_label = nullptr;
+    godot::Label*       m_defense_label = nullptr;
+    godot::Label*       m_agility_label = nullptr;
+    godot::Label*       m_spirit_label = nullptr;
+    godot::Label*       m_luck_label = nullptr;
+    godot::Label*       m_trait_name_label = nullptr;
+    godot::Label*       m_trait_description_label = nullptr;
+    godot::Label*       m_drawback_name_label = nullptr;
+    godot::Label*       m_drawback_description_label = nullptr;
+    godot::Label*       m_growth_label = nullptr;
+    godot::Label*       m_status_message_label = nullptr;
     BannerID                   m_banner;
     std::optional<CharacterID> m_last_character;
     Revision                   m_displayed_revision{-1};

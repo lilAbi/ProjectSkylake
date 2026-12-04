@@ -130,7 +130,7 @@ const GameState& GameRuntime::get_state() const {
     return m_game_state;
 }
 
-const ContentCatalog& GameRuntime::get_content() const {
+const ContentCatalog& GameRuntime::get_content_catalog() const {
     return m_content_catalog;
 }
 
