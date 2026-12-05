@@ -13,22 +13,13 @@
 #include "assert.hpp"
 
 namespace core::inline utils {
-    /** Converts std string types to godot::String at compile time */
-    template <typename T>
+    // Converts UTF-8 bytes without requiring a null-terminated string_view.
     struct GodotStringConverter {
-        explicit constexpr GodotStringConverter(T&& str) : m_str{std::forward<T>(str)} {}
-
-        explicit operator godot::String()
-            requires std::same_as<T, std::string> {
-            return godot::String(m_str.c_str());
+        explicit GodotStringConverter(std::string_view str) : m_str(str) {}
+        explicit operator godot::String() const {
+            return godot::String::utf8(m_str.data(), static_cast<int64_t>(m_str.size()));
         }
-
-        explicit operator godot::String()
-            requires std::same_as<T, std::string_view> {
-            return godot::String(m_str.data());
-        }
-
-        T m_str{};
+        std::string m_str;
     };
 
     template <typename TOut, typename TIn>
@@ -45,7 +36,7 @@ namespace core::inline utils {
     template <>
     inline auto to(const godot::String& in) -> std::string {
         static_assert(std::is_same_v<godot::String, std::remove_cvref_t<decltype(in)>>);
-        return std::string(in.ascii().ptr());
+        return std::string(in.utf8().ptr());
     }
 
     template <>

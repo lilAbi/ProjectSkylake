@@ -1,4 +1,5 @@
 #include "character_generation.h"
+#include "game/core/report_error.h"
 
 #include "skill_tree_generator.h"
 #include "game/content/catalog.h"
@@ -10,10 +11,7 @@ Result<GeneratedCharacter> CharacterGenerator::generate(const CharacterGeneratio
         request.m_tier != 1 ||
         request.m_metadata.m_generator_version != 1 ||
         request.m_metadata.m_content_version != m_content_catalog.content_version()) {
-        return Error{
-            .m_code = Error_code::invalid_argument,
-            .m_message = "Generator v1 requires a class pool, tier 1 and matching content metadata."
-        };
+        return report_error(Error_code::invalid_argument, "Generator v1 requires a class pool, tier 1 and matching content metadata.");
     }
     // roll the summon's class to summon from the banner and validate
     auto class_draw = character_rng_stream.uniform_u64(request.m_allowed_classes.size());
@@ -24,10 +22,7 @@ Result<GeneratedCharacter> CharacterGenerator::generate(const CharacterGeneratio
     const auto class_id = request.m_allowed_classes[std::get<std::uint64_t>(class_draw)];
     const auto* class_definition = m_content_catalog.find(class_id);
     if (!class_definition) {
-        return Error{
-            .m_code = Error_code::invalid_content,
-            .m_message = "Generator class does not exist."
-        };
+        return report_error(Error_code::invalid_content, "Generator class does not exist.");
     }
     // generate result
     GeneratedCharacter result{
@@ -41,17 +36,11 @@ Result<GeneratedCharacter> CharacterGenerator::generate(const CharacterGeneratio
     // rolls a value for each stat, each base stat varies by up to 10%
     for (auto& stat : result.m_rolled_stats.m_values) {
         if (stat < 0) {
-            return Error{
-                .m_code = Error_code::invalid_content,
-                .m_message = "Base stats must be nonnegative."
-            };
+            return report_error(Error_code::invalid_content, "Base stats must be nonnegative.");
         }
         const auto stat_spread = stat / 10;
         if (stat > std::numeric_limits<std::int64_t>::max() - stat_spread) {
-            return Error{
-                .m_code = Error_code::overflow,
-                .m_message = "Stat roll would overflow."
-            };
+            return report_error(Error_code::overflow, "Stat roll would overflow.");
         }
         // starter balance rule: each base stat varies by up to 10%
         auto draw = character_rng_stream.uniform_u64(static_cast<std::uint64_t>(stat_spread) * 2 + 1);
@@ -71,10 +60,7 @@ Result<GeneratedCharacter> CharacterGenerator::generate(const CharacterGeneratio
         // grab trait
         const auto character_trait = class_definition->m_allowed_traits[std::get<std::uint64_t>(draw)];
         if (!m_content_catalog.find(character_trait)) {
-            return Error{
-                .m_code = Error_code::invalid_content,
-                .m_message = "Generator trait does not exist."
-            };
+            return report_error(Error_code::invalid_content, "Generator trait does not exist.");
         }
         result.m_traits.push_back(character_trait);
     }

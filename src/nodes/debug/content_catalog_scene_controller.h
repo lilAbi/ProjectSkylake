@@ -25,9 +25,7 @@ class ContentCatalogSceneController : public godot::Control {
     };
 
 public:
-    // Uses default initialization for the content catalog scene controller.
     ContentCatalogSceneController() = default;
-    // Uses default destruction for the content catalog scene controller.
     ~ContentCatalogSceneController() override = default;
 
 protected:

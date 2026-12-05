@@ -11,7 +11,6 @@ class EquipmentService {
 public:
     // Borrows the shared context used to access the active game state.
     explicit EquipmentService(ServiceContext& context) : m_context(context) {};
-    // Uses default destruction for the equipment service.
     ~EquipmentService() = default;
     // Returns inventory data for display.
     InventoryView inventory() const;

@@ -1,4 +1,5 @@
 #include "skill_tree_generator.h"
+#include "game/core/report_error.h"
 
 #include "game/content/catalog.h"
 #include "game/core/random.h"
@@ -7,10 +8,7 @@ Result<SkillTree> SkillTreeGenerator::generate(const ClassID& class_id, std::spa
     // grab class definition
     const auto* class_definition = content_catalog.find(class_id);
     if (!class_definition) {
-        return Error{
-            .m_code = Error_code::not_found,
-            .m_message = "Character class not found."
-        };
+        return report_error(Error_code::not_found, "Character class not found.");
     }
     // grab starting abilities
     auto abilities = class_definition->m_starting_abilities;
@@ -26,10 +24,7 @@ Result<SkillTree> SkillTreeGenerator::generate(const ClassID& class_id, std::spa
     std::int64_t next = 1;
     for (const auto& ability : abilities) {
         if (!content_catalog.find(ability)) {
-            return Error{
-                .m_code = Error_code::invalid_content,
-                .m_message = "Missing starting ability."
-            };
+            return report_error(Error_code::invalid_content, "Missing starting ability.");
         }
         tree.m_nodes.push_back(
             SkillNode{

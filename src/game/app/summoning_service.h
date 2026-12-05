@@ -15,7 +15,6 @@ class SummoningService {
 public:
     // Borrows the runtime context and character generator.
     SummoningService(ServiceContext& context, const CharacterGenerator& character_generator) : m_context(context), m_character_generator(character_generator) {};
-    // Uses default destruction for the summoning service.
     ~SummoningService() = default;
 
     // Builds banner views with each banner's availability and cost.

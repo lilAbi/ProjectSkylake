@@ -43,7 +43,6 @@ namespace {
 }
 
 void ContentCatalogSceneController::_bind_methods() {
-    // Bind Godot-facing methods, properties, and signals here.
 }
 
 void ContentCatalogSceneController::get_godot_objects() {
@@ -75,7 +74,6 @@ void ContentCatalogSceneController::bind_signals() {
 }
 
 void ContentCatalogSceneController::_ready() {
-    // Initialize scene-dependent state here.
     if (core::Engine::is_editor_active())
         return;
     //hide node until shown
@@ -85,9 +83,7 @@ void ContentCatalogSceneController::_ready() {
         set_process_input(false);
         return;
     }
-    //grab references to godot objects within the scene
     this->get_godot_objects();
-    //bind respective signals to callback functions
     this->bind_signals();
     //configure properties
     m_categories->set_column_expand(1, false);

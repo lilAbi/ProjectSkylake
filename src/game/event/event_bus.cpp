@@ -147,7 +147,6 @@ DispatchStats EventBus::dispatch_pending(std::size_t max_events) {
                 if (!error_handler)
                     throw;
                 std::invoke(*error_handler, event->type_id(), std::current_exception());
-                //(*error_handler)(event->type_id(), std::current_exception());
             }
 #else
             listener->invoke(event->data());

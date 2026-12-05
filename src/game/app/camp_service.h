@@ -9,7 +9,6 @@ class CampService {
 public:
     // Borrows the shared context used to access the active game state.
     explicit CampService(ServiceContext& context) : m_context(context) {};
-    // Uses default destruction for the camp service.
     ~CampService() = default;
     // Returns camp data for display.
     CampView           view() const;

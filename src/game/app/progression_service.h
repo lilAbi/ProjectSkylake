@@ -10,7 +10,6 @@ class ProgressionService {
 public:
     // Borrows the shared context used to access the active game state.
     explicit ProgressionService(ServiceContext& context) : m_context(context) {};
-    // Uses default destruction for the progression service.
     ~ProgressionService() = default;
     // Returns progression data for display.
     ProgressionView view() const;

@@ -10,23 +10,17 @@
 class CampUISceneController : public godot::Control {
     GDCLASS(CampUISceneController, godot::Control)
 public:
-    // Uses default initialization for the camp ui scene controller.
     CampUISceneController() = default;
-    // Uses default destruction for the camp ui scene controller.
     ~CampUISceneController() override = default;
 
 protected:
-    // Registers the shrine navigation signal with Godot.
     static void _bind_methods();
 
 private:
-    // Resolves the scene's button nodes for signal wiring.
     inline void get_godot_objects();
-    // Connects the scene's buttons to their C++ handlers.
     inline void bind_signals();
 
 public:
-    // Resolves scene nodes and connects signals when the scene is ready at runtime.
     void _ready() override;
 
 private:
@@ -40,7 +34,6 @@ private:
     void on_campfire_button_pressed();
     // Logs the adventure button press while the action is pending.
     void on_adventure_button_pressed();
-    // Emits the request to open the shrine scene.
     void on_shrine_button_pressed();
 
 private:

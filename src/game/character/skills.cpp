@@ -1,4 +1,5 @@
 #include "skills.h"
+#include "game/core/report_error.h"
 
 #include <map>
 #include <queue>
@@ -8,20 +9,14 @@ Result<void> SkillTree::validate() const {
     std::map<SkillNodeID, std::vector<SkillNodeID>> outgoing;
     for (const auto& node : m_nodes) {
         if (node.m_id.m_value <= 0 || node.m_ability.m_value.empty() || node.m_point_cost < 0 || !incoming.emplace(node.m_id, node.m_prerequisites.size()).second) {
-            return Error{
-                .m_code = Error_code::invalid_content,
-                .m_message = "Invalid or duplicate skill node."
-            };
+            return report_error(Error_code::invalid_content, "Invalid or duplicate skill node.");
         }
     }
     for (const auto& node : m_nodes) {
         std::set<SkillNodeID> unique;
         for (const auto prerequisite : node.m_prerequisites) {
             if (!incoming.contains(prerequisite) || !unique.insert(prerequisite).second) {
-                return Error{
-                    .m_code = Error_code::invalid_content,
-                    .m_message = "Missing or duplicate skill prerequisite."
-                };
+                return report_error(Error_code::invalid_content, "Missing or duplicate skill prerequisite.");
             }
             outgoing[prerequisite].push_back(node.m_id);
         }
@@ -44,10 +39,7 @@ Result<void> SkillTree::validate() const {
         }
     }
     if (visited != m_nodes.size()) {
-        return Error{
-            .m_code = Error_code::invalid_content,
-            .m_message = "Skill prerequisites contain a cycle."
-        };
+        return report_error(Error_code::invalid_content, "Skill prerequisites contain a cycle.");
     }
     return std::monostate{};
 }

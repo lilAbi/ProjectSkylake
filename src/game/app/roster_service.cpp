@@ -1,7 +1,16 @@
 #include "roster_service.h"
+#include "game/core/report_error.h"
 #include "service_context.h"
 #include "game/state/game_state.h"
 #include <ranges>
+#include <algorithm>
+#include <limits>
+
+namespace {
+    bool valid_team_name(const std::string& name) {
+        return !name.empty() && name.size() <= 64 && name.find_first_not_of(" \t\r\n") != std::string::npos;
+    }
+}
 
 RosterView RosterService::get_view() const {
     RosterView roster_view;
@@ -29,12 +38,8 @@ Result<CharacterDetailsView> RosterService::get_detailed_character_view(const Ch
     const auto& characters = m_context.m_game_state.m_roster.m_characters;
     const auto  itr = characters.find(character_id);
     if (itr == characters.end()) {
-        return Error{
-            .m_code = Error_code::not_found,
-            .m_message = "Character not found"
-        };
+        return report_error(Error_code::not_found, "Character not found");
     }
-    //return character metadata if found
     const auto& [m_id, m_generated, m_progression, m_equipment] = itr->second;
     return CharacterDetailsView{
         .m_summary = {
@@ -52,18 +57,19 @@ Result<CharacterDetailsView> RosterService::get_detailed_character_view(const Ch
 }
 
 Result<TeamID> RosterService::create_team(std::string name, const std::int32_t slots) {
-    //check if executing via EventBus
     const auto result = check_service_mutation(m_context);
     if (const auto* error = std::get_if<Error>(&result); error) {
         return *error;
     }
-    //grab next team id and check if its been used
+    if (slots < 1 || slots > 8 || !valid_team_name(name)) {
+        return report_error(Error_code::invalid_argument, "Teams require 1–8 slots and a nonblank name of at most 64 bytes.");
+    }
     const auto next_team_id = m_context.m_game_state.m_identities.m_next_team;
+    if (next_team_id <= 0 || next_team_id == std::numeric_limits<std::int64_t>::max()) {
+        return report_error(Error_code::overflow, "Invalid or exhausted team identity counter.");
+    }
     if (m_context.m_game_state.m_teams.m_teams.contains(TeamID{next_team_id})) {
-        return Error{
-            .m_code = Error_code::invalid_phase,
-            .m_message = "new TeamID already in use."
-        };
+        return report_error(Error_code::invalid_phase, "new TeamID already in use.");
     }
     //make a copy and add a new team
     auto         team_state_copy = m_context.m_game_state.m_teams;
@@ -83,20 +89,18 @@ Result<TeamID> RosterService::create_team(std::string name, const std::int32_t s
 }
 
 Result<void> RosterService::rename_team(const TeamID team_id, std::string name) {
-    //check if executing via EventBus
     const auto result = check_service_mutation(m_context);
     if (const auto* error = std::get_if<Error>(&result); error) {
         return *error;
     }
+    if (!valid_team_name(name)) {
+        return report_error(Error_code::invalid_argument, "Invalid team name.");
+    }
     //look for team obj
     const auto& team_container = m_context.m_game_state.m_teams.m_teams;
     const auto  found_team = team_container.find(team_id);
-    //check if team exist
     if (found_team == team_container.end()) {
-        return Error{
-            .m_code = Error_code::not_found,
-            .m_message = "Team not found."
-        };
+        return report_error(Error_code::not_found, "Team not found.");
     }
     //return if name already matching
     if (found_team->second.m_name == name) {
@@ -112,7 +116,6 @@ Result<void> RosterService::rename_team(const TeamID team_id, std::string name) 
 }
 
 Result<void> RosterService::set_team_member(TeamID team_id, const std::int32_t slot, std::optional<CharacterID> character_id) {
-    //check if request is valid
     const auto result = check_service_mutation(m_context);
     if (const auto* error = std::get_if<Error>(&result); error) {
         return *error;
@@ -120,43 +123,24 @@ Result<void> RosterService::set_team_member(TeamID team_id, const std::int32_t s
     //look for requested team
     const auto found_team = m_context.m_game_state.m_teams.m_teams.find(team_id);
     if (found_team == m_context.m_game_state.m_teams.m_teams.end()) {
-        return Error{
-            .m_code = Error_code::invalid_argument,
-            .m_message = "Team not found."
-        };
+        return report_error(Error_code::invalid_argument, "Team not found.");
     }
     const auto& team = found_team->second;
-    //check if request slot is in range within the team
     if (slot < 0 || static_cast<std::size_t>(slot) >= team.m_slots.size()) {
-        return Error{
-            .m_code = Error_code::invalid_argument,
-            .m_message = "Team slot is out of range."
-        };
+        return report_error(Error_code::invalid_argument, "Team slot is out of range.");
     }
-    //check if character is in the players roster
     if (character_id && !m_context.m_game_state.m_roster.m_characters.contains(*character_id)) {
-        return Error{
-            .m_code = Error_code::not_found,
-            .m_message = "Character not in roster."
-        };
+        return report_error(Error_code::not_found, "Character not in roster.");
     }
     //if member is already set just ignore it
     if (team.m_slots[static_cast<std::size_t>(slot)] == character_id) {
         return std::monostate{};
     }
-    //check if the character already occupies a spot within the team
     if (character_id && std::ranges::find(team.m_slots, character_id) != team.m_slots.end()) {
-        return Error{
-            .m_code = Error_code::invalid_argument,
-            .m_message = "A character can only occupy one slot within the team."
-        };
+        return report_error(Error_code::invalid_argument, "A character can only occupy one slot within the team.");
     }
-    //check if the team and characters within the team are already in use
     if ( this->is_team_busy(m_context, team) || this->is_team_member_busy(m_context, team) ) {
-        return Error{
-            .m_code = Error_code::busy,
-            .m_message = "This team has an active assignment."
-        };
+        return report_error(Error_code::busy, "This team has an active assignment.");
     }
     //make a copy of the current team state
     auto team_state_copy = m_context.m_game_state.m_teams;
@@ -168,24 +152,16 @@ Result<void> RosterService::set_team_member(TeamID team_id, const std::int32_t s
 }
 
 Result<void> RosterService::delete_team(TeamID team_id) {
-    //check if executing via EventBus
     const auto result = check_service_mutation(m_context);
     if (const auto* error = std::get_if<Error>(&result); error) {
         return *error;
     }
     const auto found_team = m_context.m_game_state.m_teams.m_teams.find(team_id);
     if ( found_team == m_context.m_game_state.m_teams.m_teams.end() ) {
-        return Error{
-            .m_code = Error_code::invalid_argument,
-            .m_message = "Team not found."
-        };
+        return report_error(Error_code::invalid_argument, "Team not found.");
     }
-    //check if the team and characters within the team are already in use
-    if ( this->is_team_busy(m_context, found_team->second) ) {
-        return Error{
-            .m_code = Error_code::busy,
-            .m_message = "This team has an active assignment."
-        };
+    if ( this->is_team_busy(m_context, found_team->second) || this->is_team_member_busy(m_context, found_team->second) ) {
+        return report_error(Error_code::busy, "This team has an active assignment.");
     }
     //make a copy of the current team state
     auto team_state_copy = m_context.m_game_state.m_teams;
@@ -199,11 +175,10 @@ Result<void> RosterService::delete_team(TeamID team_id) {
 void RosterService::commit_teams(const ServiceContext& context, TeamState& new_team_state) {
     context.m_game_state.m_teams.m_teams.swap(new_team_state.m_teams);
     ++context.m_revision.m_value;
-    auto is_commited = notify_on_roster_changed(context);
+    (void)notify_on_roster_changed(context);
 }
 
 bool RosterService::is_team_busy(const ServiceContext& context, const Team& team_state) {
-    //check if the team is in use
     const bool is_team_in_use = std::any_of(
         context.m_game_state.m_idle.m_assignments.begin(),
         context.m_game_state.m_idle.m_assignments.end(),
@@ -214,7 +189,6 @@ bool RosterService::is_team_busy(const ServiceContext& context, const Team& team
    return is_team_in_use;
 }
 bool RosterService::is_team_member_busy(const ServiceContext& context, const Team& team_state) {
-    //check if character is already in use within a battle or idle battle
     const bool is_character_in_use = std::any_of(
         team_state.m_slots.begin(),
         team_state.m_slots.end(),

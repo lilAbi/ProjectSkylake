@@ -12,7 +12,6 @@ class IdleProgressionService {
 public:
     // Borrows the shared context used to access the active game state.
     explicit IdleProgressionService(ServiceContext& context) : m_context(context) {};
-    // Uses default destruction for the idle progression service.
     ~IdleProgressionService() = default;
     // Returns idle activity and assignment information for display.
     IdleView                 view() const;

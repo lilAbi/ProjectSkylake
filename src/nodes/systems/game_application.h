@@ -17,19 +17,14 @@ class GameApplication : public godot::Node {
     GDCLASS(GameApplication, godot::Node)
 
 public:
-    // Uses default initialization for the game application.
     GameApplication() = default;
-    // Uses default destruction for the game application.
     ~GameApplication() override = default;
 
 protected:
-    // Provides the Godot binding hook. No bindings are registered here yet.
     static void _bind_methods();
 
 private:
-    // Resolves the main scene's controllers and debug root.
     inline void get_godot_objects();
-    // Provides a placeholder for connections on the main scene.
     inline void bind_signals();
 
 public:
@@ -37,7 +32,6 @@ public:
     void _enter_tree() override;
     // Releases the owned game runtime when leaving the tree.
     void _exit_tree() override;
-    // Resolves scene dependencies, wires the coordinator, and starts the game outside the editor.
     void _ready() override;
     // process the game event bus
     void _process(double delta) override;

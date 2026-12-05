@@ -1,4 +1,5 @@
 #include "validation.h"
+#include "game/core/report_error.h"
 
 #include "catalog.h"
 
@@ -84,10 +85,7 @@ namespace {
 
     void Validator::check(const bool condition, const std::string& message) {
         if (!condition && !m_error) {
-            m_error = Error{
-                .m_code = Error_code::invalid_content,
-                .m_message = message
-            };
+            m_error = report_error(Error_code::invalid_content, message);
         }
     }
 

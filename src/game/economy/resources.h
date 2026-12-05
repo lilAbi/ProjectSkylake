@@ -29,7 +29,7 @@ public:
     std::int64_t                  get_balance_for_resource(const ResourceID& resource_id) const;
     // Returns a copy of the current balances.
     ResourceBundle                get_snapshot() const;
-    // Checks IDs, amounts, and balances. The current implementation returns false even when they pass.
+    // True when every cost is nonnegative, well-formed and covered by the balance.
     bool                          can_afford(const ResourceCost& cost) const;
     // Validates the cost and requires a successful affordability check before deduction.
     Result<void>                  try_spend(const ResourceCost& cost);

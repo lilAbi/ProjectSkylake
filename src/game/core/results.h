@@ -2,6 +2,7 @@
 #define PROJECTSKYLAKE_RESULTS_H
 
 #include <string>
+#include <type_traits>
 #include <variant>
 
 enum class Error_code {

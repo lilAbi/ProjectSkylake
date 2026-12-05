@@ -1,4 +1,5 @@
 #include "json_content_source.h"
+#include "game/core/report_error.h"
 
 #include "json_decoding.h"
 
@@ -12,27 +13,18 @@ namespace {
         const auto file = godot::FileAccess::open(godot::String::utf8(path.c_str()), godot::FileAccess::READ);
 
         if (file.is_null()) {
-            return Error{
-                .m_code = Error_code::io_failure,
-                .m_message = path + ": cannot open content file (Godot error " + std::to_string(godot::FileAccess::get_open_error()) + ")"
-            };
+            return report_error(Error_code::io_failure, path + ": cannot open content file (Godot error " + std::to_string(godot::FileAccess::get_open_error()) + ")");
         }
 
         const auto length = file->get_length();
         if (length > max_bytes) {
-            return Error{
-                .m_code = Error_code::invalid_content,
-                .m_message = path + ": content byte limit exceeded"
-            };
+            return report_error(Error_code::invalid_content, path + ": content byte limit exceeded");
         }
 
         // max_bytes is at most 16 MiB, so the conversion to Godot's signed size is safe.
         const auto bytes = file->get_buffer(static_cast<std::int64_t>(length));
         if (static_cast<std::uint64_t>(bytes.size()) != length) {
-            return Error{
-                .m_code = Error_code::io_failure,
-                .m_message = path + ": short read while loading content"
-            };
+            return report_error(Error_code::io_failure, path + ": short read while loading content");
         }
         return bytes.is_empty() ? std::string{} : std::string{reinterpret_cast<const char*>(bytes.ptr()), static_cast<std::size_t>(bytes.size())};
     }

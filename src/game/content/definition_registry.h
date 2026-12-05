@@ -2,6 +2,7 @@
 #define PROJECTSKYLAKE_DEFINITION_REGISTRY_H
 
 #include "game/core/ids.h"
+#include "game/core/report_error.h"
 #include "game/core/results.h"
 
 #include <algorithm>
@@ -66,17 +67,11 @@ Result<DefinitionRegistry<Definition>> DefinitionRegistry<Definition>::build(std
         //grab a reference to the ID and check if its valid
         const auto& id = registry.m_definitions[index].m_id;
         if (!valid_definition_id(id.m_value)) {
-            return Error{
-                .m_code = Error_code::invalid_content,
-                .m_message = std::string(kind) + ": invalid definition ID '" + id.m_value + "' (use 1-128 ASCII letters, digits, '.', '_' or '-')"
-            };
+            return report_error(Error_code::invalid_content, std::string(kind) + ": invalid definition ID '" + id.m_value + "' (use 1-128 ASCII letters, digits, '.', '_' or '-')");
         }
         //inserts the lookup entry and check if there is a duplicate
         if (!registry.m_index.emplace(id, index).second) {
-            return Error{
-                .m_code = Error_code::invalid_content,
-                .m_message = std::string(kind) + ": duplicate definition ID '" + id.m_value + "'"
-            };
+            return report_error(Error_code::invalid_content, std::string(kind) + ": duplicate definition ID '" + id.m_value + "'");
         }
     }
     //return newly created definition registry

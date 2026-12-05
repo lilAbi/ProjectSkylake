@@ -22,23 +22,18 @@ class GameRuntime;
 class ShrineSceneController : public godot::Control {
     GDCLASS(ShrineSceneController, godot::Control)
 public:
-    // Uses default initialization for the shrine scene controller.
     ShrineSceneController() = default;
-    // Uses default destruction for the shrine scene controller.
     ~ShrineSceneController() override = default;
 
 protected:
-    // Registers the return-to-camp signal with Godot.
     static void _bind_methods();
 
 private:
-    // Resolves the scene's Back button.
     inline void get_godot_objects();
     // Connects the Back button to its navigation handler.
     inline void bind_signals();
 
 public:
-    // Resolves scene nodes and connects signals when the scene is ready at runtime.
     void _ready() override;
     // void update on screen visuals
     void _process(double delta) override;
@@ -46,17 +41,15 @@ public:
     void _exit_tree() override;
 
 public:
-    // Borrows the runtime's summoning and roster services for shrine actions.
     void configure(GameRuntime& runtime);
 
 private:
-    // Emits the request to return to camp.
     void on_back_button_pressed();
     // Reserves the handler for a single summon.
     void on_summon_button_pressed();
     // Reserves the handler for a multi-summon.
     void on_multi_summon_button_pressed();
-    // Reserves the handler for the shrine's save action.
+    // Retry persistence; characters already belong to the roster.
     void on_save_button_pressed();
     // Reserves the helper for requesting the specified number of banner pulls.
     void pull(std::int32_t count);

@@ -1,4 +1,5 @@
 #include "catalog.h"
+#include "game/core/report_error.h"
 #include "validation.h"
 #include <utility>
 
@@ -150,10 +151,7 @@ const IdleActivityDefinition* ContentCatalog::find(const IdleActivityID& id) con
 
 Result<ContentCatalog> ContentCatalog::build(CatalogData data) {
     if (data.m_content_version.empty()) {
-        return Error{
-            .m_code = Error_code::invalid_content,
-            .m_message = "catalog: content_version must not be empty"
-        };
+        return report_error(Error_code::invalid_content, "catalog: content_version must not be empty");
     }
     ContentCatalog candidate;
     candidate.m_content_version = std::move(data.m_content_version);

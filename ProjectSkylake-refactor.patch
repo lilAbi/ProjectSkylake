@@ -1,0 +1,3508 @@
+diff --git a/project/scenes/ui/summon/shrine.tscn b/project/scenes/ui/summon/shrine.tscn
+index afd5dbd..7837609 100644
+--- a/project/scenes/ui/summon/shrine.tscn
++++ b/project/scenes/ui/summon/shrine.tscn
+@@ -303,7 +303,7 @@ text = "Summon x10"
+ unique_name_in_owner = true
+ custom_minimum_size = Vector2(160, 0)
+ layout_mode = 2
+-text = "Save to Roster"
++text = "Save Game"
+ 
+ [node name="BackButton" type="Button" parent="Layout/ActionBar" unique_id=188920148]
+ unique_name_in_owner = true
+@@ -314,4 +314,4 @@ text = "Back"
+ [node name="StatusMessageLabel" type="Label" parent="Layout" unique_id=1607797963]
+ unique_name_in_owner = true
+ layout_mode = 2
+-text = "Inspect this character, then save or reroll."
++text = "Summoned characters join your roster automatically."
+diff --git a/project/scenes/ui/title/save.tscn b/project/scenes/ui/title/save.tscn
+index 41fa6da..f0c90a5 100644
+--- a/project/scenes/ui/title/save.tscn
++++ b/project/scenes/ui/title/save.tscn
+@@ -25,6 +25,7 @@ offset_right = 360.0
+ offset_bottom = 1080.0
+ 
+ [node name="TitleLabel" type="Label" parent="Layout" unique_id=108111639]
++unique_name_in_owner = true
+ layout_mode = 2
+ size_flags_horizontal = 4
+ size_flags_vertical = 2
+@@ -42,7 +43,7 @@ unique_name_in_owner = true
+ custom_minimum_size = Vector2(320, 540)
+ custom_maximum_size = Vector2(320, 540)
+ layout_mode = 2
+-theme_override_font_sizes/font_size = 60
++theme_override_font_sizes/font_size = 32
+ text = "Slot 1"
+ 
+ [node name="Slot2Button" type="Button" parent="Layout/SlotContainer" unique_id=808051614]
+@@ -50,7 +51,7 @@ unique_name_in_owner = true
+ custom_minimum_size = Vector2(320, 540)
+ custom_maximum_size = Vector2(320, 540)
+ layout_mode = 2
+-theme_override_font_sizes/font_size = 60
++theme_override_font_sizes/font_size = 32
+ text = "Slot 2"
+ 
+ [node name="Slot3Button" type="Button" parent="Layout/SlotContainer" unique_id=1817681279]
+@@ -58,7 +59,7 @@ unique_name_in_owner = true
+ custom_minimum_size = Vector2(320, 540)
+ custom_maximum_size = Vector2(320, 540)
+ layout_mode = 2
+-theme_override_font_sizes/font_size = 60
++theme_override_font_sizes/font_size = 32
+ text = "Slot 3"
+ 
+ [node name="BackButton" type="Button" parent="Layout" unique_id=1782344970]
+@@ -70,3 +71,8 @@ size_flags_horizontal = 4
+ size_flags_vertical = 10
+ theme_override_font_sizes/font_size = 50
+ text = "Back"
++
++[node name="StatusLabel" type="Label" parent="Layout"]
++unique_name_in_owner = true
++layout_mode = 2
++horizontal_alignment = 1
+diff --git a/src/game/app/battle_application_service.h b/src/game/app/battle_application_service.h
+index 17dd5f0..bb8f47f 100644
+--- a/src/game/app/battle_application_service.h
++++ b/src/game/app/battle_application_service.h
+@@ -21,7 +21,6 @@ public:
+     // Borrows the runtime context and the encounter and reward generators.
+     BattleApplicationService(ServiceContext& context, const EncounterGenerator& encounter_generator, const RewardGenerator& reward_generator)
+         : m_context(context), m_encounter_generator(encounter_generator), m_reward_generator(reward_generator) {};
+-    // Uses default destruction for the battle application service.
+     ~BattleApplicationService() = default;
+     // Starts a battle from the requested encounter and team.
+     Result<BattleStart>               start(const StartBattleRequest&);
+diff --git a/src/game/app/camp_service.h b/src/game/app/camp_service.h
+index 29e9d1d..b174fad 100644
+--- a/src/game/app/camp_service.h
++++ b/src/game/app/camp_service.h
+@@ -9,7 +9,6 @@ class CampService {
+ public:
+     // Borrows the shared context used to access the active game state.
+     explicit CampService(ServiceContext& context) : m_context(context) {};
+-    // Uses default destruction for the camp service.
+     ~CampService() = default;
+     // Returns camp data for display.
+     CampView           view() const;
+diff --git a/src/game/app/character_progression_service.h b/src/game/app/character_progression_service.h
+index 1f9c79a..8dfe48f 100644
+--- a/src/game/app/character_progression_service.h
++++ b/src/game/app/character_progression_service.h
+@@ -11,7 +11,6 @@ class CharacterProgressionService {
+ public:
+     // Borrows the shared context used to access the active game state.
+     explicit CharacterProgressionService(ServiceContext& context) : m_context(context) {};
+-    // Uses default destruction for the character progression service.
+     ~CharacterProgressionService() = default;
+     // Requests unlocking a skill node for a character.
+     Result<void> unlock_skill(CharacterID, SkillNodeID);
+diff --git a/src/game/app/crafting_service.h b/src/game/app/crafting_service.h
+index b00b570..56a5e0a 100644
+--- a/src/game/app/crafting_service.h
++++ b/src/game/app/crafting_service.h
+@@ -16,7 +16,6 @@ class CraftingService {
+ public:
+     // Borrows the game context and the item generator.
+     CraftingService(ServiceContext& context, const ItemGenerator& item_generator) : m_context(context), m_item_generator(item_generator) {};
+-    // Uses default destruction for the crafting service.
+     ~CraftingService() = default;
+     // Returns recipe information for the crafting UI.
+     std::vector<RecipeView> recipes() const;
+diff --git a/src/game/app/equipment_service.h b/src/game/app/equipment_service.h
+index fce74ca..19b9b0a 100644
+--- a/src/game/app/equipment_service.h
++++ b/src/game/app/equipment_service.h
+@@ -11,7 +11,6 @@ class EquipmentService {
+ public:
+     // Borrows the shared context used to access the active game state.
+     explicit EquipmentService(ServiceContext& context) : m_context(context) {};
+-    // Uses default destruction for the equipment service.
+     ~EquipmentService() = default;
+     // Returns inventory data for display.
+     InventoryView inventory() const;
+diff --git a/src/game/app/events.cpp b/src/game/app/events.cpp
+index 560ff2d..488d5cd 100644
+--- a/src/game/app/events.cpp
++++ b/src/game/app/events.cpp
+@@ -1,9 +1,16 @@
+ #include "events.h"
++#include "util/console.hpp"
+ 
+ bool notify_on_roster_changed(const ServiceContext& context) {
+     try {
+-        return context.m_events.post(RosterChanged{.m_revision = context.m_revision}) == Post_result::posted;
++        if (context.m_events.post(RosterChanged{.m_revision = context.m_revision}) == Post_result::posted) {
++            return true;
++        }
+     } catch (...) {
+-        return false;
++        // A notification failure cannot roll back an already committed mutation.
+     }
+-}
+\ No newline at end of file
++    try {
++        Logger::get()->warn("[EventBus] RosterChanged notification could not be queued.");
++    } catch (...) {}
++    return false;
++}
+diff --git a/src/game/app/game_runtime.cpp b/src/game/app/game_runtime.cpp
+index 21c665d..446d2c7 100644
+--- a/src/game/app/game_runtime.cpp
++++ b/src/game/app/game_runtime.cpp
+@@ -1,12 +1,19 @@
+ #include "game_runtime.h"
++#include "game/core/report_error.h"
+ 
+-#include "game/content/json_content_source.h"
+-#include "godot_cpp/classes/project_settings.hpp"
++#include <algorithm>
++#include <limits>
++#include <utility>
+ 
+-Result<void> GameRuntime::initialize() {
+-    m_logger->print("[GameRuntime] {}() called", __FUNCTION__);
++GameRuntime::GameRuntime(std::filesystem::path save_directory) : m_save_store(std::move(save_directory)) {}
++
++Result<void> GameRuntime::initialize(IContentSource& source) {
++    if (m_initialized || !m_event_bus.is_owner_thread() || m_event_bus.is_shutting_down()) {
++        return report_error(Error_code::invalid_phase, "Cannot initialize a running or stopped runtime.");
++    }
++    m_logger->debug("[GameRuntime] {}() called", __FUNCTION__);
+     // load and extract pre-defined game content data from manifest file
+-    auto catalog_data = JSONContentSource{"res://content/catalog.json"}.load();
++    auto catalog_data = source.load();
+     if (const auto* catalog_data_error = std::get_if<Error>(&catalog_data)) {
+         return *catalog_data_error;
+     }
+@@ -18,25 +25,53 @@ Result<void> GameRuntime::initialize() {
+     }
+     m_content_catalog = std::move(std::get<ContentCatalog>(std::move(catalog)));
+     m_logger->print("[GameRuntime] Content Catalog created.");
++    (void)m_event_bus.set_error_handler([](EventTypeID, std::exception_ptr failure) {
++        try {
++            std::rethrow_exception(failure);
++        } catch (const std::exception& error) {
++            Logger::get()->error("[EventBus] Callback failed: {}", error.what());
++        } catch (...) {
++            Logger::get()->error("[EventBus] Unknown callback failure");
++        }
++    });
+     m_initialized = true;
+     return std::monostate{};
+ }
+ 
+-Result<void> GameRuntime::new_game(const NewGameRequest& new_game_request) {
+-    m_logger->print("[GameRuntime] {}() called", __FUNCTION__);
+-    //check if an ongoing battle is happening
++Result<void> GameRuntime::new_game(SaveSlot slot, const NewGameRequest& new_game_request) {
++    m_logger->debug("[GameRuntime] {}() called", __FUNCTION__);
++    if (!m_initialized || !m_event_bus.is_owner_thread() || m_event_bus.is_shutting_down()) {
++        return report_error(Error_code::not_configured, "Initialize the runtime on its owner thread before creating a profile.");
++    }
++    if (m_revision.m_value == std::numeric_limits<std::int64_t>::max()) {
++        return report_error(Error_code::overflow, "Session revision exhausted.");
++    }
++    if (new_game_request.m_profile_id.empty() || new_game_request.m_display_name.empty()) {
++        return report_error(Error_code::invalid_argument, "Profile ID and name must not be empty.");
++    }
++    for (const auto& [id, amount] : new_game_request.m_starting_resources.m_amounts) {
++        if (!m_content_catalog.find(id)) {
++            return report_error(Error_code::invalid_content, "Unknown starting resource: " + id.m_value);
++        }
++    }
++    if (slot.m_value < 1 || slot.m_value > 3) {
++        return report_error(Error_code::invalid_argument, "Choose a save slot between 1 and 3.");
++    }
++    const auto occupied = m_save_store.list();
++    if (const auto* error = std::get_if<Error>(&occupied)) {
++        return *error;
++    }
++    const auto& slots = std::get<std::vector<SaveSlot>>(occupied);
++    if (std::ranges::find(slots, slot) != slots.end()) {
++        return report_error(Error_code::locked, "This save slot is already occupied.");
++    }
+     if (!m_reservations.m_battle_characters.empty()) {
+-        return Error{
+-            .m_code = Error_code::busy,
+-            .m_message = "Finish the active battle before replacing the profile."
+-        };
++        return report_error(Error_code::busy, "Finish the active battle before replacing the profile.");
+     }
+-    //validate wallet has the correct resources
+     auto new_wallet = ResourceWallet::create_wallet(new_game_request.m_starting_resources);
+     if (const auto* error = std::get_if<Error>(&new_wallet)) {
+         return *error;
+     }
+-    //create a new game state
+     GameState new_game_state;
+     new_game_state.m_profile = {
+         .m_profile_id = new_game_request.m_profile_id,
+@@ -47,35 +82,33 @@ Result<void> GameRuntime::new_game(const NewGameRequest& new_game_request) {
+     if (!m_content_catalog.regions().empty()) {
+         new_game_state.m_progression.m_region = m_content_catalog.regions().front().m_id;
+     }
+-    //set the state
++    // Persist the candidate before activation; a failed initial save must not start a game.
++    const auto saved = m_saves_service.save(slot, new_game_state);
++    if (const auto* error = std::get_if<Error>(&saved)) {
++        return *error;
++    }
+     m_game_state = std::move(new_game_state);
+     m_reservations = {};
+     m_profile_active = true;
+-    m_slot = SaveSlot{0};
++    m_slot = slot;
+     ++m_revision.m_value;
+     (void)notify_on_roster_changed(m_context);
+     return std::monostate{};
+ }
+ 
+ Result<void> GameRuntime::load_profile(SaveSlot slot) {
+-    m_logger->print("[GameRuntime] {}() called", __FUNCTION__);
++    m_logger->debug("[GameRuntime] {}() called", __FUNCTION__);
+     if (!m_initialized || !m_event_bus.is_owner_thread() || m_event_bus.is_shutting_down()) {
+-        return Error{
+-            .m_code = Error_code::not_configured,
+-            .m_message = "Initialize the runtime before loading, on its owner thread."
+-        };
++        return report_error(Error_code::not_configured, "Initialize the runtime before loading, on its owner thread.");
+     }
+     if (!m_reservations.m_battle_characters.empty()) {
+-        return Error{
+-            .m_code = Error_code::busy,
+-            .m_message = "Finish the active battle before loading."
+-        };
++        return report_error(Error_code::busy, "Finish the active battle before loading.");
+     }
+     if (m_revision.m_value == std::numeric_limits<std::int64_t>::max()) {
+-        return Error{
+-            .m_code = Error_code::overflow,
+-            .m_message = "Session revision exhausted."
+-        };
++        return report_error(Error_code::overflow, "Session revision exhausted.");
++    }
++    if (slot.m_value < 1 || slot.m_value > 3) {
++        return report_error(Error_code::invalid_argument, "Choose a save slot between 1 and 3.");
+     }
+     auto loaded = m_saves_service.load_candidate(slot);
+     if (const auto* error = std::get_if<Error>(&loaded)) {
+@@ -101,21 +134,15 @@ Result<void> GameRuntime::load_profile(SaveSlot slot) {
+ 
+ Result<void> GameRuntime::save_profile() {
+     if (!m_event_bus.is_owner_thread() || !m_profile_active || m_event_bus.is_shutting_down()) {
+-        return Error{
+-            .m_code = Error_code::not_configured,
+-            .m_message = "No live profile available to save on this thread."
+-        };
++        return report_error(Error_code::not_configured, "No live profile available to save on this thread.");
+     }
+     return m_saves_service.save(m_slot, m_game_state);
+ }
+ 
+ Result<void> GameRuntime::shutdown() {
+-    m_logger->print("[GameRuntime] {}() called", __FUNCTION__);
++    m_logger->debug("[GameRuntime] {}() called", __FUNCTION__);
+     if (!m_event_bus.is_owner_thread()) {
+-        return Error{
+-            .m_code = Error_code::invalid_phase,
+-            .m_message = "Shutdown must run on the runtime owner thread."
+-        };
++        return report_error(Error_code::invalid_phase, "Shutdown must run on the runtime owner thread.");
+     }
+     if (m_event_bus.is_shutting_down()) {
+         return std::monostate{};
+diff --git a/src/game/app/game_runtime.h b/src/game/app/game_runtime.h
+index 1239b1e..b67c924 100644
+--- a/src/game/app/game_runtime.h
++++ b/src/game/app/game_runtime.h
+@@ -29,51 +29,34 @@
+ 
+ // Owns the active game state, content catalog, event bus, and application services.
+ class GameRuntime {
+-    friend class SceneCoordinator;
+ 
+ public:
+-    // Uses default initialization for the game runtime.
+-    GameRuntime() = default;
+-    // Uses default destruction for the game runtime.
++    explicit GameRuntime(std::filesystem::path save_directory);
+     ~GameRuntime() = default;
+-    // Loads the content manifest and installs the validated catalog.
+-    Result<void> initialize();
++    // Loads and validates content once, on the runtime owner thread.
++    Result<void> initialize(IContentSource& source);
+     // Creates and activates a fresh profile with the requested seed and starting resources.
+-    Result<void> new_game(const NewGameRequest& new_game_request);
+-    // Reserves the entry point for loading a slot. Currently returns success without loading.
++    Result<void> new_game(SaveSlot slot, const NewGameRequest& new_game_request);
++    // Loads and validates a candidate before replacing the active profile.
+     Result<void> load_profile(SaveSlot slot);
+-    // Reserves the entry point for saving the active profile. Currently returns success without writing.
++    // Persists the active profile to its current slot.
+     Result<void> save_profile();
+     // On the owner thread, calls the save hook for an active profile and shuts down the event bus.
+     Result<void> shutdown();
+ 
+-    // Borrows the runtime's current game state.
+     const GameState& get_game_state() const;
+-    // Borrows the runtime's loaded content catalog.
+     const ContentCatalog& get_content_catalog() const;
+-    // Provides access to the runtime-owned event bus.
+     EventBus& get_event_bus();
+-    // Provides access to the runtime-owned roster service.
+     RosterService& get_roster_service();
+-    // Provides access to the runtime-owned summoning service.
+     SummoningService& get_summoning_service();
+-    // Provides access to the runtime-owned equipment service.
+     EquipmentService& get_equipment_service();
+-    // Provides access to the runtime-owned character progression service.
+     CharacterProgressionService& get_character_progression_service();
+-    // Provides access to the runtime-owned crafting service.
+     CraftingService& get_crafting_service();
+-    // Provides access to the runtime-owned camp service.
+     CampService& get_camp_service();
+-    // Provides access to the runtime-owned progression service.
+     ProgressionService& get_progression_service();
+-    // Provides access to the runtime-owned battle application service.
+     BattleApplicationService& get_battles_service();
+-    // Provides access to the runtime-owned idle progression service.
+     IdleProgressionService& get_idle_service();
+-    // Provides access to the runtime-owned save service.
+     SaveService& get_save_service();
+-    // Provides access to the runtime-owned navigation coordinator.
+     ActivityCoordinator& get_activities();
+     // Returns the current game-state revision.
+     Revision get_revision() const noexcept;
+@@ -83,7 +66,7 @@ public:
+ private:
+     Logger*                              m_logger = Logger::get();
+     EventBus                             m_event_bus{};
+-    std::unique_ptr<FilesystemSaveStore> m_save_store = std::make_unique<FilesystemSaveStore>();
++    FilesystemSaveStore                   m_save_store;
+     ContentCatalog                       m_content_catalog{};
+     RandomStreamFactory                  m_rng{};
+     GameState                            m_game_state{};
+@@ -113,12 +96,12 @@ private:
+     ProgressionService          m_progression_service{m_context};
+     BattleApplicationService    m_battles_service{m_context, m_encounter_generator, m_reward_generator};
+     IdleProgressionService      m_idle_service{m_context};
+-    SaveService                 m_saves_service{*m_save_store, m_content_catalog};
++    SaveService                 m_saves_service{m_save_store, m_content_catalog};
+     ActivityCoordinator         m_activities{m_progression_service, m_roster_service, m_battles_service};
+     // metadata
+     bool     m_profile_active = false;
+     bool     m_initialized = false;
+-    SaveSlot m_slot{0};
++    SaveSlot m_slot{1};
+ };
+ 
+ #endif //PROJECTSKYLAKE_GAME_RUNTIME_H
+diff --git a/src/game/app/idle_progression_service.h b/src/game/app/idle_progression_service.h
+index 4a253e9..0bca24d 100644
+--- a/src/game/app/idle_progression_service.h
++++ b/src/game/app/idle_progression_service.h
+@@ -12,7 +12,6 @@ class IdleProgressionService {
+ public:
+     // Borrows the shared context used to access the active game state.
+     explicit IdleProgressionService(ServiceContext& context) : m_context(context) {};
+-    // Uses default destruction for the idle progression service.
+     ~IdleProgressionService() = default;
+     // Returns idle activity and assignment information for display.
+     IdleView                 view() const;
+diff --git a/src/game/app/progression_service.h b/src/game/app/progression_service.h
+index 4ce3140..fa2f825 100644
+--- a/src/game/app/progression_service.h
++++ b/src/game/app/progression_service.h
+@@ -10,7 +10,6 @@ class ProgressionService {
+ public:
+     // Borrows the shared context used to access the active game state.
+     explicit ProgressionService(ServiceContext& context) : m_context(context) {};
+-    // Uses default destruction for the progression service.
+     ~ProgressionService() = default;
+     // Returns progression data for display.
+     ProgressionView view() const;
+diff --git a/src/game/app/roster_service.cpp b/src/game/app/roster_service.cpp
+index bb6be13..aa77656 100644
+--- a/src/game/app/roster_service.cpp
++++ b/src/game/app/roster_service.cpp
+@@ -1,7 +1,16 @@
+ #include "roster_service.h"
++#include "game/core/report_error.h"
+ #include "service_context.h"
+ #include "game/state/game_state.h"
+ #include <ranges>
++#include <algorithm>
++#include <limits>
++
++namespace {
++    bool valid_team_name(const std::string& name) {
++        return !name.empty() && name.size() <= 64 && name.find_first_not_of(" \t\r\n") != std::string::npos;
++    }
++}
+ 
+ RosterView RosterService::get_view() const {
+     RosterView roster_view;
+@@ -29,12 +38,8 @@ Result<CharacterDetailsView> RosterService::get_detailed_character_view(const Ch
+     const auto& characters = m_context.m_game_state.m_roster.m_characters;
+     const auto  itr = characters.find(character_id);
+     if (itr == characters.end()) {
+-        return Error{
+-            .m_code = Error_code::not_found,
+-            .m_message = "Character not found"
+-        };
++        return report_error(Error_code::not_found, "Character not found");
+     }
+-    //return character metadata if found
+     const auto& [m_id, m_generated, m_progression, m_equipment] = itr->second;
+     return CharacterDetailsView{
+         .m_summary = {
+@@ -52,18 +57,19 @@ Result<CharacterDetailsView> RosterService::get_detailed_character_view(const Ch
+ }
+ 
+ Result<TeamID> RosterService::create_team(std::string name, const std::int32_t slots) {
+-    //check if executing via EventBus
+     const auto result = check_service_mutation(m_context);
+     if (const auto* error = std::get_if<Error>(&result); error) {
+         return *error;
+     }
+-    //grab next team id and check if its been used
++    if (slots < 1 || slots > 8 || !valid_team_name(name)) {
++        return report_error(Error_code::invalid_argument, "Teams require 1–8 slots and a nonblank name of at most 64 bytes.");
++    }
+     const auto next_team_id = m_context.m_game_state.m_identities.m_next_team;
++    if (next_team_id <= 0 || next_team_id == std::numeric_limits<std::int64_t>::max()) {
++        return report_error(Error_code::overflow, "Invalid or exhausted team identity counter.");
++    }
+     if (m_context.m_game_state.m_teams.m_teams.contains(TeamID{next_team_id})) {
+-        return Error{
+-            .m_code = Error_code::invalid_phase,
+-            .m_message = "new TeamID already in use."
+-        };
++        return report_error(Error_code::invalid_phase, "new TeamID already in use.");
+     }
+     //make a copy and add a new team
+     auto         team_state_copy = m_context.m_game_state.m_teams;
+@@ -83,20 +89,18 @@ Result<TeamID> RosterService::create_team(std::string name, const std::int32_t s
+ }
+ 
+ Result<void> RosterService::rename_team(const TeamID team_id, std::string name) {
+-    //check if executing via EventBus
+     const auto result = check_service_mutation(m_context);
+     if (const auto* error = std::get_if<Error>(&result); error) {
+         return *error;
+     }
++    if (!valid_team_name(name)) {
++        return report_error(Error_code::invalid_argument, "Invalid team name.");
++    }
+     //look for team obj
+     const auto& team_container = m_context.m_game_state.m_teams.m_teams;
+     const auto  found_team = team_container.find(team_id);
+-    //check if team exist
+     if (found_team == team_container.end()) {
+-        return Error{
+-            .m_code = Error_code::not_found,
+-            .m_message = "Team not found."
+-        };
++        return report_error(Error_code::not_found, "Team not found.");
+     }
+     //return if name already matching
+     if (found_team->second.m_name == name) {
+@@ -112,7 +116,6 @@ Result<void> RosterService::rename_team(const TeamID team_id, std::string name)
+ }
+ 
+ Result<void> RosterService::set_team_member(TeamID team_id, const std::int32_t slot, std::optional<CharacterID> character_id) {
+-    //check if request is valid
+     const auto result = check_service_mutation(m_context);
+     if (const auto* error = std::get_if<Error>(&result); error) {
+         return *error;
+@@ -120,43 +123,24 @@ Result<void> RosterService::set_team_member(TeamID team_id, const std::int32_t s
+     //look for requested team
+     const auto found_team = m_context.m_game_state.m_teams.m_teams.find(team_id);
+     if (found_team == m_context.m_game_state.m_teams.m_teams.end()) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Team not found."
+-        };
++        return report_error(Error_code::invalid_argument, "Team not found.");
+     }
+     const auto& team = found_team->second;
+-    //check if request slot is in range within the team
+     if (slot < 0 || static_cast<std::size_t>(slot) >= team.m_slots.size()) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Team slot is out of range."
+-        };
++        return report_error(Error_code::invalid_argument, "Team slot is out of range.");
+     }
+-    //check if character is in the players roster
+     if (character_id && !m_context.m_game_state.m_roster.m_characters.contains(*character_id)) {
+-        return Error{
+-            .m_code = Error_code::not_found,
+-            .m_message = "Character not in roster."
+-        };
++        return report_error(Error_code::not_found, "Character not in roster.");
+     }
+     //if member is already set just ignore it
+     if (team.m_slots[static_cast<std::size_t>(slot)] == character_id) {
+         return std::monostate{};
+     }
+-    //check if the character already occupies a spot within the team
+     if (character_id && std::ranges::find(team.m_slots, character_id) != team.m_slots.end()) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "A character can only occupy one slot within the team."
+-        };
++        return report_error(Error_code::invalid_argument, "A character can only occupy one slot within the team.");
+     }
+-    //check if the team and characters within the team are already in use
+     if ( this->is_team_busy(m_context, team) || this->is_team_member_busy(m_context, team) ) {
+-        return Error{
+-            .m_code = Error_code::busy,
+-            .m_message = "This team has an active assignment."
+-        };
++        return report_error(Error_code::busy, "This team has an active assignment.");
+     }
+     //make a copy of the current team state
+     auto team_state_copy = m_context.m_game_state.m_teams;
+@@ -168,24 +152,16 @@ Result<void> RosterService::set_team_member(TeamID team_id, const std::int32_t s
+ }
+ 
+ Result<void> RosterService::delete_team(TeamID team_id) {
+-    //check if executing via EventBus
+     const auto result = check_service_mutation(m_context);
+     if (const auto* error = std::get_if<Error>(&result); error) {
+         return *error;
+     }
+     const auto found_team = m_context.m_game_state.m_teams.m_teams.find(team_id);
+     if ( found_team == m_context.m_game_state.m_teams.m_teams.end() ) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Team not found."
+-        };
+-    }
+-    //check if the team and characters within the team are already in use
+-    if ( this->is_team_busy(m_context, found_team->second) ) {
+-        return Error{
+-            .m_code = Error_code::busy,
+-            .m_message = "This team has an active assignment."
+-        };
++        return report_error(Error_code::invalid_argument, "Team not found.");
++    }
++    if ( this->is_team_busy(m_context, found_team->second) || this->is_team_member_busy(m_context, found_team->second) ) {
++        return report_error(Error_code::busy, "This team has an active assignment.");
+     }
+     //make a copy of the current team state
+     auto team_state_copy = m_context.m_game_state.m_teams;
+@@ -199,11 +175,10 @@ Result<void> RosterService::delete_team(TeamID team_id) {
+ void RosterService::commit_teams(const ServiceContext& context, TeamState& new_team_state) {
+     context.m_game_state.m_teams.m_teams.swap(new_team_state.m_teams);
+     ++context.m_revision.m_value;
+-    auto is_commited = notify_on_roster_changed(context);
++    (void)notify_on_roster_changed(context);
+ }
+ 
+ bool RosterService::is_team_busy(const ServiceContext& context, const Team& team_state) {
+-    //check if the team is in use
+     const bool is_team_in_use = std::any_of(
+         context.m_game_state.m_idle.m_assignments.begin(),
+         context.m_game_state.m_idle.m_assignments.end(),
+@@ -214,7 +189,6 @@ bool RosterService::is_team_busy(const ServiceContext& context, const Team& team
+    return is_team_in_use;
+ }
+ bool RosterService::is_team_member_busy(const ServiceContext& context, const Team& team_state) {
+-    //check if character is already in use within a battle or idle battle
+     const bool is_character_in_use = std::any_of(
+         team_state.m_slots.begin(),
+         team_state.m_slots.end(),
+diff --git a/src/game/app/roster_service.h b/src/game/app/roster_service.h
+index e216885..a31cd9e 100644
+--- a/src/game/app/roster_service.h
++++ b/src/game/app/roster_service.h
+@@ -10,7 +10,6 @@ class RosterService {
+ public:
+     // Borrows the shared context used to access the active game state.
+     explicit RosterService(ServiceContext& context) : m_context(context) {};
+-    // Uses default destruction for the roster service.
+     ~RosterService() = default;
+     // Builds a summary of owned characters and teams for display.
+     [[nodiscard]] RosterView                   get_view() const;
+diff --git a/src/game/app/save_service.h b/src/game/app/save_service.h
+index e5a261c..d8db074 100644
+--- a/src/game/app/save_service.h
++++ b/src/game/app/save_service.h
+@@ -11,9 +11,7 @@
+ class SaveService {
+ public:
+     //SaveService(ISaveStore&, const ISaveCodec&, const MigrationRegistry&, const SaveMapper&, const ContentCatalog&, const IClock&);
+-    // Uses default initialization for the save service.
+     SaveService(ISaveStore& store, const ContentCatalog& content) : m_store(store), m_content(content) {}
+-    // Uses default destruction for the save service.
+     ~SaveService() = default;
+     // Declares writing the supplied game state to a slot.
+     Result<void> save(SaveSlot slot, const GameState& game_state);
+diff --git a/src/game/app/service_context.cpp b/src/game/app/service_context.cpp
+index 2b12fde..d5d7d26 100644
+--- a/src/game/app/service_context.cpp
++++ b/src/game/app/service_context.cpp
+@@ -1,20 +1,20 @@
+ #include "service_context.h"
++#include "game/core/report_error.h"
+ 
+ #include "game/event/event_bus.h"
+ #include "game/state/game_state.h"
+ 
++#include <limits>
++
+ Result<void> check_service_mutation(const ServiceContext& context) {
+     if (!context.m_events.is_owner_thread()) {
+-        return Error{
+-            .m_code = Error_code::invalid_phase,
+-            .m_message = "Game state must be accessed on the runtime owner thread."
+-        };
++        return report_error(Error_code::invalid_phase, "Game state must be accessed on the runtime owner thread.");
+     }
+     if (context.m_events.is_shutting_down() || context.m_game_state.m_profile.m_profile_id.empty()) {
+-        return Error{
+-            .m_code = Error_code::not_configured,
+-            .m_message = "No active player profile."
+-        };
++        return report_error(Error_code::not_configured, "No active player profile.");
++    }
++    if (context.m_revision.m_value < 0 || context.m_revision.m_value == std::numeric_limits<std::int64_t>::max()) {
++        return report_error(Error_code::overflow, "Invalid or exhausted game-state revision.");
+     }
+     return std::monostate{};
+ }
+\ No newline at end of file
+diff --git a/src/game/app/service_context.h b/src/game/app/service_context.h
+index ea923fd..5aa5d07 100644
+--- a/src/game/app/service_context.h
++++ b/src/game/app/service_context.h
+@@ -26,7 +26,7 @@ struct ServiceContext {
+     const ContentCatalog&      m_content_catalog;
+     EventBus&                  m_events;
+     Revision&                  m_revision;
+-    const ActivityReservations m_reservations;
++    const ActivityReservations& m_reservations;
+     const RandomStreamFactory& m_rng;
+     //const IClock&              m_clock;
+ };
+diff --git a/src/game/app/summoning_service.cpp b/src/game/app/summoning_service.cpp
+index c3fa543..cdfb68b 100644
+--- a/src/game/app/summoning_service.cpp
++++ b/src/game/app/summoning_service.cpp
+@@ -1,4 +1,6 @@
+ #include "summoning_service.h"
++#include "game/core/report_error.h"
++#include "util/console.hpp"
+ 
+ #include "game/content/catalog.h"
+ #include "game/core/random.h"
+@@ -9,16 +11,19 @@ std::vector<BannerView> SummoningService::get_banners() {
+     std::vector<BannerView> banner_views;
+     const auto              banner_definitions = m_context.m_content_catalog.banners();
+     banner_views.reserve(banner_definitions.size());
+-    //iterate through each banner and grab its metadata
+     for (const auto& banner_definition : banner_definitions) {
+         const auto  total_summon_cost_result = this->calculate_total_banner_cost(banner_definition, 1, m_context.m_content_catalog);
+         const auto* total_summon_cost = std::get_if<ResourceCost>(&total_summon_cost_result);
++        const auto ten_result = this->calculate_total_banner_cost(banner_definition, 10, m_context.m_content_catalog);
++        const auto* ten_cost = std::get_if<ResourceCost>(&ten_result);
+         banner_views.push_back(
+             BannerView{
+                 .m_id = banner_definition.m_id,
+                 .m_cost_per_summon = banner_definition.m_cost_per_summon,
+                 .m_affordable = total_summon_cost && m_context.m_game_state.m_wallet.can_afford(*total_summon_cost),
+-                .m_unlocked = this->is_banner_unlocked(banner_definition, m_context.m_game_state)
++                .m_unlocked = this->is_banner_unlocked(banner_definition, m_context.m_game_state),
++                .m_cost_for_ten = ten_cost ? std::optional<ResourceCost>{*ten_cost} : std::nullopt,
++                .m_affordable_ten = ten_cost && m_context.m_game_state.m_wallet.can_afford(*ten_cost)
+             }
+         );
+     }
+@@ -27,88 +32,49 @@ std::vector<BannerView> SummoningService::get_banners() {
+ 
+ Result<SummonResult> SummoningService::summon(const SummonRequest& summon_request) {
+     constexpr auto maximum = std::numeric_limits<std::int64_t>::max();
+-    //check if executing via EventBus
+     const auto result = check_service_mutation(m_context);
+     if (const auto* error = std::get_if<Error>(&result); error) {
+         return *error;
+     }
+-    //check is the request summon count is within allowed limits
+     if (summon_request.m_count < 1 || summon_request.m_count > maximum_summons_per_request) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Summon count must be between 1 and 10."
+-        };
++        return report_error(Error_code::invalid_argument, "Summon count must be between 1 and 10.");
+     }
+     auto&       game_state = m_context.m_game_state;
+     const auto& content_catalog = m_context.m_content_catalog;
+-    //grab the requested banner definition
+     const auto* banner_definition = content_catalog.find(summon_request.m_banner);
+-    //check if banner exist
+     if (!banner_definition) {
+-        return Error{
+-            .m_code = Error_code::not_found,
+-            .m_message = "The requested banner is not found."
+-        };
++        return report_error(Error_code::not_found, "The requested banner is not found.");
+     }
+-    //check if banner is unlocked
+     if (!this->is_banner_unlocked(*banner_definition, game_state)) {
+-        return Error{
+-            .m_code = Error_code::locked,
+-            .m_message = "This banner is locked."
+-        };
++        return report_error(Error_code::locked, "This banner is locked.");
+     }
+-    //check if banner has any classes to summon from
+     if (banner_definition->m_allowed_classes.empty()) {
+-        return Error{
+-            .m_code = Error_code::invalid_content,
+-            .m_message = "Summoning requires classes."
+-        };
++        return report_error(Error_code::invalid_content, "Summoning requires classes.");
+     }
+-    //check if the classes in the banner actually exist
+     for (const auto& class_id : banner_definition->m_allowed_classes) {
+         if (!content_catalog.find(class_id)) {
+-            return Error{
+-                .m_code = Error_code::invalid_content,
+-                .m_message = "A banner references a missing class."
+-            };
++            return report_error(Error_code::invalid_content, "A banner references a missing class.");
+         }
+     }
+-    //grab total cost of the requested amount of summons to perform
+     const auto total_summon_cost_result = this->calculate_total_banner_cost(*banner_definition, summon_request.m_count, content_catalog);
+     if (const auto* error = std::get_if<Error>(&total_summon_cost_result)) {
+         return *error;
+     }
+     const auto* total_summon_cost = std::get_if<ResourceCost>(&total_summon_cost_result);
+-    //check if the player has enough to summon in their wallet
+     if (!game_state.m_wallet.can_afford(*total_summon_cost)) {
+-        return Error{
+-            .m_code = Error_code::insufficient_resources,
+-            .m_message = "Not enough resources to summon."
+-        };
++        return report_error(Error_code::insufficient_resources, "Not enough resources to summon.");
+     }
+-    //grab next id counter
+     const auto next_character_id = game_state.m_identities.m_next_character;
+-    //check if new character id
+     if (next_character_id < 1 || m_context.m_revision.m_value < 0) {
+-        return Error{
+-            .m_code = Error_code::invalid_phase,
+-            .m_message = "Character identities or state revision is invalid."
+-        };
++        return report_error(Error_code::invalid_phase, "Character identities or state revision is invalid.");
+     }
+     //make sure the next id is valid
+     if (next_character_id > maximum - summon_request.m_count || m_context.m_revision.m_value == maximum) {
+-        return Error{
+-            .m_code = Error_code::overflow,
+-            .m_message = "Character identities or state revision would overflow."
+-        };
++        return report_error(Error_code::overflow, "Character identities or state revision would overflow.");
+     }
+-    //check if the next character ids are in use
+     for (std::int32_t i = 0; i < summon_request.m_count; ++i) {
+         if (game_state.m_roster.m_characters.contains(CharacterID{next_character_id + i})) {
+-            return Error{
+-                .m_code = Error_code::invalid_phase,
+-                .m_message = "The next character identity is already in use."
+-            };
++            return report_error(Error_code::invalid_phase, "The next character identity is already in use.");
+         }
+     }
+     //make a copy of the current state
+@@ -122,7 +88,6 @@ Result<SummonResult> SummoningService::summon(const SummonRequest& summon_reques
+     auto                     roster_state_copy = game_state.m_roster;
+     std::vector<CharacterID> summoned_character_ids;
+     summoned_character_ids.reserve(static_cast<std::size_t>(summon_request.m_count));
+-    //create a request to generate summons
+     CharacterGenerationRequest request{
+         .m_allowed_classes = banner_definition->m_allowed_classes,
+         .m_tier = 1,
+@@ -134,9 +99,7 @@ Result<SummonResult> SummoningService::summon(const SummonRequest& summon_reques
+     };
+     //perform the summons
+     for (std::int32_t i = 0; i < summon_request.m_count; ++i) {
+-        //create character id
+-        const CharacterID new_character_id{next_character_id + 1};
+-        //create a rng stream for this summon and checks for errors
++        const CharacterID new_character_id{next_character_id + i};
+         auto character_rng_stream_result = m_context.m_rng.make_stream(
+             game_state.m_profile.m_master_seed,
+             StreamKey{
+@@ -148,7 +111,6 @@ Result<SummonResult> SummoningService::summon(const SummonRequest& summon_reques
+         if (const auto* error = std::get_if<Error>(&character_rng_stream_result)) {
+             return *error;
+         }
+-        //create a rng stream for the summon's skills and checks for errors
+         auto skills_rng_stream_result = m_context.m_rng.make_stream(
+             game_state.m_profile.m_master_seed,
+             StreamKey{
+@@ -160,14 +122,10 @@ Result<SummonResult> SummoningService::summon(const SummonRequest& summon_reques
+         if (const auto* error = std::get_if<Error>(&skills_rng_stream_result)) {
+             return *error;
+         }
+-        //grab the actual stream objs and check for errors
+         auto& character_rng_stream = std::get<std::unique_ptr<IRandomStream>>(character_rng_stream_result);
+         auto& skill_rng_stream = std::get<std::unique_ptr<IRandomStream>>(skills_rng_stream_result);
+         if (!character_rng_stream || !skill_rng_stream) {
+-            return Error{
+-                .m_code = Error_code::not_configured,
+-                .m_message = "The random stream factory returned an empty stream."
+-            };
++            return report_error(Error_code::not_configured, "The random stream factory returned an empty stream.");
+         }
+         // generate summon
+         auto summoned_resulted = m_character_generator.generate(request, *character_rng_stream, *skill_rng_stream);
+@@ -177,12 +135,8 @@ Result<SummonResult> SummoningService::summon(const SummonRequest& summon_reques
+         auto& summoned_character = std::get<GeneratedCharacter>(summoned_resulted);
+         // test if summoned character is allowed with respect to the current banner
+         if (std::ranges::find(banner_definition->m_allowed_classes, summoned_character.m_class_id) == banner_definition->m_allowed_classes.end()) {
+-            return Error{
+-                .m_code = Error_code::invalid_content,
+-                .m_message = "The generator returned a class outside this banner."
+-            };
++            return report_error(Error_code::invalid_content, "The generator returned a class outside this banner.");
+         }
+-        //create character instance
+         CharacterInstance new_character_instance{
+             .m_id = new_character_id,
+             .m_generated = std::move(summoned_character),
+@@ -195,7 +149,6 @@ Result<SummonResult> SummoningService::summon(const SummonRequest& summon_reques
+                 new_character_instance.m_progression.m_skills.m_unlocked.insert(node.m_id);
+             }
+         }
+-        //insert new character in players roster
+         auto insert_result = RosterRepository{roster_state_copy}.insert(std::move(new_character_instance));
+         if (const auto* error = std::get_if<Error>(&insert_result)) {
+             return *error;
+@@ -222,34 +175,33 @@ Result<SummonResult> SummoningService::summon(const SummonRequest& summon_reques
+     game_state.m_roster.m_characters.swap(roster_state_copy.m_characters);
+     game_state.m_identities.m_next_character = next_character_id + summon_request.m_count;
+     m_context.m_revision = next_revision;
+-    // send event 
+     try {
+         summon_result.m_notification_queued = m_context.m_events.post(std::move(notification)) == Post_result::posted;
+     } catch (...) {
+         summon_result.m_notification_queued = false;
+     }
+ 
++    if (!summon_result.m_notification_queued) {
++        try { Logger::get()->warn("[EventBus] CharactersSummoned notification could not be queued."); } catch (...) {}
++    }
++    if (!notify_on_roster_changed(m_context)) {
++        summon_result.m_notification_queued = false;
++    }
+     return summon_result;
+ }
+ 
+ Result<ResourceCost> SummoningService::calculate_total_banner_cost(const BannerDefinition& banner_definition, const std::int32_t count, const ContentCatalog& content_catalog) {
++    if (count < 1 || count > maximum_summons_per_request) {
++        return report_error(Error_code::invalid_argument, "Invalid pull count.");
++    }
+     ResourceCost   total_resource_cost;
+     constexpr auto maximum = std::numeric_limits<std::int64_t>::max();
+-    //iterate through the banner and calculate the total cost
+     for (const auto& [resource_id, amount] : banner_definition.m_cost_per_summon.m_amounts) {
+-        //check if cost and resource type is valid
+         if (amount < 0 || !content_catalog.find(resource_id)) {
+-            return Error{
+-                .m_code = Error_code::invalid_argument,
+-                .m_message = "Summon cost must use known resources and non-negative amounts."
+-            };
++            return report_error(Error_code::invalid_argument, "Summon cost must use known resources and non-negative amounts.");
+         }
+-        //check for an integer overflow
+         if (amount > (maximum / count)) {
+-            return Error{
+-                .m_code = Error_code::invalid_content,
+-                .m_message = "Total summon cost would overflow."
+-            };
++            return report_error(Error_code::invalid_content, "Total summon cost would overflow.");
+         }
+         total_resource_cost.m_amounts.emplace(resource_id, amount * count);
+     }
+@@ -257,11 +209,10 @@ Result<ResourceCost> SummoningService::calculate_total_banner_cost(const BannerD
+ }
+ 
+ bool SummoningService::is_banner_unlocked(const BannerDefinition& banner_definition, const GameState& game_state) {
+-    const bool is_unlocked = std::ranges::any_of(
++    return banner_definition.m_required_unlocks.empty() || std::ranges::any_of(
+         banner_definition.m_required_unlocks,
+         [&game_state](const UnlockID& unlock_id) {
+             return game_state.m_progression.m_unlocks.contains(unlock_id);
+         }
+     );
+-    return is_unlocked;
+ }
+\ No newline at end of file
+diff --git a/src/game/app/summoning_service.h b/src/game/app/summoning_service.h
+index b3a1fad..abe1b64 100644
+--- a/src/game/app/summoning_service.h
++++ b/src/game/app/summoning_service.h
+@@ -15,7 +15,6 @@ class SummoningService {
+ public:
+     // Borrows the runtime context and character generator.
+     SummoningService(ServiceContext& context, const CharacterGenerator& character_generator) : m_context(context), m_character_generator(character_generator) {};
+-    // Uses default destruction for the summoning service.
+     ~SummoningService() = default;
+ 
+     // Builds banner views with each banner's availability and cost.
+diff --git a/src/game/app/views.h b/src/game/app/views.h
+index c5c652e..3443aa0 100644
+--- a/src/game/app/views.h
++++ b/src/game/app/views.h
+@@ -50,6 +50,8 @@ struct BannerView {
+     ResourceCost m_cost_per_summon;
+     bool         m_affordable{};
+     bool         m_unlocked{};
++    std::optional<ResourceCost> m_cost_for_ten;
++    bool m_affordable_ten{};
+ };
+ 
+ // Provides a recipe's cost, unlock state, and affordability for display.
+diff --git a/src/game/character/skills.cpp b/src/game/character/skills.cpp
+index 94f301f..42dbef7 100644
+--- a/src/game/character/skills.cpp
++++ b/src/game/character/skills.cpp
+@@ -1,4 +1,5 @@
+ #include "skills.h"
++#include "game/core/report_error.h"
+ 
+ #include <map>
+ #include <queue>
+@@ -8,20 +9,14 @@ Result<void> SkillTree::validate() const {
+     std::map<SkillNodeID, std::vector<SkillNodeID>> outgoing;
+     for (const auto& node : m_nodes) {
+         if (node.m_id.m_value <= 0 || node.m_ability.m_value.empty() || node.m_point_cost < 0 || !incoming.emplace(node.m_id, node.m_prerequisites.size()).second) {
+-            return Error{
+-                .m_code = Error_code::invalid_content,
+-                .m_message = "Invalid or duplicate skill node."
+-            };
++            return report_error(Error_code::invalid_content, "Invalid or duplicate skill node.");
+         }
+     }
+     for (const auto& node : m_nodes) {
+         std::set<SkillNodeID> unique;
+         for (const auto prerequisite : node.m_prerequisites) {
+             if (!incoming.contains(prerequisite) || !unique.insert(prerequisite).second) {
+-                return Error{
+-                    .m_code = Error_code::invalid_content,
+-                    .m_message = "Missing or duplicate skill prerequisite."
+-                };
++                return report_error(Error_code::invalid_content, "Missing or duplicate skill prerequisite.");
+             }
+             outgoing[prerequisite].push_back(node.m_id);
+         }
+@@ -44,10 +39,7 @@ Result<void> SkillTree::validate() const {
+         }
+     }
+     if (visited != m_nodes.size()) {
+-        return Error{
+-            .m_code = Error_code::invalid_content,
+-            .m_message = "Skill prerequisites contain a cycle."
+-        };
++        return report_error(Error_code::invalid_content, "Skill prerequisites contain a cycle.");
+     }
+     return std::monostate{};
+ }
+\ No newline at end of file
+diff --git a/src/game/content/catalog.cpp b/src/game/content/catalog.cpp
+index 9156b01..0f4bb93 100644
+--- a/src/game/content/catalog.cpp
++++ b/src/game/content/catalog.cpp
+@@ -1,4 +1,5 @@
+ #include "catalog.h"
++#include "game/core/report_error.h"
+ #include "validation.h"
+ #include <utility>
+ 
+@@ -150,10 +151,7 @@ const IdleActivityDefinition* ContentCatalog::find(const IdleActivityID& id) con
+ 
+ Result<ContentCatalog> ContentCatalog::build(CatalogData data) {
+     if (data.m_content_version.empty()) {
+-        return Error{
+-            .m_code = Error_code::invalid_content,
+-            .m_message = "catalog: content_version must not be empty"
+-        };
++        return report_error(Error_code::invalid_content, "catalog: content_version must not be empty");
+     }
+     ContentCatalog candidate;
+     candidate.m_content_version = std::move(data.m_content_version);
+diff --git a/src/game/content/definition_registry.h b/src/game/content/definition_registry.h
+index 2e7e0fe..0adf19a 100644
+--- a/src/game/content/definition_registry.h
++++ b/src/game/content/definition_registry.h
+@@ -2,6 +2,7 @@
+ #define PROJECTSKYLAKE_DEFINITION_REGISTRY_H
+ 
+ #include "game/core/ids.h"
++#include "game/core/report_error.h"
+ #include "game/core/results.h"
+ 
+ #include <algorithm>
+@@ -66,17 +67,11 @@ Result<DefinitionRegistry<Definition>> DefinitionRegistry<Definition>::build(std
+         //grab a reference to the ID and check if its valid
+         const auto& id = registry.m_definitions[index].m_id;
+         if (!valid_definition_id(id.m_value)) {
+-            return Error{
+-                .m_code = Error_code::invalid_content,
+-                .m_message = std::string(kind) + ": invalid definition ID '" + id.m_value + "' (use 1-128 ASCII letters, digits, '.', '_' or '-')"
+-            };
++            return report_error(Error_code::invalid_content, std::string(kind) + ": invalid definition ID '" + id.m_value + "' (use 1-128 ASCII letters, digits, '.', '_' or '-')");
+         }
+         //inserts the lookup entry and check if there is a duplicate
+         if (!registry.m_index.emplace(id, index).second) {
+-            return Error{
+-                .m_code = Error_code::invalid_content,
+-                .m_message = std::string(kind) + ": duplicate definition ID '" + id.m_value + "'"
+-            };
++            return report_error(Error_code::invalid_content, std::string(kind) + ": duplicate definition ID '" + id.m_value + "'");
+         }
+     }
+     //return newly created definition registry
+diff --git a/src/game/content/json_content_source.cpp b/src/game/content/json_content_source.cpp
+index ba64538..64ef16a 100644
+--- a/src/game/content/json_content_source.cpp
++++ b/src/game/content/json_content_source.cpp
+@@ -1,4 +1,5 @@
+ #include "json_content_source.h"
++#include "game/core/report_error.h"
+ 
+ #include "json_decoding.h"
+ 
+@@ -9,10 +10,7 @@ Result<CatalogData> JSONContentSource::load() {
+     using namespace content::json_detail;
+     //validate if manifest and reader obj exist
+     if (m_manifest_path.empty() || !m_file_reader) {
+-        return Error{
+-            .m_code = Error_code::not_configured,
+-            .m_message = "JSON content source requires a manifest path and file reader"
+-        };
++        return report_error(Error_code::not_configured, "JSON content source requires a manifest path and file reader");
+     }
+     //the budget includes the manifest and is passed to the reader before every read.
+     std::size_t total_bytes = 0;
+@@ -23,10 +21,7 @@ Result<CatalogData> JSONContentSource::load() {
+         if (const auto* bytes = std::get_if<std::string>(&result)) {
+             // Also enforce the contract when a custom reader returns too much data.
+             if (bytes->size() > limit) {
+-                return Error{
+-                    .m_code = Error_code::invalid_content,
+-                    .m_message = path + ": content byte limit exceeded"
+-                };
++                return report_error(Error_code::invalid_content, path + ": content byte limit exceeded");
+             }
+             total_bytes += bytes->size();
+         }
+diff --git a/src/game/content/json_decoding.cpp b/src/game/content/json_decoding.cpp
+index 9319892..78ec174 100644
+--- a/src/game/content/json_decoding.cpp
++++ b/src/game/content/json_decoding.cpp
+@@ -1,4 +1,5 @@
+ #include "json_decoding.h"
++#include "game/core/report_error.h"
+ 
+ #include "json_reader.h"
+ #include "json_definitions.h"
+@@ -103,12 +104,9 @@ namespace content::json_detail {
+                 if (error.m_message.starts_with('#')) {
+                     error.m_message = file_path + error.m_message;
+                 }
+-                return error;
++                return report_error(error.m_code, std::move(error.m_message));
+             } catch (const Json::exception& error) {
+-                return Error{
+-                    .m_code = Error_code::invalid_content,
+-                    .m_message = file_path + ": " + error.what()
+-                };
++                return report_error(Error_code::invalid_content, file_path + ": " + error.what());
+             }
+         }
+ 
+diff --git a/src/game/content/json_file_access.cpp b/src/game/content/json_file_access.cpp
+index 41b6033..b01e73e 100644
+--- a/src/game/content/json_file_access.cpp
++++ b/src/game/content/json_file_access.cpp
+@@ -1,4 +1,5 @@
+ #include "json_content_source.h"
++#include "game/core/report_error.h"
+ 
+ #include "json_decoding.h"
+ 
+@@ -12,27 +13,18 @@ namespace {
+         const auto file = godot::FileAccess::open(godot::String::utf8(path.c_str()), godot::FileAccess::READ);
+ 
+         if (file.is_null()) {
+-            return Error{
+-                .m_code = Error_code::io_failure,
+-                .m_message = path + ": cannot open content file (Godot error " + std::to_string(godot::FileAccess::get_open_error()) + ")"
+-            };
++            return report_error(Error_code::io_failure, path + ": cannot open content file (Godot error " + std::to_string(godot::FileAccess::get_open_error()) + ")");
+         }
+ 
+         const auto length = file->get_length();
+         if (length > max_bytes) {
+-            return Error{
+-                .m_code = Error_code::invalid_content,
+-                .m_message = path + ": content byte limit exceeded"
+-            };
++            return report_error(Error_code::invalid_content, path + ": content byte limit exceeded");
+         }
+ 
+         // max_bytes is at most 16 MiB, so the conversion to Godot's signed size is safe.
+         const auto bytes = file->get_buffer(static_cast<std::int64_t>(length));
+         if (static_cast<std::uint64_t>(bytes.size()) != length) {
+-            return Error{
+-                .m_code = Error_code::io_failure,
+-                .m_message = path + ": short read while loading content"
+-            };
++            return report_error(Error_code::io_failure, path + ": short read while loading content");
+         }
+         return bytes.is_empty() ? std::string{} : std::string{reinterpret_cast<const char*>(bytes.ptr()), static_cast<std::size_t>(bytes.size())};
+     }
+diff --git a/src/game/content/validation.cpp b/src/game/content/validation.cpp
+index e642f58..c2ae21b 100644
+--- a/src/game/content/validation.cpp
++++ b/src/game/content/validation.cpp
+@@ -1,4 +1,5 @@
+ #include "validation.h"
++#include "game/core/report_error.h"
+ 
+ #include "catalog.h"
+ 
+@@ -84,10 +85,7 @@ namespace {
+ 
+     void Validator::check(const bool condition, const std::string& message) {
+         if (!condition && !m_error) {
+-            m_error = Error{
+-                .m_code = Error_code::invalid_content,
+-                .m_message = message
+-            };
++            m_error = report_error(Error_code::invalid_content, message);
+         }
+     }
+ 
+diff --git a/src/game/core/ids.h b/src/game/core/ids.h
+index 93945c9..6cc5d20 100644
+--- a/src/game/core/ids.h
++++ b/src/game/core/ids.h
+@@ -8,7 +8,6 @@
+ template <class Tag>
+ struct EntityID {
+     std::int64_t m_value{};
+-    // Compares instances using the declared field order.
+     auto         operator<=>(const EntityID&) const = default;
+ };
+ 
+@@ -16,7 +15,6 @@ struct EntityID {
+ template <class Tag>
+ struct DefinitionID {
+     std::string m_value;
+-    // Compares instances using the declared field order.
+     auto        operator<=>(const DefinitionID&) const = default;
+ };
+ 
+diff --git a/src/game/core/random.cpp b/src/game/core/random.cpp
+index bd9ebf7..7652971 100644
+--- a/src/game/core/random.cpp
++++ b/src/game/core/random.cpp
+@@ -1,4 +1,5 @@
+ #include "random.h"
++#include "game/core/report_error.h"
+ 
+ //SplitMix64, with stable FNV-1a stream-key derivation.
+ std::uint64_t mix(std::uint64_t value) noexcept {
+@@ -18,10 +19,7 @@ std::unique_ptr<IRandomStream> SplitMixStream::clone() {
+ 
+ Result<std::uint64_t> SplitMixStream::uniform_u64(const std::uint64_t exclusive_upper) {
+     if (exclusive_upper == 0) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Random upper bound must be positive."
+-        };
++        return report_error(Error_code::invalid_argument, "Random upper bound must be positive.");
+     }
+     // Rejection avoids modulo bias, including for bounds near UINT64_MAX.
+     const auto threshold = (std::uint64_t{0} - exclusive_upper) % exclusive_upper;
+@@ -35,10 +33,7 @@ Result<std::uint64_t> SplitMixStream::uniform_u64(const std::uint64_t exclusive_
+ 
+ Result<bool> SplitMixStream::roll(const BasisPoints chance) {
+     if (chance.m_value < 0 || chance.m_value > 10'000) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Chance must be between 0 and 10,000 basis points."
+-        };
++        return report_error(Error_code::invalid_argument, "Chance must be between 0 and 10,000 basis points.");
+     }
+     const auto value = uniform_u64(10'000);
+     return std::get<std::uint64_t>(value) < static_cast<std::uint64_t>(chance.m_value);
+@@ -46,10 +41,7 @@ Result<bool> SplitMixStream::roll(const BasisPoints chance) {
+ 
+ Result<std::unique_ptr<IRandomStream>> RandomStreamFactory::make_stream(const Seed master, const StreamKey& key) const {
+     if (key.m_domain.empty() || key.m_algorithm_version != 1) {
+-        return Error{
+-            .m_code = Error_code::unsupported_version,
+-            .m_message = "Non-empty domain required or algorithm not supported."
+-        };
++        return report_error(Error_code::unsupported_version, "Non-empty domain required or algorithm not supported.");
+     }
+     std::uint64_t hash = UINT64_C(14695981039346656037);
+     for (const unsigned char byte : key.m_domain) {
+diff --git a/src/game/core/report_error.cpp b/src/game/core/report_error.cpp
+new file mode 100644
+index 0000000..33f5e30
+--- /dev/null
++++ b/src/game/core/report_error.cpp
+@@ -0,0 +1,32 @@
++#include "report_error.h"
++#include "util/console.hpp"
++
++#include <string_view>
++#include <utility>
++
++Error report_error(Error_code code, std::string message, std::source_location location) {
++    // User-rejected actions are not internal failures, but still deserve a diagnostic.
++    const auto level = [code] {
++        switch (code) {
++            case Error_code::not_found:
++            case Error_code::busy:
++            case Error_code::insufficient_resources:
++            case Error_code::capacity_exceeded:
++            case Error_code::locked:
++            case Error_code::cancelled:
++            case Error_code::already_completed:
++                return spdlog::level::warn;
++            default:
++                return spdlog::level::err;
++        }
++    }();
++    // Keep the result usable even if the diagnostic sink itself fails.
++    try {
++        const std::string_view file = location.file_name();
++        const auto separator = file.find_last_of("/\\");
++        Logger::get()->log(level, "[{}:{}] {}: {}", file.substr(separator == std::string_view::npos ? 0 : separator + 1),
++                           location.line(), location.function_name(), message);
++    } catch (...) {
++    }
++    return Error{code, std::move(message)};
++}
+diff --git a/src/game/core/report_error.h b/src/game/core/report_error.h
+new file mode 100644
+index 0000000..4155e6a
+--- /dev/null
++++ b/src/game/core/report_error.h
+@@ -0,0 +1,9 @@
++#pragma once
++
++#include "results.h"
++
++#include <source_location>
++
++// Reports a newly detected failure once; return the Error for caller control flow and UI.
++[[nodiscard]] Error report_error(Error_code code, std::string message,
++                                 std::source_location location = std::source_location::current());
+diff --git a/src/game/core/results.h b/src/game/core/results.h
+index 53a5f93..ef72f51 100644
+--- a/src/game/core/results.h
++++ b/src/game/core/results.h
+@@ -2,6 +2,7 @@
+ #define PROJECTSKYLAKE_RESULTS_H
+ 
+ #include <string>
++#include <type_traits>
+ #include <variant>
+ 
+ enum class Error_code {
+diff --git a/src/game/core/types.h b/src/game/core/types.h
+index 809093d..ab20a14 100644
+--- a/src/game/core/types.h
++++ b/src/game/core/types.h
+@@ -7,35 +7,30 @@
+ // Identifies a version of game state for callers that need to detect stale changes.
+ struct Revision {
+     std::int64_t m_value{};
+-    // Compares instances using the declared field order.
+     auto         operator<=>(const Revision&) const = default;
+ };
+ 
+ // Identifies a generation of an activity independently of the game-state revision.
+ struct ActivityGeneration {
+     std::int64_t m_value{};
+-    // Compares instances using the declared field order.
+     auto         operator<=>(const ActivityGeneration&) const = default;
+ };
+ 
+ // Wraps the game's one-based floor number.
+ struct FloorNumber {
+     std::int64_t m_value{1};
+-    // Compares instances using the declared field order.
+     auto         operator<=>(const FloorNumber&) const = default;
+ };
+ 
+ // Identifies a numbered save slot.
+ struct SaveSlot {
+     std::int32_t m_value{};
+-    // Compares instances using the declared field order.
+     auto         operator<=>(const SaveSlot&) const = default;
+ };
+ 
+ // Wraps a seed used for reproducible random generation.
+ struct Seed {
+     std::uint64_t m_value{};
+-    // Compares instances using the declared field order.
+     auto          operator<=>(const Seed&) const = default;
+ };
+ 
+@@ -44,12 +39,10 @@ struct BasisPoints {
+     std::int32_t m_value{};
+ };
+ 
+-// 10,000 == 100%.
+ // Identifies a battlefield tile by its horizontal and vertical coordinates.
+ struct GridPosition {
+     std::int32_t m_x{};
+     std::int32_t m_y{};
+-    // Compares instances using the declared field order.
+     auto         operator<=>(const GridPosition&) const = default;
+ };
+ 
+diff --git a/src/game/debug/catalog_inspection.h b/src/game/debug/catalog_inspection.h
+index 7e86aba..9390304 100644
+--- a/src/game/debug/catalog_inspection.h
++++ b/src/game/debug/catalog_inspection.h
+@@ -40,7 +40,6 @@ namespace debug {
+     struct CatalogKey {
+         Catalog_kind m_kind{};
+         std::string m_id;
+-        // Compares instances using the declared field order.
+         auto        operator<=>(const CatalogKey&) const = default;
+     };
+ 
+diff --git a/src/game/economy/resources.cpp b/src/game/economy/resources.cpp
+index 5d29df3..2575e4c 100644
+--- a/src/game/economy/resources.cpp
++++ b/src/game/economy/resources.cpp
+@@ -1,4 +1,7 @@
+ #include "resources.h"
++#include "game/core/report_error.h"
++
++#include <limits>
+ 
+ Result<ResourceWallet> ResourceWallet::create_wallet(const ResourceBundle& balance) {
+     const auto result = ResourceWallet::validate_bundle(balance);
+@@ -25,7 +28,7 @@ bool ResourceWallet::can_afford(const ResourceCost& cost) const {
+             return false;
+         }
+     }
+-    return false;
++    return true;
+ }
+ 
+ Result<void> ResourceWallet::try_spend(const ResourceCost& cost) {
+@@ -34,10 +37,7 @@ Result<void> ResourceWallet::try_spend(const ResourceCost& cost) {
+         return *error;
+     }
+     if (!this->can_afford(cost)) {
+-        return Error{
+-            .m_code = Error_code::insufficient_resources,
+-            .m_message = "Not enough resources."
+-        };
++        return report_error(Error_code::insufficient_resources, "Not enough resources.");
+     }
+     //perform the purchase
+     for (const auto& [resource_id, amount] : cost.m_amounts) {
+@@ -54,11 +54,10 @@ Result<void> ResourceWallet::grant(const ResourceBundle& resources) {
+         return *error;
+     }
+     auto balances_copy = m_balances;
+-    //check for overflow
+     for (const auto& [resource_id, amount] : resources.m_amounts) {
+         auto& current = balances_copy[resource_id];
+         if (amount > std::numeric_limits<std::int64_t>::max() - current) {
+-            return Error{Error_code::overflow, "Resource balance would overflow."};
++            return report_error(Error_code::overflow, "Resource balance would overflow.");
+         }
+         current += amount;
+     }
+@@ -70,10 +69,7 @@ Result<void> ResourceWallet::grant(const ResourceBundle& resources) {
+ Result<void> ResourceWallet::validate_bundle(const ResourceBundle& resources) {
+     for (const auto& [resource_id, amount] : resources.m_amounts) {
+         if (resource_id.m_value.empty() || amount < 0) {
+-            return Error{
+-                .m_code = Error_code::invalid_argument,
+-                .m_message = "Resource IDs must be nonempty and amounts nonnegative."
+-            };
++            return report_error(Error_code::invalid_argument, "Resource IDs must be nonempty and amounts nonnegative.");
+         }
+     }
+     return std::monostate{};
+diff --git a/src/game/economy/resources.h b/src/game/economy/resources.h
+index 7bcf7fe..63f8e29 100644
+--- a/src/game/economy/resources.h
++++ b/src/game/economy/resources.h
+@@ -29,7 +29,7 @@ public:
+     std::int64_t                  get_balance_for_resource(const ResourceID& resource_id) const;
+     // Returns a copy of the current balances.
+     ResourceBundle                get_snapshot() const;
+-    // Checks IDs, amounts, and balances. The current implementation returns false even when they pass.
++    // True when every cost is nonnegative, well-formed and covered by the balance.
+     bool                          can_afford(const ResourceCost& cost) const;
+     // Validates the cost and requires a successful affordability check before deduction.
+     Result<void>                  try_spend(const ResourceCost& cost);
+diff --git a/src/game/event/event_bus.cpp b/src/game/event/event_bus.cpp
+index 35fbe70..285e26f 100644
+--- a/src/game/event/event_bus.cpp
++++ b/src/game/event/event_bus.cpp
+@@ -147,7 +147,6 @@ DispatchStats EventBus::dispatch_pending(std::size_t max_events) {
+                 if (!error_handler)
+                     throw;
+                 std::invoke(*error_handler, event->type_id(), std::current_exception());
+-                //(*error_handler)(event->type_id(), std::current_exception());
+             }
+ #else
+             listener->invoke(event->data());
+diff --git a/src/game/generation/character_generation.cpp b/src/game/generation/character_generation.cpp
+index 771f709..1490b0b 100644
+--- a/src/game/generation/character_generation.cpp
++++ b/src/game/generation/character_generation.cpp
+@@ -1,4 +1,5 @@
+ #include "character_generation.h"
++#include "game/core/report_error.h"
+ 
+ #include "skill_tree_generator.h"
+ #include "game/content/catalog.h"
+@@ -10,10 +11,7 @@ Result<GeneratedCharacter> CharacterGenerator::generate(const CharacterGeneratio
+         request.m_tier != 1 ||
+         request.m_metadata.m_generator_version != 1 ||
+         request.m_metadata.m_content_version != m_content_catalog.content_version()) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Generator v1 requires a class pool, tier 1 and matching content metadata."
+-        };
++        return report_error(Error_code::invalid_argument, "Generator v1 requires a class pool, tier 1 and matching content metadata.");
+     }
+     // roll the summon's class to summon from the banner and validate
+     auto class_draw = character_rng_stream.uniform_u64(request.m_allowed_classes.size());
+@@ -24,10 +22,7 @@ Result<GeneratedCharacter> CharacterGenerator::generate(const CharacterGeneratio
+     const auto class_id = request.m_allowed_classes[std::get<std::uint64_t>(class_draw)];
+     const auto* class_definition = m_content_catalog.find(class_id);
+     if (!class_definition) {
+-        return Error{
+-            .m_code = Error_code::invalid_content,
+-            .m_message = "Generator class does not exist."
+-        };
++        return report_error(Error_code::invalid_content, "Generator class does not exist.");
+     }
+     // generate result
+     GeneratedCharacter result{
+@@ -41,17 +36,11 @@ Result<GeneratedCharacter> CharacterGenerator::generate(const CharacterGeneratio
+     // rolls a value for each stat, each base stat varies by up to 10%
+     for (auto& stat : result.m_rolled_stats.m_values) {
+         if (stat < 0) {
+-            return Error{
+-                .m_code = Error_code::invalid_content,
+-                .m_message = "Base stats must be nonnegative."
+-            };
++            return report_error(Error_code::invalid_content, "Base stats must be nonnegative.");
+         }
+         const auto stat_spread = stat / 10;
+         if (stat > std::numeric_limits<std::int64_t>::max() - stat_spread) {
+-            return Error{
+-                .m_code = Error_code::overflow,
+-                .m_message = "Stat roll would overflow."
+-            };
++            return report_error(Error_code::overflow, "Stat roll would overflow.");
+         }
+         // starter balance rule: each base stat varies by up to 10%
+         auto draw = character_rng_stream.uniform_u64(static_cast<std::uint64_t>(stat_spread) * 2 + 1);
+@@ -71,10 +60,7 @@ Result<GeneratedCharacter> CharacterGenerator::generate(const CharacterGeneratio
+         // grab trait
+         const auto character_trait = class_definition->m_allowed_traits[std::get<std::uint64_t>(draw)];
+         if (!m_content_catalog.find(character_trait)) {
+-            return Error{
+-                .m_code = Error_code::invalid_content,
+-                .m_message = "Generator trait does not exist."
+-            };
++            return report_error(Error_code::invalid_content, "Generator trait does not exist.");
+         }
+         result.m_traits.push_back(character_trait);
+     }
+diff --git a/src/game/generation/character_generation.h b/src/game/generation/character_generation.h
+index 8c1f196..c9c1396 100644
+--- a/src/game/generation/character_generation.h
++++ b/src/game/generation/character_generation.h
+@@ -23,7 +23,6 @@ class CharacterGenerator {
+ public:
+     // Borrows the catalog used to resolve permitted classes and traits.
+     explicit CharacterGenerator(const ContentCatalog& content_catalog) : m_content_catalog(content_catalog) {};
+-    // Uses default destruction for the character generator.
+     ~CharacterGenerator() = default;
+     // Generates a character and its skill tree from the request, catalog, and supplied streams.
+     Result<GeneratedCharacter> generate(const CharacterGenerationRequest& request, IRandomStream& character_rng_stream, IRandomStream& skill_rng_stream) const;
+diff --git a/src/game/generation/encounter_generation.h b/src/game/generation/encounter_generation.h
+index f84762c..29fe5f0 100644
+--- a/src/game/generation/encounter_generation.h
++++ b/src/game/generation/encounter_generation.h
+@@ -11,7 +11,6 @@ class EncounterGenerator {
+ public:
+     // Borrows the catalog used to resolve encounter definitions.
+     explicit EncounterGenerator(const ContentCatalog& content_catalog) : m_content_catalog(content_catalog) {};
+-    // Uses default destruction for the encounter generator.
+     ~EncounterGenerator() = default;
+     // Produces encounter data for the given request, catalog, and random stream.
+     Result<GeneratedEncounter> generate(const EncounterGenerationRequest&, IRandomStream&) const;
+diff --git a/src/game/generation/skill_tree_generator.cpp b/src/game/generation/skill_tree_generator.cpp
+index fa44950..33ef349 100644
+--- a/src/game/generation/skill_tree_generator.cpp
++++ b/src/game/generation/skill_tree_generator.cpp
+@@ -1,4 +1,5 @@
+ #include "skill_tree_generator.h"
++#include "game/core/report_error.h"
+ 
+ #include "game/content/catalog.h"
+ #include "game/core/random.h"
+@@ -7,10 +8,7 @@ Result<SkillTree> SkillTreeGenerator::generate(const ClassID& class_id, std::spa
+     // grab class definition
+     const auto* class_definition = content_catalog.find(class_id);
+     if (!class_definition) {
+-        return Error{
+-            .m_code = Error_code::not_found,
+-            .m_message = "Character class not found."
+-        };
++        return report_error(Error_code::not_found, "Character class not found.");
+     }
+     // grab starting abilities
+     auto abilities = class_definition->m_starting_abilities;
+@@ -26,10 +24,7 @@ Result<SkillTree> SkillTreeGenerator::generate(const ClassID& class_id, std::spa
+     std::int64_t next = 1;
+     for (const auto& ability : abilities) {
+         if (!content_catalog.find(ability)) {
+-            return Error{
+-                .m_code = Error_code::invalid_content,
+-                .m_message = "Missing starting ability."
+-            };
++            return report_error(Error_code::invalid_content, "Missing starting ability.");
+         }
+         tree.m_nodes.push_back(
+             SkillNode{
+diff --git a/src/game/persistence/file_system_save_store.cpp b/src/game/persistence/file_system_save_store.cpp
+index 4c7f2f2..7b9bfbe 100644
+--- a/src/game/persistence/file_system_save_store.cpp
++++ b/src/game/persistence/file_system_save_store.cpp
+@@ -1,6 +1,5 @@
+ #include "file_system_save_store.h"
+-
+-#include "godot_cpp/classes/project_settings.hpp"
++#include "game/core/report_error.h"
+ 
+ #include <fstream>
+ #ifdef _WIN32
+@@ -10,60 +9,35 @@
+     #include <windows.h>
+ #endif
+ 
+-FilesystemSaveStore::FilesystemSaveStore() {
+-    const auto directory = godot::ProjectSettings::get_singleton()->globalize_path("user://saves").utf8();
+-    m_directory = std::filesystem::path(directory.ptr());
+-}
+-
+ Result<std::vector<std::byte>> FilesystemSaveStore::read(const SaveSlot slot) {
+-    //validate save slot
+     if (!this->valid_slot(slot)) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Save slot must be between 0 and 99."
+-        };
++        return report_error(Error_code::invalid_argument, "Save slot must be between 0 and 99.");
+     }
+-    // load save file and validate
+     std::error_code error_code;
+     const auto      save_file_size = std::filesystem::file_size(path(slot), error_code);
+     if (error_code) {
+-        return Error{
+-            .m_code = error_code == std::errc::no_such_file_or_directory ? Error_code::not_found : Error_code::io_failure,
+-            .m_message = error_code.message()
+-        };
++        return report_error(error_code == std::errc::no_such_file_or_directory ? Error_code::not_found : Error_code::io_failure, error_code.message());
+     }
+     if (save_file_size == 0 || save_file_size > m_maximum_save_bytes) {
+-        return Error{
+-            .m_code = Error_code::corrupt_save,
+-            .m_message = "Save is empty or too large."
+-        };
++        return report_error(Error_code::corrupt_save, "Save is empty or too large.");
+     }
+     std::vector<std::byte> buffer(static_cast<std::size_t>(save_file_size));
+     std::ifstream save_file_stream(path(slot), std::ios::binary);
+     save_file_stream.read(reinterpret_cast<char*>(buffer.data()), static_cast<std::streamsize>(buffer.size()));
+     if (!save_file_stream || save_file_stream.peek() != std::char_traits<char>::eof()) {
+-        return Error{
+-            .m_code = Error_code::io_failure,
+-            .m_message = "Could not read the complete save."
+-        };
++        return report_error(Error_code::io_failure, "Could not read the complete save.");
+     }
+     return buffer;
+ }
+ 
+ Result<void> FilesystemSaveStore::write_replace(SaveSlot slot, std::span<const std::byte> buffer) {
+     if (!valid_slot(slot) || buffer.empty() || buffer.size() > m_maximum_save_bytes) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Invalid save slot or byte count."
+-        };
++        return report_error(Error_code::invalid_argument, "Invalid save slot or byte count.");
+     }
+     std::error_code error_code;
+     std::filesystem::create_directories(m_directory, error_code);
+     if (error_code) {
+-        return Error{
+-            .m_code = Error_code::io_failure,
+-            .m_message = error_code.message()
+-        };
++        return report_error(Error_code::io_failure, error_code.message());
+     }
+     const auto destination = path(slot);
+     auto temporary = path(slot);
+@@ -75,30 +49,21 @@ Result<void> FilesystemSaveStore::write_replace(SaveSlot slot, std::span<const s
+         file.close();
+         if (!file) {
+             std::filesystem::remove(temporary, error_code);
+-            return Error{
+-                .m_code = Error_code::io_failure,
+-                .m_message = "Could not write the save's temporary file."
+-            };
++            return report_error(Error_code::io_failure, "Could not write the save's temporary file.");
+         }
+     }
+ #ifdef _WIN32
+     if (!MoveFileExW(temporary.c_str(), destination.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+         const auto message = std::system_category().message(static_cast<int>(GetLastError()));
+         std::filesystem::remove(temporary, error_code);
+-        return Error{
+-            .m_code = Error_code::io_failure,
+-            .m_message = message
+-        };
++        return report_error(Error_code::io_failure, message);
+     }
+ #else
+     std::filesystem::rename(temporary, destination, error_code);
+     if (error_code) {
+         const auto message = error_code.message();
+         std::filesystem::remove(temporary, error_code);
+-        return Error{
+-            .m_code = Error_code::io_failure,
+-            .m_message = message
+-        };
++        return report_error(Error_code::io_failure, message);
+     }
+ #endif
+     return std::monostate{};
+@@ -106,24 +71,15 @@ Result<void> FilesystemSaveStore::write_replace(SaveSlot slot, std::span<const s
+ 
+ Result<void> FilesystemSaveStore::erase(const SaveSlot slot) {
+     if (!valid_slot(slot)) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Invalid save slot."
+-        };
++        return report_error(Error_code::invalid_argument, "Invalid save slot.");
+     }
+     std::error_code error_code;
+     const auto removed = std::filesystem::remove(path(slot), error_code);
+     if (error_code) {
+-        return Error{
+-            .m_code = Error_code::io_failure,
+-            .m_message = error_code.message()
+-        };
++        return report_error(Error_code::io_failure, error_code.message());
+     }
+     if (!removed) {
+-        return Error{
+-            .m_code = Error_code::not_found,
+-            .m_message = "Save slot does not exist."
+-        };
++        return report_error(Error_code::not_found, "Save slot does not exist.");
+     }
+     return std::monostate{};
+ }
+@@ -134,10 +90,7 @@ Result<std::vector<SaveSlot>> FilesystemSaveStore::list() const {
+         std::error_code error_code;
+         const auto exists = std::filesystem::exists(path(SaveSlot{index}), error_code);
+         if (error_code) {
+-            return Error{
+-                .m_code = Error_code::io_failure,
+-                .m_message = error_code.message()
+-            };
++            return report_error(Error_code::io_failure, error_code.message());
+         }
+         if (exists) {
+             result.push_back(SaveSlot{index});
+diff --git a/src/game/persistence/file_system_save_store.h b/src/game/persistence/file_system_save_store.h
+index ef441c1..1b0bc27 100644
+--- a/src/game/persistence/file_system_save_store.h
++++ b/src/game/persistence/file_system_save_store.h
+@@ -4,15 +4,14 @@
+ #include "save_store.h"
+ 
+ #include <filesystem>
++#include <utility>
+ 
+ // The Godot adapter passes a globalized user:// directory to this C++ store.
+ // Single runtime writer. Slot 0..99; writes replace via a temporary sibling.
+ // Stores save slots as files under the configured save directory.
+ class FilesystemSaveStore final : public ISaveStore {
+ public:
+-    FilesystemSaveStore();
+-    // Stores the directory used for all slot paths.
+-    //explicit FilesystemSaveStore(std::filesystem::path directory) : m_directory(std::move(directory)) {}
++    explicit FilesystemSaveStore(std::filesystem::path directory) : m_directory(std::move(directory)) {}
+     // Reads the byte buffer stored in the specified slot.
+     Result<std::vector<std::byte>> read(SaveSlot slot) override;
+     // Writes the supplied bytes and replaces the previous value of the slot.
+diff --git a/src/game/persistence/json_save_codec.cpp b/src/game/persistence/json_save_codec.cpp
+index a412a78..9cb71e2 100644
+--- a/src/game/persistence/json_save_codec.cpp
++++ b/src/game/persistence/json_save_codec.cpp
+@@ -1,4 +1,5 @@
+ #include "json_save_codec.h"
++#include "game/core/report_error.h"
+ 
+ namespace nlohmann {
+     template <class T>
+@@ -34,45 +35,30 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(SaveGameDTO, m_schema_version, m_content_vers
+ Result<std::vector<std::byte>> JSONSaveCodec::encode(const SaveGameDTO& dto) {
+     try {
+         if (dto.m_schema_version != 1) {
+-            return Error{
+-                .m_code = Error_code::unsupported_version,
+-                .m_message = "Only save schema 1 can be written."
+-            };
++            return report_error(Error_code::unsupported_version, "Only save schema 1 can be written.");
+         }
+         const auto text = nlohmann::json(dto).dump(2);
+         if (text.size() > m_maximum_save_bytes) {
+-            return Error{
+-                .m_code = Error_code::capacity_exceeded,
+-                .m_message = "Save exceeds the 16 MiB limit."
+-            };
++            return report_error(Error_code::capacity_exceeded, "Save exceeds the 16 MiB limit.");
+         }
+         std::vector<std::byte> bytes(text.size());
+         std::memcpy(bytes.data(), text.data(), text.size());
+         return bytes;
+     } catch (const nlohmann::json::exception& error) {
+-        return Error{
+-            .m_code = Error_code::corrupt_save,
+-            .m_message = error.what()
+-        };
++        return report_error(Error_code::corrupt_save, error.what());
+     }
+ }
+ 
+ Result<SaveDocument> JSONSaveCodec::decode_document(const std::span<const std::byte> bytes) {
+     if (bytes.empty() || bytes.size() > m_maximum_save_bytes) {
+-        return Error{
+-            .m_code = Error_code::corrupt_save,
+-            .m_message = "Save is empty or too large."
+-        };
++        return report_error(Error_code::corrupt_save, "Save is empty or too large.");
+     }
+     try {
+         const std::string text(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+         const auto json = this->parse_save(text);
+         this->validate_numbers(json);
+         if (json.at("m_schema_version") != 1) {
+-            return Error{
+-                .m_code = Error_code::unsupported_version,
+-                .m_message = "Unsupported save schema."
+-            };
++            return report_error(Error_code::unsupported_version, "Unsupported save schema.");
+         }
+         return SaveDocument{
+             .m_schema_version = 1,
+@@ -81,52 +67,31 @@ Result<SaveDocument> JSONSaveCodec::decode_document(const std::span<const std::b
+             }
+         };
+     } catch (const nlohmann::json::exception& error) {
+-        return Error{
+-            .m_code = Error_code::corrupt_save,
+-            .m_message = error.what()
+-        };
++        return report_error(Error_code::corrupt_save, error.what());
+     } catch (const std::runtime_error& error) {
+-        return Error{
+-            .m_code = Error_code::corrupt_save,
+-            .m_message = error.what()
+-        };
++        return report_error(Error_code::corrupt_save, error.what());
+     }
+ }
+ 
+ Result<SaveGameDTO> JSONSaveCodec::decode_current(const SaveDocument& document) {
+     if (document.m_schema_version != 1 || !document.m_canonical_sections.contains("json")) {
+-        return Error{
+-            .m_code = Error_code::unsupported_version,
+-            .m_message = "Unsupported save document."
+-        };
++        return report_error(Error_code::unsupported_version, "Unsupported save document.");
+     }
+     try {
+         const auto& text = document.m_canonical_sections.at("json");
+         if (text.size() > m_maximum_save_bytes) {
+-            return Error{
+-                .m_code = Error_code::corrupt_save,
+-                .m_message = "Save is too large."
+-            };
++            return report_error(Error_code::corrupt_save, "Save is too large.");
+         }
+         const auto json = this->parse_save(text);
+         this->validate_numbers(json);
+         if (json.at("m_schema_version") != 1) {
+-            return Error{
+-                .m_code = Error_code::unsupported_version,
+-                .m_message = "Unsupported save schema."
+-            };
++            return report_error(Error_code::unsupported_version, "Unsupported save schema.");
+         }
+         return json.get<SaveGameDTO>();
+     } catch (const nlohmann::json::exception& error) {
+-        return Error{
+-            .m_code = Error_code::corrupt_save,
+-            .m_message = error.what()
+-        };
++        return report_error(Error_code::corrupt_save, error.what());
+     } catch (const std::runtime_error& error) {
+-        return Error{
+-            .m_code = Error_code::corrupt_save,
+-            .m_message = error.what()
+-        };
++        return report_error(Error_code::corrupt_save, error.what());
+     }
+ }
+ 
+diff --git a/src/game/persistence/save_mapper.cpp b/src/game/persistence/save_mapper.cpp
+index 213181d..10f71bd 100644
+--- a/src/game/persistence/save_mapper.cpp
++++ b/src/game/persistence/save_mapper.cpp
+@@ -1,4 +1,5 @@
+ #include "save_mapper.h"
++#include "game/core/report_error.h"
+ 
+ struct GameState;
+ Result<SaveGameDTO> SaveMapper::to_dto(const GameState& game_state, const ContentCatalog& content_catalog) {
+@@ -133,10 +134,7 @@ Result<SaveGameDTO> SaveMapper::to_dto(const GameState& game_state, const Conten
+ Result<GameState> SaveMapper::from_dto(const SaveGameDTO& dto, const ContentCatalog& content_catalog) {
+     try {
+         if (dto.m_schema_version != 1 || dto.m_content_version != content_catalog.content_version()) {
+-            return Error{
+-                .m_code = Error_code::unsupported_version,
+-                .m_message = "Save schema/content version differs; a migration is required."
+-            };
++            return report_error(Error_code::unsupported_version, "Save schema/content version differs; a migration is required.");
+         }
+         GameState state;
+         state.m_profile = {
+@@ -268,10 +266,7 @@ Result<GameState> SaveMapper::from_dto(const SaveGameDTO& dto, const ContentCata
+ 
+ void SaveMapper::require(bool condition, const char* message) {
+     if (!condition) {
+-        throw Error{
+-            .m_code = Error_code::corrupt_save,
+-            .m_message = message
+-        };
++        throw report_error(Error_code::corrupt_save, message);
+     }
+ }
+ 
+diff --git a/src/game/roster/repositories.cpp b/src/game/roster/repositories.cpp
+index c1db97f..20174d7 100644
+--- a/src/game/roster/repositories.cpp
++++ b/src/game/roster/repositories.cpp
+@@ -1,4 +1,5 @@
+ #include "repositories.h"
++#include "game/core/report_error.h"
+ 
+ #include <ranges>
+ 
+@@ -19,26 +20,17 @@ std::vector<CharacterID> RosterRepository::ids() const {
+ 
+ Result<void> RosterRepository::insert(CharacterInstance character_instance) {
+     if (character_instance.m_id.m_value <= 0) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Character ID must be positive."
+-        };
++        return report_error(Error_code::invalid_argument, "Character ID must be positive.");
+     }
+     if (!m_state.m_characters.emplace(character_instance.m_id, std::move(character_instance)).second) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Character ID already exists."
+-        };
++        return report_error(Error_code::invalid_argument, "Character ID already exists.");
+     }
+     return std::monostate{};
+ }
+ 
+ Result<void> RosterRepository::erase(const CharacterID character_id) {
+     if (m_state.m_characters.erase(character_id) == 0) {
+-        return Error{
+-            .m_code = Error_code::not_found,
+-            .m_message = "Character not found."
+-        };
++        return report_error(Error_code::not_found, "Character not found.");
+     }
+     return std::monostate{};
+ }
+@@ -51,22 +43,13 @@ const ItemInstance* InventoryRepository::find(const ItemID item_id) const {
+ 
+ Result<void> InventoryRepository::insert(ItemInstance item_instance) const {
+     if (item_instance.m_id.m_value <= 0 || m_state.m_capacity < 0) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Invalid item ID or inventory capacity."
+-        };
++        return report_error(Error_code::invalid_argument, "Invalid item ID or inventory capacity.");
+     }
+     if (m_state.m_items.contains(item_instance.m_id)) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Item ID already exists."
+-        };
++        return report_error(Error_code::invalid_argument, "Item ID already exists.");
+     }
+     if (m_state.m_items.size() >= static_cast<std::uint64_t>(m_state.m_capacity)) {
+-        return Error{
+-            .m_code = Error_code::capacity_exceeded,
+-            .m_message = "Inventory is full."
+-        };
++        return report_error(Error_code::capacity_exceeded, "Inventory is full.");
+     }
+     const auto id = item_instance.m_id;
+     m_state.m_items.emplace(id, std::move(item_instance));
+@@ -76,10 +59,7 @@ Result<void> InventoryRepository::insert(ItemInstance item_instance) const {
+ Result<ItemInstance> InventoryRepository::extract(const ItemID item_id) const {
+     const auto found = m_state.m_items.find(item_id);
+     if (found == m_state.m_items.end()) {
+-        return Error{
+-            .m_code = Error_code::not_found,
+-            .m_message = "Item not found."
+-        };
++        return report_error(Error_code::not_found, "Item not found.");
+     }
+     const auto node = m_state.m_items.extract(found);
+     return std::move(node.mapped());
+@@ -93,16 +73,10 @@ const Team* TeamRepository::find(const TeamID team_id) const {
+ 
+ Result<void> TeamRepository::insert(Team team) {
+     if (team.m_id.m_value <= 0) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Team ID must be positive."
+-        };
++        return report_error(Error_code::invalid_argument, "Team ID must be positive.");
+     }
+     if (!m_state.m_teams.emplace(team.m_id, std::move(team)).second) {
+-        return Error{
+-            .m_code = Error_code::invalid_argument,
+-            .m_message = "Team ID already exists."
+-        };
++        return report_error(Error_code::invalid_argument, "Team ID already exists.");
+     }
+     return std::monostate{};
+ }
+@@ -110,10 +84,7 @@ Result<void> TeamRepository::insert(Team team) {
+ Result<void> TeamRepository::replace(Team team) {
+     const auto found = m_state.m_teams.find(team.m_id);
+     if (found == m_state.m_teams.end()) {
+-        return Error{
+-            .m_code = Error_code::not_found,
+-            .m_message = "Team not found."
+-        };
++        return report_error(Error_code::not_found, "Team not found.");
+     }
+     std::swap(found->second, team);
+     return std::monostate{};
+@@ -121,10 +92,7 @@ Result<void> TeamRepository::replace(Team team) {
+ 
+ Result<void> TeamRepository::erase(TeamID team_id) {
+     if (m_state.m_teams.erase(team_id) == 0) {
+-        return Error{
+-            .m_code = Error_code::not_found,
+-            .m_message = "Team not found."
+-        };
++        return report_error(Error_code::not_found, "Team not found.");
+     }
+     return std::monostate{};
+ }
+\ No newline at end of file
+diff --git a/src/main.cpp b/src/main.cpp
+index 6d84e8f..64a9e5e 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -19,10 +19,12 @@ void Main::bind_signals() {
+ void Main::_ready() {
+     if (core::Engine::is_editor_active()) return;
+     m_logger->print("[Main] {} called", __FUNCTION__);
+-    //grab references to godot objects within the scene
+     this->get_godot_objects();
+-    //bind respective signals to callback functions
+     this->bind_signals();
++    if (!m_game_application) {
++        m_logger->error("[Main] Missing GameApplication.");
++        return;
++    }
+     m_game_application->start_game();
+     m_logger->print("[Main] Starting Game...", __FUNCTION__);
+ }
+diff --git a/src/nodes/controllers/camp_ui_scene_controller.cpp b/src/nodes/controllers/camp_ui_scene_controller.cpp
+index f7d8a78..3c39a68 100644
+--- a/src/nodes/controllers/camp_ui_scene_controller.cpp
++++ b/src/nodes/controllers/camp_ui_scene_controller.cpp
+@@ -6,7 +6,6 @@
+ #include "util/godot_bindings.hpp"
+ 
+ void CampUISceneController::_bind_methods() {
+-    // Bind Godot-facing methods, properties, and signals here.
+     core::add_signal<CampUISceneController>(godot::MethodInfo(core::labels::signal::CampUISceneController::shrine_scene_requested));
+ }
+ 
+@@ -29,36 +28,33 @@ void CampUISceneController::bind_signals() {
+ }
+ 
+ void CampUISceneController::_ready() {
+-    // Initialize scene-dependent state here.
+     if (core::Engine::is_editor_active())
+         return;
+-    //grab references to godot objects within the scene
+     this->get_godot_objects();
+-    //bind respective signals to callback functions
+     this->bind_signals();
+ }
+ 
+ void CampUISceneController::on_barracks_button_pressed() {
+-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
+ }
+ 
+ void CampUISceneController::on_war_table_button_pressed() {
+-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
+ }
+ 
+ void CampUISceneController::on_forge_button_pressed() {
+-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
+ }
+ 
+ void CampUISceneController::on_campfire_button_pressed() {
+-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
+ }
+ 
+ void CampUISceneController::on_adventure_button_pressed() {
+-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
+ }
+ 
+ void CampUISceneController::on_shrine_button_pressed() {
+-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
+     this->emit_signal(core::labels::signal::CampUISceneController::shrine_scene_requested);
+ }
+\ No newline at end of file
+diff --git a/src/nodes/controllers/camp_ui_scene_controller.h b/src/nodes/controllers/camp_ui_scene_controller.h
+index f7c7afe..5265d6c 100644
+--- a/src/nodes/controllers/camp_ui_scene_controller.h
++++ b/src/nodes/controllers/camp_ui_scene_controller.h
+@@ -10,23 +10,17 @@
+ class CampUISceneController : public godot::Control {
+     GDCLASS(CampUISceneController, godot::Control)
+ public:
+-    // Uses default initialization for the camp ui scene controller.
+     CampUISceneController() = default;
+-    // Uses default destruction for the camp ui scene controller.
+     ~CampUISceneController() override = default;
+ 
+ protected:
+-    // Registers the shrine navigation signal with Godot.
+     static void _bind_methods();
+ 
+ private:
+-    // Resolves the scene's button nodes for signal wiring.
+     inline void get_godot_objects();
+-    // Connects the scene's buttons to their C++ handlers.
+     inline void bind_signals();
+ 
+ public:
+-    // Resolves scene nodes and connects signals when the scene is ready at runtime.
+     void _ready() override;
+ 
+ private:
+@@ -40,7 +34,6 @@ private:
+     void on_campfire_button_pressed();
+     // Logs the adventure button press while the action is pending.
+     void on_adventure_button_pressed();
+-    // Emits the request to open the shrine scene.
+     void on_shrine_button_pressed();
+ 
+ private:
+diff --git a/src/nodes/controllers/save_scene_controller.cpp b/src/nodes/controllers/save_scene_controller.cpp
+index 0549d70..c33980f 100644
+--- a/src/nodes/controllers/save_scene_controller.cpp
++++ b/src/nodes/controllers/save_scene_controller.cpp
+@@ -2,13 +2,16 @@
+ 
+ #include "game/app/game_runtime.h"
+ 
++#include <array>
++#include <algorithm>
++#include <random>
++
+ #include "util/constants.hpp"
+ #include "util/conversions.hpp"
+ #include "util/engine.hpp"
+ #include "util/godot_bindings.hpp"
+ 
+ void SaveSceneController::_bind_methods() {
+-    // Bind Godot-facing methods, properties, and signals here.
+     core::add_signal<SaveSceneController>(godot::MethodInfo(core::labels::signal::SaveSceneController::game_title_requested));
+     core::add_signal<SaveSceneController>(godot::MethodInfo(core::labels::signal::SaveSceneController::start_game_requested));
+ }
+@@ -17,6 +20,7 @@ void SaveSceneController::get_godot_objects() {
+     m_slot_1_button = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::Save::Slot1Button));
+     m_slot_2_button = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::Save::Slot2Button));
+     m_slot_3_button = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::Save::Slot3Button));
++    m_status = core::gdcast<godot::Label>(this->get_node_or_null("%StatusLabel"));
+     m_back_button = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::Save::BackButton));
+ }
+ 
+@@ -28,47 +32,91 @@ void SaveSceneController::bind_signals() {
+ }
+ 
+ void SaveSceneController::_ready() {
+-    // Initialize scene-dependent state here.
+     if (core::Engine::is_editor_active()) return;
+-    //grab references to godot objects within the scene
+     this->get_godot_objects();
+-    //bind respective signals to callback functions
+     this->bind_signals();
++    refresh_slots();
+ }
+ 
+-void SaveSceneController::configure(GameRuntime& runtime) {
+-    m_logger->print("[SaveSceneController] {}() called", __FUNCTION__);
++void SaveSceneController::configure(GameRuntime& runtime, Mode mode) {
+     m_runtime = &runtime;
++    m_mode = mode;
++}
++
++void SaveSceneController::refresh_slots() {
++    auto* title = core::gdcast<godot::Label>(get_node_or_null("%TitleLabel"));
++    if (title) title->set_text(m_mode == Mode::NewGame ? "New Game" : "Load Game");
++
++    const std::array buttons{m_slot_1_button, m_slot_2_button, m_slot_3_button};
++    for (auto* button : buttons) if (button) button->set_disabled(true);
++    if (!m_runtime) {
++        m_logger->error("[SaveSceneController] Runtime not configured.");
++        return;
++    }
++    const auto listed = m_runtime->get_save_service().slots();
++    if (const auto* error = std::get_if<Error>(&listed)) {
++        if (m_status) m_status->set_text(godot::String::utf8(error->m_message.c_str()));
++        return;
++    }
++    const auto& slots = std::get<std::vector<SaveSlotInfo>>(listed);
++    for (std::size_t index = 0; index < buttons.size(); ++index) {
++        auto* button = buttons[index];
++        if (!button) continue;
++        const SaveSlot slot{static_cast<std::int32_t>(index + 1)};
++        const auto found = std::ranges::find(slots, slot, &SaveSlotInfo::m_slot);
++        const bool occupied = found != slots.end();
++        const bool readable = occupied && found->m_metadata.has_value() && !found->m_error;
++        std::string title_text = "Slot " + std::to_string(slot.m_value) + "\n";
++        if (!occupied) title_text += "Empty";
++        else if (!readable) title_text += "Unreadable";
++        else title_text += "Floor " + std::to_string(found->m_metadata->m_highest_completed.m_value);
++        button->set_text(godot::String::utf8(title_text.c_str()));
++        button->set_disabled(m_mode == Mode::NewGame ? occupied : !readable);
++    }
+ }
+ 
+-void SaveSceneController::load_slot(const std::int32_t slot) {
+-    m_logger->print("[SaveSceneController] {}() called", __FUNCTION__);
+-    const auto loaded = m_runtime->load_profile(SaveSlot{slot});
+-    if (const auto* error = std::get_if<Error>(&loaded)) {
+-        if (m_status) {
+-            m_status->set_text(godot::String::utf8(error->m_message.c_str()));
+-        }
++void SaveSceneController::select_slot(const std::int32_t slot) {
++    if (m_busy || !m_runtime) return;
++    m_busy = true;
++    Result<void> result;
++    if (m_mode == Mode::NewGame) {
++        std::random_device entropy;
++        const auto seed = (static_cast<std::uint64_t>(entropy()) << 32) ^ static_cast<std::uint64_t>(entropy());
++        result = m_runtime->new_game(SaveSlot{slot}, NewGameRequest{
++            .m_profile_id = "profile-" + std::to_string(seed),
++            .m_display_name = "Player",
++            .m_master_seed = Seed{seed},
++            // Prototype starter grant, not a persistence concern.
++            .m_starting_resources = ResourceBundle{{{ResourceID{"resource.summon_token"}, 20}}}
++        });
++    } else {
++        result = m_runtime->load_profile(SaveSlot{slot});
++    }
++    if (const auto* error = std::get_if<Error>(&result)) {
++        m_busy = false;
++        if (m_status) m_status->set_text(godot::String::utf8(error->m_message.c_str()));
++        refresh_slots();
+         return;
+     }
+-    this->emit_signal(core::labels::signal::SaveSceneController::start_game_requested);
++    emit_signal(core::labels::signal::SaveSceneController::start_game_requested);
+ }
+ 
+ void SaveSceneController::on_slot_1_pressed() {
+-    m_logger->print("[SaveSceneController] {}() called", __FUNCTION__);
+-    this->load_slot(1);
++    m_logger->debug("[SaveSceneController] {}() called", __FUNCTION__);
++    this->select_slot(1);
+ }
+ 
+ void SaveSceneController::on_slot_2_pressed() {
+-    m_logger->print("[SaveSceneController] {}() called", __FUNCTION__);
+-    this->load_slot(2);
++    m_logger->debug("[SaveSceneController] {}() called", __FUNCTION__);
++    this->select_slot(2);
+ }
+ 
+ void SaveSceneController::on_slot_3_pressed() {
+-    m_logger->print("[SaveSceneController] {}() called", __FUNCTION__);
+-    this->load_slot(3);
++    m_logger->debug("[SaveSceneController] {}() called", __FUNCTION__);
++    this->select_slot(3);
+ }
+ 
+ void SaveSceneController::on_back_button_pressed() {
+-    m_logger->print("[SaveSceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[SaveSceneController] {}() called", __FUNCTION__);
+     this->emit_signal(core::labels::signal::SaveSceneController::game_title_requested);
+ }
+\ No newline at end of file
+diff --git a/src/nodes/controllers/save_scene_controller.h b/src/nodes/controllers/save_scene_controller.h
+index 1a8abe8..cfb57be 100644
+--- a/src/nodes/controllers/save_scene_controller.h
++++ b/src/nodes/controllers/save_scene_controller.h
+@@ -9,41 +9,32 @@
+ 
+ class GameRuntime;
+ 
+-// Handles save-slot selection and navigation from the load-game screen.
++// Shared slot picker for creating and loading profiles.
+ class SaveSceneController : public godot::Control {
+     GDCLASS(SaveSceneController, godot::Control)
+ public:
+-    // Uses default initialization for the save scene controller.
+     SaveSceneController() = default;
+-    // Uses default destruction for the save scene controller.
+     ~SaveSceneController() override = default;
+ 
+ protected:
+-    // Registers the return-to-title and start-game signals.
+     static void _bind_methods();
+ 
+ private:
+-    // Resolves the scene's button nodes for signal wiring.
+     inline void get_godot_objects();
+-    // Connects the scene's buttons to their C++ handlers.
+     inline void bind_signals();
+ 
+ public:
+-    // Resolves scene nodes and connects signals when the scene is ready at runtime.
+     void _ready() override;
+     // Stores a borrowed reference to the game runtime.
+-    void configure(GameRuntime& runtime);
++    enum class Mode { NewGame, LoadGame };
++    void configure(GameRuntime& runtime, Mode mode);
+ 
+ private:
+-    // Emits the start-game signal for the selected slot while profile loading is pending.
+-    void load_slot(std::int32_t slot);
+-    // Passes slot 1 to the slot-selection handler.
++    void select_slot(std::int32_t slot);
++    void refresh_slots();
+     void on_slot_1_pressed();
+-    // Passes slot 2 to the slot-selection handler.
+     void on_slot_2_pressed();
+-    // Passes slot 3 to the slot-selection handler.
+     void on_slot_3_pressed();
+-    // Emits the request to return to the title screen.
+     void on_back_button_pressed();
+ 
+ private:
+@@ -54,4 +45,6 @@ private:
+     godot::Button* m_back_button = nullptr;
+     godot::Label* m_status = nullptr;
+     GameRuntime* m_runtime = nullptr;
++    Mode m_mode = Mode::LoadGame;
++    bool m_busy = false;
+ };
+diff --git a/src/nodes/controllers/shrine_scene_controller.cpp b/src/nodes/controllers/shrine_scene_controller.cpp
+index da14327..3b18154 100644
+--- a/src/nodes/controllers/shrine_scene_controller.cpp
++++ b/src/nodes/controllers/shrine_scene_controller.cpp
+@@ -8,7 +8,6 @@
+ #include "util/godot_bindings.hpp"
+ 
+ void ShrineSceneController::_bind_methods() {
+-    // Bind Godot-facing methods, properties, and signals here.
+     core::add_signal<ShrineSceneController>(godot::MethodInfo(core::labels::signal::ShrineSceneController::camp_ui_scene_requested));
+ }
+ 
+@@ -48,14 +47,11 @@ void ShrineSceneController::bind_signals() {
+ }
+ 
+ void ShrineSceneController::_ready() {
+-    // Initialize scene-dependent state here.
+     if (core::Engine::is_editor_active())
+         return;
+-    //grab references to godot objects within the scene
+     this->get_godot_objects();
+-    //bind respective signals to callback functions
+     this->bind_signals();
+-    if (!m_runtime /* || !m_runtime->has_profile() */) {
++    if (!m_runtime || !m_runtime->has_profile()) {
+         if (m_status_message_label)
+             m_status_message_label->set_text("Create or load a profile first.");
+         if (m_summon_button)
+@@ -66,26 +62,17 @@ void ShrineSceneController::_ready() {
+             m_save_button->set_disabled(true);
+         return;
+     }
+-    const auto banners = m_summoning_service->get_banners();
+-    const auto selected = std::ranges::find_if(
+-        banners,
+-        [](const BannerView& banner) {
+-            return banner.m_unlocked;
+-        }
+-    );
+-    if (selected != banners.end()) {
+-        m_banner = selected->m_id;
+-    }
++    // Events trigger refresh; the revision check recovers from a dropped notification.
+     m_roster_subscription = m_runtime->get_event_bus().subscribe<RosterChanged>(
+         [this](const RosterChanged&) {
+-            refresh();
++            if (m_runtime && m_runtime->get_revision() != m_displayed_revision) refresh();
+         }
+     );
+     this->refresh();
+ }
+ 
+ void ShrineSceneController::_process(double delta) {
+-    if (!core::Engine::is_editor_active() && m_runtime) {
++    if (!core::Engine::is_editor_active() && m_runtime && m_runtime->has_profile() && m_runtime->get_revision() != m_displayed_revision) {
+         this->refresh();
+     }
+ }
+@@ -101,24 +88,31 @@ void ShrineSceneController::configure(GameRuntime& runtime) {
+ }
+ 
+ void ShrineSceneController::on_back_button_pressed() {
+-    m_logger->print("[ShrineSceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[ShrineSceneController] {}() called", __FUNCTION__);
+     this->emit_signal(core::labels::signal::ShrineSceneController::camp_ui_scene_requested);
+ }
+ 
+ void ShrineSceneController::on_summon_button_pressed() {
+-    m_logger->print("[ShrineSceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[ShrineSceneController] {}() called", __FUNCTION__);
+     this->pull(1);
+ }
+ 
+ void ShrineSceneController::on_multi_summon_button_pressed() {
+-    m_logger->print("[ShrineSceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[ShrineSceneController] {}() called", __FUNCTION__);
+     this->pull(10);
+ }
+ 
+ void ShrineSceneController::on_save_button_pressed() {
++    if (!m_runtime || !m_runtime->has_profile()) return;
++    const auto saved = m_runtime->save_profile();
++    if (m_status_message_label) {
++        m_status_message_label->set_text(std::holds_alternative<Error>(saved)
++            ? "Save failed. Check the terminal and retry." : "Game saved.");
++    }
+ }
+ 
+ void ShrineSceneController::pull(std::int32_t count) {
++    if (!m_summoning_service || !m_runtime || !m_runtime->has_profile()) return;
+     auto result = m_summoning_service->summon(SummonRequest{m_banner, count});
+     if (const auto* error = std::get_if<Error>(&result)) {
+         if (m_status_message_label) {
+@@ -147,50 +141,35 @@ void ShrineSceneController::pull(std::int32_t count) {
+ 
+ void ShrineSceneController::refresh() {
+     const auto& content_catalog = m_runtime->get_content_catalog();
+-    const auto [current_characters, current_teams] = m_roster_service->get_view();
+-    //m_displayed_revision = roster.m_revision;
++    m_displayed_revision = m_runtime->get_revision();
+     if (m_roster_count_label) {
+-        m_roster_count_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::to_string(current_characters.size())}));
++        m_roster_count_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::to_string(m_runtime->get_game_state().m_roster.m_characters.size())}));
+     }
+     const auto& wallet = m_runtime->get_game_state().m_wallet;
+     if (m_currency_label) {
+         m_currency_label->set_text(static_cast<godot::String>(core::GodotStringConverter{this->resource_cost_text(wallet.get_snapshot(), content_catalog)}));
+     }
+-    const auto* banner = content_catalog.find(m_banner);
+-    const bool is_banner_unlocked = banner && std::ranges::all_of(
+-        banner->m_required_unlocks,
+-        [this](const UnlockID& id) {
+-            return m_runtime->get_game_state().m_progression.m_unlocks.contains(id);
+-        }
+-    );
+-    bool affordable_ten = false;
+-    if (banner) {
+-        auto ten = banner->m_cost_per_summon;
+-        bool representable = true;
+-        for (auto& [id, amount] : ten.m_amounts) {
+-            (void)id;
+-            if (amount < 0 || amount > std::numeric_limits<std::int64_t>::max() / 10) {
+-                representable = false;
+-                break;
+-            }
+-            amount *= 10;
+-        }
+-        affordable_ten = representable && wallet.can_afford(ten);
+-        if (m_cost_label) {
++    const auto banners = m_summoning_service->get_banners();
++    auto banner = std::ranges::find_if(banners, [this](const BannerView& entry) { return entry.m_id == m_banner && entry.m_unlocked; });
++    if (banner == banners.end()) {
++        banner = std::ranges::find_if(banners, [](const BannerView& entry) { return entry.m_unlocked; });
++        m_banner = banner == banners.end() ? BannerID{} : banner->m_id;
++    }
++    const bool available = banner != banners.end();
++    if (m_cost_label) {
++        if (!available) {
++            m_cost_label->set_text("No unlocked banner");
++        } else {
+             m_cost_label->set_text(
+-                "x1: " +
+-                static_cast<godot::String>(core::GodotStringConverter{this->resource_cost_text(banner->m_cost_per_summon, content_catalog)}) +
+-                " | x10: " +
+-                (representable ? static_cast<godot::String>(core::GodotStringConverter{this->resource_cost_text(ten, content_catalog)}) : "unavailable")
+-            );
++                "x1: " + godot::String::utf8(resource_cost_text(banner->m_cost_per_summon, content_catalog).c_str()) +
++                " | x10: " + (banner->m_cost_for_ten
++                    ? godot::String::utf8(resource_cost_text(*banner->m_cost_for_ten, content_catalog).c_str())
++                    : godot::String("unavailable")));
+         }
+     }
+-    if (m_summon_button) {
+-        m_summon_button->set_disabled(!is_banner_unlocked || !banner || !wallet.can_afford(banner->m_cost_per_summon));
+-    }
+-    if (m_multi_summon_button) {
+-        m_multi_summon_button->set_disabled(!is_banner_unlocked || !affordable_ten);
+-    }
++    if (m_summon_button) m_summon_button->set_disabled(!available || !banner->m_affordable);
++    if (m_multi_summon_button) m_multi_summon_button->set_disabled(!available || !banner->m_affordable_ten);
++    if (m_save_button) m_save_button->set_disabled(!m_runtime->has_profile());
+     if (!m_last_character) {
+         return;
+     }
+@@ -205,7 +184,7 @@ void ShrineSceneController::refresh() {
+     }
+     if (m_character_class_label) {
+         const auto* class_definition = content_catalog.find(character_details->m_summary.m_class_id);
+-        m_character_name_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::string{class_definition ? class_definition->m_name : character_details->m_summary.m_class_id.m_value}}));
++        m_character_class_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::string{class_definition ? class_definition->m_name : character_details->m_summary.m_class_id.m_value}}));
+     }
+ 
+     std::pair<godot::Label*, Stat_type> labels[]{
+diff --git a/src/nodes/controllers/shrine_scene_controller.h b/src/nodes/controllers/shrine_scene_controller.h
+index 79182c6..ff31b2f 100644
+--- a/src/nodes/controllers/shrine_scene_controller.h
++++ b/src/nodes/controllers/shrine_scene_controller.h
+@@ -22,23 +22,18 @@ class GameRuntime;
+ class ShrineSceneController : public godot::Control {
+     GDCLASS(ShrineSceneController, godot::Control)
+ public:
+-    // Uses default initialization for the shrine scene controller.
+     ShrineSceneController() = default;
+-    // Uses default destruction for the shrine scene controller.
+     ~ShrineSceneController() override = default;
+ 
+ protected:
+-    // Registers the return-to-camp signal with Godot.
+     static void _bind_methods();
+ 
+ private:
+-    // Resolves the scene's Back button.
+     inline void get_godot_objects();
+     // Connects the Back button to its navigation handler.
+     inline void bind_signals();
+ 
+ public:
+-    // Resolves scene nodes and connects signals when the scene is ready at runtime.
+     void _ready() override;
+     // void update on screen visuals
+     void _process(double delta) override;
+@@ -46,17 +41,15 @@ public:
+     void _exit_tree() override;
+ 
+ public:
+-    // Borrows the runtime's summoning and roster services for shrine actions.
+     void configure(GameRuntime& runtime);
+ 
+ private:
+-    // Emits the request to return to camp.
+     void on_back_button_pressed();
+     // Reserves the handler for a single summon.
+     void on_summon_button_pressed();
+     // Reserves the handler for a multi-summon.
+     void on_multi_summon_button_pressed();
+-    // Reserves the handler for the shrine's save action.
++    // Retry persistence; characters already belong to the roster.
+     void on_save_button_pressed();
+     // Reserves the helper for requesting the specified number of banner pulls.
+     void pull(std::int32_t count);
+diff --git a/src/nodes/controllers/title_scene_controller.cpp b/src/nodes/controllers/title_scene_controller.cpp
+index f92e832..77ec9f3 100644
+--- a/src/nodes/controllers/title_scene_controller.cpp
++++ b/src/nodes/controllers/title_scene_controller.cpp
+@@ -6,7 +6,6 @@
+ #include "util/constants.hpp"
+ 
+ void TitleSceneController::_bind_methods() {
+-    // Bind Godot-facing methods, properties, and signals here.
+     core::add_signal<TitleSceneController>(godot::MethodInfo(core::labels::signal::TitleSceneController::new_game_requested));
+     core::add_signal<TitleSceneController>(godot::MethodInfo(core::labels::signal::TitleSceneController::load_game_requested));
+ }
+@@ -27,26 +26,24 @@ void TitleSceneController::bind_signals() {
+ 
+ void TitleSceneController::_ready() {
+     if (core::Engine::is_editor_active()) return;
+-    //grab references to godot objects within the scene
+     this->get_godot_objects();
+-    //bind respective signals to callback functions
+     this->bind_signals();
+ }
+ 
+ void TitleSceneController::on_new_game_button_pressed() {
+-    m_logger->print("[TitleSceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[TitleSceneController] {}() called", __FUNCTION__);
+     this->emit_signal(core::labels::signal::TitleSceneController::new_game_requested);
+ }
+ 
+ void TitleSceneController::on_load_game_button_pressed() {
+-    m_logger->print("[TitleSceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[TitleSceneController] {}() called", __FUNCTION__);
+     this->emit_signal(core::labels::signal::TitleSceneController::load_game_requested);
+ }
+ 
+ void TitleSceneController::on_settings_button_pressed() {
+-    m_logger->print("[TitleSceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[TitleSceneController] {}() called", __FUNCTION__);
+ }
+ 
+ void TitleSceneController::on_quit_button_pressed() {
+-    m_logger->print("[TitleSceneController] {}() called", __FUNCTION__);
++    m_logger->debug("[TitleSceneController] {}() called", __FUNCTION__);
+ }
+\ No newline at end of file
+diff --git a/src/nodes/controllers/title_scene_controller.h b/src/nodes/controllers/title_scene_controller.h
+index 2465b4d..6230b3f 100644
+--- a/src/nodes/controllers/title_scene_controller.h
++++ b/src/nodes/controllers/title_scene_controller.h
+@@ -10,29 +10,21 @@
+ class TitleSceneController : public godot::Control {
+     GDCLASS(TitleSceneController, godot::Control)
+ public:
+-    // Uses default initialization for the title scene controller.
+     TitleSceneController() = default;
+-    // Uses default destruction for the title scene controller.
+     ~TitleSceneController() override = default;
+ 
+ protected:
+-    // Registers the new-game and load-game request signals.
+     static void _bind_methods();
+ 
+ private:
+-    // Resolves the scene's button nodes for signal wiring.
+     inline void get_godot_objects();
+-    // Connects the scene's buttons to their C++ handlers.
+     inline void bind_signals();
+ 
+ public:
+-    // Resolves scene nodes and connects signals when the scene is ready at runtime.
+     void _ready() override;
+ 
+ private:
+-    // Emits the new-game request.
+     void on_new_game_button_pressed();
+-    // Emits the request to open the load-game screen.
+     void on_load_game_button_pressed();
+     // Logs use of the settings button while the settings screen is pending.
+     void on_settings_button_pressed();
+diff --git a/src/nodes/debug/content_catalog_scene_controller.cpp b/src/nodes/debug/content_catalog_scene_controller.cpp
+index e07316b..0f58b29 100644
+--- a/src/nodes/debug/content_catalog_scene_controller.cpp
++++ b/src/nodes/debug/content_catalog_scene_controller.cpp
+@@ -43,7 +43,6 @@ namespace {
+ }
+ 
+ void ContentCatalogSceneController::_bind_methods() {
+-    // Bind Godot-facing methods, properties, and signals here.
+ }
+ 
+ void ContentCatalogSceneController::get_godot_objects() {
+@@ -75,7 +74,6 @@ void ContentCatalogSceneController::bind_signals() {
+ }
+ 
+ void ContentCatalogSceneController::_ready() {
+-    // Initialize scene-dependent state here.
+     if (core::Engine::is_editor_active())
+         return;
+     //hide node until shown
+@@ -85,9 +83,7 @@ void ContentCatalogSceneController::_ready() {
+         set_process_input(false);
+         return;
+     }
+-    //grab references to godot objects within the scene
+     this->get_godot_objects();
+-    //bind respective signals to callback functions
+     this->bind_signals();
+     //configure properties
+     m_categories->set_column_expand(1, false);
+diff --git a/src/nodes/debug/content_catalog_scene_controller.h b/src/nodes/debug/content_catalog_scene_controller.h
+index 871b3db..f900194 100644
+--- a/src/nodes/debug/content_catalog_scene_controller.h
++++ b/src/nodes/debug/content_catalog_scene_controller.h
+@@ -25,9 +25,7 @@ class ContentCatalogSceneController : public godot::Control {
+     };
+ 
+ public:
+-    // Uses default initialization for the content catalog scene controller.
+     ContentCatalogSceneController() = default;
+-    // Uses default destruction for the content catalog scene controller.
+     ~ContentCatalogSceneController() override = default;
+ 
+ protected:
+diff --git a/src/nodes/systems/audio_controller.cpp b/src/nodes/systems/audio_controller.cpp
+index 019756d..2bda026 100644
+--- a/src/nodes/systems/audio_controller.cpp
++++ b/src/nodes/systems/audio_controller.cpp
+@@ -1,9 +1,7 @@
+ #include "audio_controller.h"
+ 
+ void AudioController::_bind_methods() {
+-    // Bind Godot-facing methods, properties, and signals here.
+ }
+ 
+ void AudioController::_ready() {
+-    // Initialize scene-dependent state here.
+ }
+\ No newline at end of file
+diff --git a/src/nodes/systems/audio_controller.h b/src/nodes/systems/audio_controller.h
+index 21b09ad..9729bb1 100644
+--- a/src/nodes/systems/audio_controller.h
++++ b/src/nodes/systems/audio_controller.h
+@@ -7,9 +7,7 @@
+ class AudioController : public godot::Node {
+     GDCLASS(AudioController, godot::Node)
+ public:
+-    // Uses default initialization for the audio controller.
+     AudioController() = default;
+-    // Uses default destruction for the audio controller.
+     ~AudioController() override = default;
+ 
+ protected:
+@@ -17,6 +15,5 @@ protected:
+     static void _bind_methods();
+ 
+ public:
+-    // Provides a placeholder for scene-dependent initialization.
+     void _ready() override;
+ };
+diff --git a/src/nodes/systems/game_application.cpp b/src/nodes/systems/game_application.cpp
+index b364104..a649131 100644
+--- a/src/nodes/systems/game_application.cpp
++++ b/src/nodes/systems/game_application.cpp
+@@ -6,9 +6,9 @@
+ #include "util/engine.hpp"
+ 
+ #include "godot_cpp/classes/project_settings.hpp"
++#include "game/content/json_content_source.h"
+ 
+ void GameApplication::_bind_methods() {
+-    // Bind Godot-facing methods, properties, and signals here.
+ }
+ 
+ void GameApplication::get_godot_objects() {
+@@ -25,32 +25,40 @@ void GameApplication::bind_signals() {
+ void GameApplication::_enter_tree() {
+     if (core::Engine::is_editor_active())
+         return;
+-    m_logger->print("[GameApplication] {}() called", __FUNCTION__);
++    m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
+     // grab path to local game directory
+     const auto directory = godot::ProjectSettings::get_singleton()->globalize_path("user://saves").utf8();
+     //create GameRuntime
+-    m_runtime = std::make_unique<GameRuntime>();
+-    //initialize the runtime
+-    m_runtime->initialize();
++    m_runtime = std::make_unique<GameRuntime>(std::filesystem::path(std::u8string(directory.ptr(), directory.ptr() + directory.length())));
++    JSONContentSource content{"res://content/catalog.json"};
++    if (std::holds_alternative<Error>(m_runtime->initialize(content))) {
++        m_runtime.reset();
++        return;
++    }
+     m_logger->print("[GameApplication] GameRuntime object initialized");
+ }
+ 
+ void GameApplication::_exit_tree() {
+     if (core::Engine::is_editor_active())
+         return;
+-    m_logger->print("[GameApplication] {}() called", __FUNCTION__);
+-    m_runtime.reset();
++    m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
++    if (m_runtime) {
++        (void)m_runtime->shutdown();
++        m_runtime.reset();
++    }
+ }
+ 
+ void GameApplication::_ready() {
+     if (core::Engine::is_editor_active())
+         return;
+-    m_logger->print("[GameApplication] {}() called", __FUNCTION__);
+-    //grab references to godot objects within the scene
++    m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
+     this->get_godot_objects();
+-    //bind respective signals to callback functions
+     this->bind_signals();
+     //pass the Runtime object to the scene coordinator
++    if (!m_runtime || !m_scene_coordinator) {
++        m_logger->error("[GameApplication] Startup blocked: runtime or coordinator unavailable.");
++        return;
++    }
+     m_scene_coordinator->configure(*m_runtime);
+     m_logger->print("[GameApplication] Passed GameRuntime object to SceneCoordinator");
+ }
+@@ -70,7 +78,10 @@ void GameApplication::_process(double delta) {
+ }
+ 
+ void GameApplication::start_game() {
+-    m_logger->print("[GameApplication] {}() called", __FUNCTION__);
++    if (!m_runtime || !m_scene_coordinator) {
++        return;
++    }
++    m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
+     m_logger->print("[GameApplication] Configuring Debug Tools");
+     this->configure_debug();
+     m_logger->print("[GameApplication] Display Title Scene");
+@@ -78,7 +89,7 @@ void GameApplication::start_game() {
+ }
+ 
+ void GameApplication::configure_debug() {
+-    if (!core::Engine::is_in_debug_mode())
++    if (!core::Engine::is_in_debug_mode() || !m_debug_root)
+         return;
+     auto* browser = core::utils::gdcast<ContentCatalogSceneController>(m_debug_root->get_node_or_null(core::labels::node::Main::ContentCatalog));
+     if (browser) {
+diff --git a/src/nodes/systems/game_application.h b/src/nodes/systems/game_application.h
+index 57b3859..a970956 100644
+--- a/src/nodes/systems/game_application.h
++++ b/src/nodes/systems/game_application.h
+@@ -17,19 +17,14 @@ class GameApplication : public godot::Node {
+     GDCLASS(GameApplication, godot::Node)
+ 
+ public:
+-    // Uses default initialization for the game application.
+     GameApplication() = default;
+-    // Uses default destruction for the game application.
+     ~GameApplication() override = default;
+ 
+ protected:
+-    // Provides the Godot binding hook. No bindings are registered here yet.
+     static void _bind_methods();
+ 
+ private:
+-    // Resolves the main scene's controllers and debug root.
+     inline void get_godot_objects();
+-    // Provides a placeholder for connections on the main scene.
+     inline void bind_signals();
+ 
+ public:
+@@ -37,7 +32,6 @@ public:
+     void _enter_tree() override;
+     // Releases the owned game runtime when leaving the tree.
+     void _exit_tree() override;
+-    // Resolves scene dependencies, wires the coordinator, and starts the game outside the editor.
+     void _ready() override;
+     // process the game event bus
+     void _process(double delta) override;
+diff --git a/src/nodes/systems/input_controller.cpp b/src/nodes/systems/input_controller.cpp
+index b244c61..09afde3 100644
+--- a/src/nodes/systems/input_controller.cpp
++++ b/src/nodes/systems/input_controller.cpp
+@@ -1,9 +1,7 @@
+ #include "input_controller.h"
+ 
+ void InputController::_bind_methods() {
+-    // Bind Godot-facing methods, properties, and signals here.
+ }
+ 
+ void InputController::_ready() {
+-    // Initialize scene-dependent state here.
+ }
+\ No newline at end of file
+diff --git a/src/nodes/systems/input_controller.h b/src/nodes/systems/input_controller.h
+index e4d6e6e..89f31b8 100644
+--- a/src/nodes/systems/input_controller.h
++++ b/src/nodes/systems/input_controller.h
+@@ -7,9 +7,7 @@
+ class InputController : public godot::Node {
+     GDCLASS(InputController, godot::Node)
+ public:
+-    // Uses default initialization for the input controller.
+     InputController() = default;
+-    // Uses default destruction for the input controller.
+     ~InputController() override = default;
+ 
+ protected:
+@@ -17,6 +15,5 @@ protected:
+     static void _bind_methods();
+ 
+ public:
+-    // Provides a placeholder for scene-dependent initialization.
+     void _ready() override;
+ };
+diff --git a/src/nodes/systems/save_controller.cpp b/src/nodes/systems/save_controller.cpp
+index 8bb063e..7abd55d 100644
+--- a/src/nodes/systems/save_controller.cpp
++++ b/src/nodes/systems/save_controller.cpp
+@@ -1,9 +1,7 @@
+ #include "save_controller.h"
+ 
+ void SaveController::_bind_methods() {
+-    // Bind Godot-facing methods, properties, and signals here.
+ }
+ 
+ void SaveController::_ready() {
+-    // Initialize scene-dependent state here.
+ }
+\ No newline at end of file
+diff --git a/src/nodes/systems/save_controller.h b/src/nodes/systems/save_controller.h
+index f84821d..39a4f1d 100644
+--- a/src/nodes/systems/save_controller.h
++++ b/src/nodes/systems/save_controller.h
+@@ -7,9 +7,7 @@
+ class SaveController : public godot::Node {
+     GDCLASS(SaveController, godot::Node)
+ public:
+-    // Uses default initialization for the save controller.
+     SaveController() = default;
+-    // Uses default destruction for the save controller.
+     ~SaveController() override = default;
+ 
+ protected:
+@@ -17,6 +15,5 @@ protected:
+     static void _bind_methods();
+ 
+ public:
+-    // Provides a placeholder for scene-dependent initialization.
+     void _ready() override;
+ };
+diff --git a/src/nodes/systems/scene_coordinator.cpp b/src/nodes/systems/scene_coordinator.cpp
+index 5741f6c..41d4856 100644
+--- a/src/nodes/systems/scene_coordinator.cpp
++++ b/src/nodes/systems/scene_coordinator.cpp
+@@ -11,15 +11,13 @@
+ #include "util/godot_bindings.hpp"
+ #include "util/scene.hpp"
+ 
+-#include <random>
+ 
+ void SceneCoordinator::_bind_methods() {
+-    // Bind Godot-facing methods, properties, and signals here.
+ }
+ 
+ void SceneCoordinator::get_godot_objects() {
+     m_screen_root = core::gdcast<godot::Control>(this->get_node_or_null(core::labels::node::Main::ScreenRoot));
+-    m_activity_root = core::gdcast<godot::Control>(this->get_node_or_null(core::labels::node::Main::ActivityRoot));
++    m_activity_root = core::gdcast<godot::Node>(this->get_node_or_null(core::labels::node::Main::ActivityRoot));
+     m_debug_root = core::gdcast<godot::Control>(this->get_node_or_null(core::labels::node::Main::DebugRoot));
+ }
+ 
+@@ -27,14 +25,11 @@ void SceneCoordinator::bind_signals() {
+ }
+ 
+ void SceneCoordinator::_ready() {
+-    // Initialize scene-dependent state here.
+     if (core::Engine::is_editor_active())
+         return;
+-    //grab references to godot objects within the scene
+     this->get_godot_objects();
+-    //bind respective signals to callback functions
+     this->bind_signals();
+-    this->attach_debug_tools();
++    if (core::Engine::is_in_debug_mode()) this->attach_debug_tools();
+ }
+ 
+ void SceneCoordinator::configure(GameRuntime& runtime) {
+@@ -42,91 +37,91 @@ void SceneCoordinator::configure(GameRuntime& runtime) {
+ }
+ 
+ void SceneCoordinator::display_title_scene() {
+-    m_logger->print("[SceneCoordinator] {}() called", __FUNCTION__);
+-    this->clear_scene();
+-    //load & initialize the scene
++    m_logger->debug("[SceneCoordinator] {}() called", __FUNCTION__);
+     core::utils::resource::preload::PackedScene<TitleSceneController> title_scene{core::labels::path::scene::ui::title::title};
+     const auto                                                        title_scene_controller = title_scene.instantiate();
+-    //bind "new_game_requested" signal
+-    core::connect_signal(title_scene_controller, core::labels::signal::TitleSceneController::new_game_requested, callable_mp(this, &SceneCoordinator::start_new_game));
+-    //bind "load_game_requested" signal
+-    core::connect_signal(title_scene_controller, core::labels::signal::TitleSceneController::load_game_requested, callable_mp(this, &SceneCoordinator::display_load_game_scene));
+-    this->mount_scene(title_scene_controller);
+-}
+-
+-void SceneCoordinator::start_new_game() {
+-    std::random_device entropy;
+-    const auto         seed = (static_cast<std::uint64_t>(entropy()) << 32) ^ static_cast<std::uint64_t>(entropy());
+-    //create a new game & check for any errors
+-    const auto new_game_request_result = m_runtime->new_game(
+-        NewGameRequest{
+-            .m_profile_id = "profile-" + std::to_string(seed),
+-            .m_display_name = "Player",
+-            .m_master_seed = Seed{seed},
+-            // Prototype starter grant. Replace with your new-profile content rules.
+-            .m_starting_resources = ResourceBundle{{{ResourceID{"resource.summon_token"}, 20}}}
+-        }
+-    );
+-    if (const auto* error = std::get_if<Error>(&new_game_request_result)) {
+-        m_logger->error("[SceneCoordinator] New game failed: {}", error->m_message);
++    if (!title_scene_controller) return;
++    if (!m_screen_root) {
++        title_scene_controller->queue_free();
++        m_logger->error("[SceneCoordinator] ScreenRoot is missing.");
+         return;
+     }
+-    //save current profile  & check for any errors
+-    auto saved_result = m_runtime->save_profile();
+-    if (const auto* error = std::get_if<Error>(&saved_result)) {
+-        m_logger->error("[SceneCoordinator] Initial save failed: {}", error->m_message);
+-    }
+-    this->display_camp_scene();
++    core::connect_signal(title_scene_controller, core::labels::signal::TitleSceneController::new_game_requested, callable_mp(this, &SceneCoordinator::display_new_game_scene));
++    core::connect_signal(title_scene_controller, core::labels::signal::TitleSceneController::load_game_requested, callable_mp(this, &SceneCoordinator::display_load_game_scene));
++    this->clear_scene();
++    this->mount_scene(title_scene_controller);
+ }
+ 
+ void SceneCoordinator::display_camp_scene() {
+-    m_logger->print("[SceneCoordinator] {}() called", __FUNCTION__);
+-    this->clear_scene();
+-    //load & initialize the scene
++    m_logger->debug("[SceneCoordinator] {}() called", __FUNCTION__);
+     core::utils::resource::preload::PackedScene<CampUISceneController> camp_ui_scene{core::labels::path::scene::ui::camp::camp_ui};
+     const auto                                                         camp_ui_scene_controller = camp_ui_scene.instantiate();
+-    //bind "shrine_scene_requested" signal - transition to shrine scene
++    if (!camp_ui_scene_controller) return;
++    if (!m_screen_root) {
++        camp_ui_scene_controller->queue_free();
++        m_logger->error("[SceneCoordinator] ScreenRoot is missing.");
++        return;
++    }
+     core::connect_signal(camp_ui_scene_controller, core::labels::signal::CampUISceneController::shrine_scene_requested, callable_mp(this, &SceneCoordinator::display_shrine_scene));
++    this->clear_scene();
+     this->mount_scene(camp_ui_scene_controller);
+ }
+ 
+ void SceneCoordinator::display_battle_scene() {
+-    m_logger->print("[SceneCoordinator] {}() called", __FUNCTION__);
++    m_logger->debug("[SceneCoordinator] {}() called", __FUNCTION__);
+ }
+ 
+ void SceneCoordinator::display_shrine_scene() {
+-    m_logger->print("[SceneCoordinator] {}() called", __FUNCTION__);
+-    this->clear_scene();
+-    //load & initialize the scene
++    if (!m_runtime) return;
++    m_logger->debug("[SceneCoordinator] {}() called", __FUNCTION__);
+     core::utils::resource::preload::PackedScene<ShrineSceneController> shrine_scene{core::labels::path::scene::ui::summon::shrine};
+     const auto                                                         shrine_scene_controller = shrine_scene.instantiate();
+-    //bind "camp_ui_scene_requested" signal - transition to camp_ui scene
++    if (!shrine_scene_controller) return;
++    if (!m_screen_root) {
++        shrine_scene_controller->queue_free();
++        m_logger->error("[SceneCoordinator] ScreenRoot is missing.");
++        return;
++    }
+     core::connect_signal(shrine_scene_controller, core::labels::signal::ShrineSceneController::camp_ui_scene_requested, callable_mp(this, &SceneCoordinator::display_camp_scene));
+     shrine_scene_controller->configure(*m_runtime);
++    this->clear_scene();
+     this->mount_scene(shrine_scene_controller);
+ }
+ 
+ void SceneCoordinator::display_new_game_scene() {
+-    m_logger->print("[SceneCoordinator] {}() called", __FUNCTION__);
++    display_save_scene(true);
+ }
+ 
+ void SceneCoordinator::display_load_game_scene() {
+-    m_logger->print("[SceneCoordinator] {}() called", __FUNCTION__);
+-    this->clear_scene();
+-    //load & initialize the scene
++    display_save_scene(false);
++}
++
++void SceneCoordinator::display_save_scene(bool new_game) {
++    if (!m_runtime) return;
++    m_logger->debug("[SceneCoordinator] {}() called", __FUNCTION__);
+     core::utils::resource::preload::PackedScene<SaveSceneController> save_scene{core::labels::path::scene::ui::title::save};
+     const auto                                                       save_scene_controller = save_scene.instantiate();
+-    //bind "start_game_requested" signal
++    if (!save_scene_controller) return;
++    if (!m_screen_root) {
++        save_scene_controller->queue_free();
++        m_logger->error("[SceneCoordinator] ScreenRoot is missing.");
++        return;
++    }
++    save_scene_controller->configure(*m_runtime, new_game ? SaveSceneController::Mode::NewGame : SaveSceneController::Mode::LoadGame);
+     core::connect_signal(save_scene_controller, core::labels::signal::SaveSceneController::start_game_requested, callable_mp(this, &SceneCoordinator::display_camp_scene));
+-    //bind "game_title_requested" signal
+     core::connect_signal(save_scene_controller, core::labels::signal::SaveSceneController::game_title_requested, callable_mp(this, &SceneCoordinator::display_title_scene));
++    this->clear_scene();
+     this->mount_scene(save_scene_controller);
+ }
+ 
+ void SceneCoordinator::attach_debug_tools() {
+-    m_logger->print("[SceneCoordinator] {}() called", __FUNCTION__);
++    m_logger->debug("[SceneCoordinator] {}() called", __FUNCTION__);
+     core::utils::resource::preload::PackedScene<ContentCatalogSceneController> content_catalog_scene{core::labels::path::scene::debug::content_catalog};
+     const auto                                                                 content_catalog_scene_controller = content_catalog_scene.instantiate();
++    if (!m_debug_root || !content_catalog_scene_controller) {
++        if (content_catalog_scene_controller) content_catalog_scene_controller->queue_free();
++        return;
++    }
+     m_debug_root->add_child(content_catalog_scene_controller);
+     content_catalog_scene_controller->set_unique_name_in_owner(true);
+ }
+diff --git a/src/nodes/systems/scene_coordinator.h b/src/nodes/systems/scene_coordinator.h
+index c4a14c0..cf82a07 100644
+--- a/src/nodes/systems/scene_coordinator.h
++++ b/src/nodes/systems/scene_coordinator.h
+@@ -11,54 +11,40 @@ class GameRuntime;
+ class SceneCoordinator : public godot::Node {
+     GDCLASS(SceneCoordinator, godot::Node)
+ public:
+-    // Uses default initialization for the scene coordinator.
+     SceneCoordinator() = default;
+-    // Uses default destruction for the scene coordinator.
+     ~SceneCoordinator() override = default;
+ 
+ protected:
+-    // Provides the Godot binding hook. No bindings are registered here yet.
+     static void _bind_methods();
+ 
+ private:
+-    // Resolves the screen, activity, and debug roots in the main scene.
+     inline void get_godot_objects();
+-    // Provides a placeholder for connections on the main scene.
+     inline void bind_signals();
+ 
+ public:
+-    // Resolves scene nodes and connects signals when the scene is ready at runtime.
+     void _ready() override;
+ 
+ public:
+     // Stores a borrowed runtime pointer for scene navigation.
+     void configure(GameRuntime& runtime);
+ 
+-    // Replaces the current screen with the title scene and wires its navigation signals.
+     void display_title_scene();
+ 
+ private:
+-    // Creates a new seeded profile and navigates to camp on success.
+-    void start_new_game();
+-    // Replaces the current screen with the camp scene and wires its shrine request.
+     void display_camp_scene();
+     // Reserves the battle navigation hook. Currently logs the request.
+     void display_battle_scene();
+-    // Replaces the current screen with the shrine scene and wires the return to camp.
+     void display_shrine_scene();
+-    // Reserves the new-game screen hook. Currently logs the request.
++    // The two routes share the same slot picker.
+     void display_new_game_scene();
+-    // Replaces the current screen with the save-slot scene and wires its navigation signals.
+     void display_load_game_scene();
+-    //attach nodes related to debug tooling
++    void display_save_scene(bool new_game);
+     // Instantiates and attaches the content catalog browser under the debug root.
+     void attach_debug_tools();
+-    //helper functions to mount child nodes to root
+     // Attaches an unparented screen node under the screen root and tracks it as current.
+     void mount_scene(godot::Node* root);
+     // Attaches an unparented activity node under the activity root and tracks it as current.
+     void mount_activity(godot::Node* root);
+-    //helper functions to clear child nodes from root
+     // Detaches and queues the current screen for deletion.
+     void clear_scene();
+     // Detaches and queues the current activity for deletion.
+diff --git a/src/nodes/systems/transition_controller.cpp b/src/nodes/systems/transition_controller.cpp
+index 4948353..5d44c3b 100644
+--- a/src/nodes/systems/transition_controller.cpp
++++ b/src/nodes/systems/transition_controller.cpp
+@@ -1,9 +1,7 @@
+ #include "transition_controller.h"
+ 
+ void TransitionController::_bind_methods() {
+-    // Bind Godot-facing methods, properties, and signals here.
+ }
+ 
+ void TransitionController::_ready() {
+-    // Initialize scene-dependent state here.
+ }
+\ No newline at end of file
+diff --git a/src/nodes/systems/transition_controller.h b/src/nodes/systems/transition_controller.h
+index 88dbc68..ee5986c 100644
+--- a/src/nodes/systems/transition_controller.h
++++ b/src/nodes/systems/transition_controller.h
+@@ -7,9 +7,7 @@
+ class TransitionController : public godot::Node {
+     GDCLASS(TransitionController, godot::Node)
+ public:
+-    // Uses default initialization for the transition controller.
+     TransitionController() = default;
+-    // Uses default destruction for the transition controller.
+     ~TransitionController() override = default;
+ 
+ protected:
+@@ -17,6 +15,5 @@ protected:
+     static void _bind_methods();
+ 
+ public:
+-    // Provides a placeholder for scene-dependent initialization.
+     void _ready() override;
+ };
+diff --git a/src/util/conversions.hpp b/src/util/conversions.hpp
+index b652086..d7b28aa 100644
+--- a/src/util/conversions.hpp
++++ b/src/util/conversions.hpp
+@@ -13,22 +13,13 @@
+ #include "assert.hpp"
+ 
+ namespace core::inline utils {
+-    /** Converts std string types to godot::String at compile time */
+-    template <typename T>
++    // Converts UTF-8 bytes without requiring a null-terminated string_view.
+     struct GodotStringConverter {
+-        explicit constexpr GodotStringConverter(T&& str) : m_str{std::forward<T>(str)} {}
+-
+-        explicit operator godot::String()
+-            requires std::same_as<T, std::string> {
+-            return godot::String(m_str.c_str());
+-        }
+-
+-        explicit operator godot::String()
+-            requires std::same_as<T, std::string_view> {
+-            return godot::String(m_str.data());
++        explicit GodotStringConverter(std::string_view str) : m_str(str) {}
++        explicit operator godot::String() const {
++            return godot::String::utf8(m_str.data(), static_cast<int64_t>(m_str.size()));
+         }
+-
+-        T m_str{};
++        std::string m_str;
+     };
+ 
+     template <typename TOut, typename TIn>
+@@ -45,7 +36,7 @@ namespace core::inline utils {
+     template <>
+     inline auto to(const godot::String& in) -> std::string {
+         static_assert(std::is_same_v<godot::String, std::remove_cvref_t<decltype(in)>>);
+-        return std::string(in.ascii().ptr());
++        return std::string(in.utf8().ptr());
+     }
+ 
+     template <>
+diff --git a/src/util/godot_bindings.hpp b/src/util/godot_bindings.hpp
+index df0ab42..d5c9d42 100644
+--- a/src/util/godot_bindings.hpp
++++ b/src/util/godot_bindings.hpp
+@@ -1,5 +1,7 @@
+ #pragma once
+ 
++#include "util/console.hpp"
++
+ #include <cstdint>
+ #include <type_traits>
+ #include <utility>
+@@ -97,22 +99,25 @@ namespace core::inline utils {
+     // Signal/callback argument compatibility is still validated by Godot's
+     // dispatch machinery; this wrapper does not promise a typed signal interface.
+     // Duplicate connections and connection flags retain Object::connect semantics.
+-    [[discard]] inline godot::Error connect_signal(
++    inline godot::Error connect_signal(
+         godot::Object*           sender,
+         const godot::StringName& signal_name,
+         const godot::Callable&   callback,
+         std::uint32_t            flags = 0
+     ) {
+-        if (sender == nullptr) {
+-            return godot::ERR_INVALID_PARAMETER;
+-        }
+-        if (!sender->has_signal(signal_name)) {
+-            return godot::ERR_DOES_NOT_EXIST;
++        godot::Error result;
++        if (sender == nullptr || !callback.is_valid()) {
++            result = godot::ERR_INVALID_PARAMETER;
++        } else if (!sender->has_signal(signal_name)) {
++            result = godot::ERR_DOES_NOT_EXIST;
++        } else {
++            result = sender->connect(signal_name, callback, flags);
+         }
+-        if (!callback.is_valid()) {
+-            return godot::ERR_INVALID_PARAMETER;
++        if (result != godot::OK) {
++            Logger::get()->error("[Godot] Signal '{}' connection failed (code {}).",
++                godot::String(signal_name).utf8().get_data(), static_cast<int>(result));
+         }
+-        return sender->connect(signal_name, callback, flags);
++        return result;
+     }
+ 
+ } // namespace core::inline utils
+diff --git a/src/util/scene.hpp b/src/util/scene.hpp
+index a5da4ce..da31aa0 100644
+--- a/src/util/scene.hpp
++++ b/src/util/scene.hpp
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include "assert.hpp"
++#include "util/console.hpp"
+ #include "util/conversions.hpp"
+ 
+ #include <godot_cpp/classes/packed_scene.hpp>
+@@ -110,9 +111,9 @@ namespace core::inline utils {
+                     const godot::String&             load_type_hint = godot::String(),
+                     godot::ResourceLoader::CacheMode load_cache_mode = godot::ResourceLoader::CacheMode::CACHE_MODE_REUSE
+                 ) {
++                    m_path = load_resource_path;
+                     godot::ResourceLoader* resource_loader{loader::get()};
+                     const bool             resource_exists{resource_loader->exists(load_resource_path)};
+-                    runtime_assert(resource_exists);
+ 
+                     if (resource_exists) {
+                         m_packed_resource = resource_loader->load(load_resource_path, load_type_hint, load_cache_mode);
+@@ -127,12 +128,16 @@ namespace core::inline utils {
+                 }
+ 
+                 [[nodiscard]] auto instantiate() -> Object* {
+-                    assertion(m_initialized, "Resource instantiation invoked from uninitialized scene loader.");
+-                    if (!m_initialized) [[unlikely]]
++                    if (!m_initialized) [[unlikely]] {
++                        Logger::get()->error("[PackedScene] Cannot load scene: {}", m_path.utf8().get_data());
+                         return nullptr;
+-
+-                    Object* obj{gdcast<Object>(m_packed_resource->instantiate())};
+-                    runtime_assert(obj != nullptr);
++                    }
++                    godot::Node* node = m_packed_resource->instantiate();
++                    Object* obj = gdcast<Object>(node);
++                    if (!obj) {
++                        Logger::get()->error("[PackedScene] Unexpected scene root type: {}", m_path.utf8().get_data());
++                        if (node) node->queue_free();
++                    }
+ 
+                     return obj;
+                 }
+@@ -146,6 +151,7 @@ namespace core::inline utils {
+                 }
+ 
+             private:
++                godot::String m_path;
+                 godot::Ref<Scene> m_packed_resource{};
+                 bool              m_initialized{false};
+             };
+diff --git a/tests/domain_regressions.cpp b/tests/domain_regressions.cpp
+new file mode 100644
+index 0000000..d1db9fe
+--- /dev/null
++++ b/tests/domain_regressions.cpp
+@@ -0,0 +1,135 @@
++#include "game/app/events.h"
++#include "game/app/game_runtime.h"
++#include <filesystem>
++#include <chrono>
++#include "game/app/roster_service.h"
++#include "game/app/summoning_service.h"
++#include "game/content/json_content_source.h"
++#include "game/content/catalog.h"
++#include "game/core/random.h"
++#include "game/generation/character_generation.h"
++#include "game/persistence/save_mapper.h"
++#include "game/persistence/json_save_codec.h"
++
++#include <fstream>
++#include <iostream>
++#include <iterator>
++#include <stdexcept>
++
++namespace {
++    void check(bool condition, const char* message) {
++        if (!condition) throw std::runtime_error(message);
++    }
++
++    template<class T> T value(std::variant<T, Error> result) {
++        if (const auto* error = std::get_if<Error>(&result)) throw std::runtime_error(error->m_message);
++        return std::get<T>(std::move(result));
++    }
++    bool ok(const Result<void>& result) { return std::holds_alternative<std::monostate>(result); }
++
++    JSONContentSource content_source() {
++        return JSONContentSource{"project/content/catalog.json", [](const std::string& path, std::size_t limit) -> Result<std::string> {
++            std::ifstream file(path, std::ios::binary | std::ios::ate);
++            if (!file || file.tellg() < 0 || static_cast<std::uint64_t>(file.tellg()) > limit)
++                return Error{Error_code::io_failure, "Test content read failed: " + path};
++            file.seekg(0);
++            return std::string(std::istreambuf_iterator<char>(file), {});
++        }};
++
++    }
++}
++
++int main() {
++    try {
++        const ResourceID tickets{"resource.summon_token"};
++        auto wallet = value(ResourceWallet::create_wallet(ResourceBundle{{{tickets, 20}}}));
++        check(wallet.can_afford(ResourceCost{{{tickets, 20}}}), "Exact balance should be affordable");
++        check(wallet.can_afford(ResourceCost{}), "Free costs should be affordable");
++        check(!wallet.can_afford(ResourceCost{{{tickets, 21}}}), "Insufficient balance should be rejected");
++
++        auto source = content_source();
++        auto catalog = value(ContentCatalog::build(value(source.load())));
++        GameState state;
++        state.m_profile = {"test-profile", "Tester", Seed{42}};
++        state.m_progression.m_region = catalog.regions().front().m_id;
++        state.m_wallet = wallet;
++        EventBus events;
++        Revision revision{};
++        ActivityReservations reservations;
++        RandomStreamFactory rng;
++        ServiceContext context{state, catalog, events, revision, reservations, rng};
++        CharacterGenerator generator{catalog};
++        SummoningService summoning{context, generator};
++        RosterService roster{context};
++        const BannerID banner{"banner.regular_selection"};
++
++        const auto banners = summoning.get_banners();
++        check(!banners.empty() && banners.front().m_unlocked, "Banner without unlocks should be open");
++        auto locked_data = value(source.load());
++        for (auto& definition : locked_data.m_banners) {
++            definition.m_required_unlocks = {UnlockID{"unlock.first"}, UnlockID{"unlock.second"}};
++        }
++        auto locked_catalog = value(ContentCatalog::build(std::move(locked_data)));
++        ServiceContext locked_context{state, locked_catalog, events, revision, reservations, rng};
++        CharacterGenerator locked_generator{locked_catalog};
++        SummoningService locked_service{locked_context, locked_generator};
++        check(!locked_service.get_banners().front().m_unlocked, "Missing all requirements must lock a banner");
++        check(std::holds_alternative<Error>(locked_service.summon({banner, 1})), "Locked summon command must fail");
++        state.m_progression.m_unlocks.insert(UnlockID{"unlock.second"});
++        check(locked_service.get_banners().front().m_unlocked, "One matching unlock must open the banner");
++        state.m_progression.m_unlocks.clear();
++        int changes = 0;
++        auto subscription = events.subscribe<RosterChanged>([&](const RosterChanged&) { ++changes; });
++        auto one = value(summoning.summon({banner, 1}));
++        check(one.m_characters == std::vector<CharacterID>{CharacterID{1}}, "First ID must be 1");
++        check(state.m_identities.m_next_character == 2, "Next ID must be unused");
++        check(state.m_wallet.get_balance_for_resource(tickets) == 19, "Single summon cost");
++        auto ten = value(summoning.summon({banner, 10}));
++        check(ten.m_characters.size() == 10 && state.m_roster.m_characters.size() == 11, "Multi-pull must produce ten unique characters");
++        check(ten.m_characters.front() == CharacterID{2} && ten.m_characters.back() == CharacterID{11}, "Multi-pull IDs must be sequential");
++        check(state.m_identities.m_next_character == 12 && state.m_wallet.get_balance_for_resource(tickets) == 9, "Successful pulls must commit IDs and cost");
++        (void)events.dispatch_pending(256);
++        check(changes == 2, "Roster changes must be notified after both successful pulls");
++
++        const auto previous_revision = revision;
++        check(std::holds_alternative<Error>(summoning.summon({banner, 10})), "Unaffordable pull must fail");
++        check(state.m_roster.m_characters.size() == 11 && state.m_wallet.get_balance_for_resource(tickets) == 9 && revision == previous_revision && state.m_identities.m_next_character == 12, "Failed pull must not mutate state");
++        check(std::holds_alternative<Error>(roster.create_team("Invalid", -1)), "Negative team size must be rejected");
++        auto team = value(roster.create_team("Frontline", 3));
++        check(ok(roster.set_team_member(team, 0, CharacterID{1})), "Team assignment");
++        reservations.m_battle_characters.insert(CharacterID{1});
++        check(std::holds_alternative<Error>(roster.set_team_member(team, 0, std::nullopt)), "Battle reservations must remain visible");
++        check(std::holds_alternative<Error>(roster.delete_team(team)), "Reserved team cannot be deleted");
++        check(std::holds_alternative<Error>(roster.rename_team(team, " ")), "Invalid team name must fail before save");
++
++        SaveMapper mapper;
++        JSONSaveCodec codec;
++        auto dto = value(mapper.to_dto(state, catalog));
++        auto bytes = value(codec.encode(dto));
++        auto document = value(codec.decode_document(bytes));
++        auto restored = value(mapper.from_dto(value(codec.decode_current(document)), catalog));
++        check(restored.m_roster.m_characters.size() == 11 && restored.m_identities.m_next_character == 12 && restored.m_wallet.get_balance_for_resource(tickets) == 9, "Save round-trip must preserve summons, cost and next ID");
++        // Exercise actual slot files and runtime activation, not just the mapper.
++        const auto path = std::filesystem::temp_directory_path() /
++            ("skylake-test-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
++        struct Cleanup {
++            std::filesystem::path path;
++            ~Cleanup() { std::error_code ec; std::filesystem::remove_all(path, ec); }
++        } cleanup{path};
++        GameRuntime runtime{path};
++        check(ok(runtime.initialize(source)), "Runtime initializes with injected content");
++        const NewGameRequest request{"profile-1", "Tester", Seed{42}, ResourceBundle{{{tickets, 20}}}};
++        check(!ok(runtime.new_game(SaveSlot{0}, request)) && !runtime.has_profile(), "Slot zero must not activate");
++        check(ok(runtime.new_game(SaveSlot{1}, request)), "New profile creates slot one");
++        check(std::filesystem::exists(path / "slot-1.json"), "New profile must persist before activation");
++        check(!ok(runtime.new_game(SaveSlot{1}, request)), "Occupied slot must not be overwritten");
++        check(ok(runtime.new_game(SaveSlot{3}, NewGameRequest{"profile-3", "Tester", Seed{43}, ResourceBundle{{{tickets, 20}}}})), "New profile creates slot three");
++        check(ok(runtime.load_profile(SaveSlot{1})) && runtime.get_game_state().m_profile.m_profile_id == "profile-1", "Load must restore the selected slot");
++        check(!ok(runtime.load_profile(SaveSlot{2})) && runtime.get_game_state().m_profile.m_profile_id == "profile-1", "Failed load must preserve active profile");
++        check(ok(runtime.shutdown()), "Runtime shutdown saves the active slot");
++        std::cout << "All domain regression tests passed.\n";
++    } catch (const std::exception& e) {
++        std::cerr << "FAIL: " << e.what() << '\n';
++        return 1;
++    }
++}
+diff --git a/tests/run_domain_regressions.sh b/tests/run_domain_regressions.sh
+new file mode 100755
+index 0000000..7763fef
+--- /dev/null
++++ b/tests/run_domain_regressions.sh
+@@ -0,0 +1,15 @@
++#!/usr/bin/env bash
++set -euo pipefail
++cd "$(dirname "$0")/.."
++binary="$(mktemp)"
++trap 'rm -f "$binary"' EXIT
++"${CXX:-c++}" -std=c++23 -pthread -I src -I extern/nlohmann-json/include -I "${SPDLOG_INCLUDE_DIR:?Set SPDLOG_INCLUDE_DIR to the spdlog include directory}" \
++    tests/domain_regressions.cpp \
++    src/game/app/{events,roster_service,service_context,summoning_service,game_runtime,save_service}.cpp \
++    src/game/character/{skills,stats}.cpp \
++    src/game/content/{catalog,json_content_source,json_decoding,json_definitions,validation}.cpp \
++    src/game/core/{random,report_error}.cpp src/game/economy/resources.cpp src/game/event/event_bus.cpp \
++    src/game/generation/{character_generation,skill_tree_generator}.cpp \
++    src/game/persistence/{save_mapper,json_save_codec,file_system_save_store}.cpp src/game/roster/repositories.cpp \
++    -o "$binary"
++"$binary"

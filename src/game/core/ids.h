@@ -8,7 +8,6 @@
 template <class Tag>
 struct EntityID {
     std::int64_t m_value{};
-    // Compares instances using the declared field order.
     auto         operator<=>(const EntityID&) const = default;
 };
 
@@ -16,7 +15,6 @@ struct EntityID {
 template <class Tag>
 struct DefinitionID {
     std::string m_value;
-    // Compares instances using the declared field order.
     auto        operator<=>(const DefinitionID&) const = default;
 };
 

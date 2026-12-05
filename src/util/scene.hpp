@@ -1,6 +1,7 @@
 #pragma once
 
 #include "assert.hpp"
+#include "util/console.hpp"
 #include "util/conversions.hpp"
 
 #include <godot_cpp/classes/packed_scene.hpp>
@@ -110,9 +111,9 @@ namespace core::inline utils {
                     const godot::String&             load_type_hint = godot::String(),
                     godot::ResourceLoader::CacheMode load_cache_mode = godot::ResourceLoader::CacheMode::CACHE_MODE_REUSE
                 ) {
+                    m_path = load_resource_path;
                     godot::ResourceLoader* resource_loader{loader::get()};
                     const bool             resource_exists{resource_loader->exists(load_resource_path)};
-                    runtime_assert(resource_exists);
 
                     if (resource_exists) {
                         m_packed_resource = resource_loader->load(load_resource_path, load_type_hint, load_cache_mode);
@@ -127,12 +128,16 @@ namespace core::inline utils {
                 }
 
                 [[nodiscard]] auto instantiate() -> Object* {
-                    assertion(m_initialized, "Resource instantiation invoked from uninitialized scene loader.");
-                    if (!m_initialized) [[unlikely]]
+                    if (!m_initialized) [[unlikely]] {
+                        Logger::get()->error("[PackedScene] Cannot load scene: {}", m_path.utf8().get_data());
                         return nullptr;
-
-                    Object* obj{gdcast<Object>(m_packed_resource->instantiate())};
-                    runtime_assert(obj != nullptr);
+                    }
+                    godot::Node* node = m_packed_resource->instantiate();
+                    Object* obj = gdcast<Object>(node);
+                    if (!obj) {
+                        Logger::get()->error("[PackedScene] Unexpected scene root type: {}", m_path.utf8().get_data());
+                        if (node) node->queue_free();
+                    }
 
                     return obj;
                 }
@@ -146,6 +151,7 @@ namespace core::inline utils {
                 }
 
             private:
+                godot::String m_path;
                 godot::Ref<Scene> m_packed_resource{};
                 bool              m_initialized{false};
             };

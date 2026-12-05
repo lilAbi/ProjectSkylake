@@ -11,9 +11,7 @@
 class SaveService {
 public:
     //SaveService(ISaveStore&, const ISaveCodec&, const MigrationRegistry&, const SaveMapper&, const ContentCatalog&, const IClock&);
-    // Uses default initialization for the save service.
     SaveService(ISaveStore& store, const ContentCatalog& content) : m_store(store), m_content(content) {}
-    // Uses default destruction for the save service.
     ~SaveService() = default;
     // Declares writing the supplied game state to a slot.
     Result<void> save(SaveSlot slot, const GameState& game_state);

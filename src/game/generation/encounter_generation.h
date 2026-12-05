@@ -11,7 +11,6 @@ class EncounterGenerator {
 public:
     // Borrows the catalog used to resolve encounter definitions.
     explicit EncounterGenerator(const ContentCatalog& content_catalog) : m_content_catalog(content_catalog) {};
-    // Uses default destruction for the encounter generator.
     ~EncounterGenerator() = default;
     // Produces encounter data for the given request, catalog, and random stream.
     Result<GeneratedEncounter> generate(const EncounterGenerationRequest&, IRandomStream&) const;

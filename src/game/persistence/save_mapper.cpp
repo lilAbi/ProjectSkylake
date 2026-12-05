@@ -1,4 +1,5 @@
 #include "save_mapper.h"
+#include "game/core/report_error.h"
 
 struct GameState;
 Result<SaveGameDTO> SaveMapper::to_dto(const GameState& game_state, const ContentCatalog& content_catalog) {
@@ -133,10 +134,7 @@ Result<SaveGameDTO> SaveMapper::to_dto(const GameState& game_state, const Conten
 Result<GameState> SaveMapper::from_dto(const SaveGameDTO& dto, const ContentCatalog& content_catalog) {
     try {
         if (dto.m_schema_version != 1 || dto.m_content_version != content_catalog.content_version()) {
-            return Error{
-                .m_code = Error_code::unsupported_version,
-                .m_message = "Save schema/content version differs; a migration is required."
-            };
+            return report_error(Error_code::unsupported_version, "Save schema/content version differs; a migration is required.");
         }
         GameState state;
         state.m_profile = {
@@ -268,10 +266,7 @@ Result<GameState> SaveMapper::from_dto(const SaveGameDTO& dto, const ContentCata
 
 void SaveMapper::require(bool condition, const char* message) {
     if (!condition) {
-        throw Error{
-            .m_code = Error_code::corrupt_save,
-            .m_message = message
-        };
+        throw report_error(Error_code::corrupt_save, message);
     }
 }
 

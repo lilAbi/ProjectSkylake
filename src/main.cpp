@@ -19,10 +19,12 @@ void Main::bind_signals() {
 void Main::_ready() {
     if (core::Engine::is_editor_active()) return;
     m_logger->print("[Main] {} called", __FUNCTION__);
-    //grab references to godot objects within the scene
     this->get_godot_objects();
-    //bind respective signals to callback functions
     this->bind_signals();
+    if (!m_game_application) {
+        m_logger->error("[Main] Missing GameApplication.");
+        return;
+    }
     m_game_application->start_game();
     m_logger->print("[Main] Starting Game...", __FUNCTION__);
 }

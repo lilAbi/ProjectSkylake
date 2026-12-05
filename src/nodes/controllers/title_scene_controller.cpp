@@ -6,7 +6,6 @@
 #include "util/constants.hpp"
 
 void TitleSceneController::_bind_methods() {
-    // Bind Godot-facing methods, properties, and signals here.
     core::add_signal<TitleSceneController>(godot::MethodInfo(core::labels::signal::TitleSceneController::new_game_requested));
     core::add_signal<TitleSceneController>(godot::MethodInfo(core::labels::signal::TitleSceneController::load_game_requested));
 }
@@ -27,26 +26,24 @@ void TitleSceneController::bind_signals() {
 
 void TitleSceneController::_ready() {
     if (core::Engine::is_editor_active()) return;
-    //grab references to godot objects within the scene
     this->get_godot_objects();
-    //bind respective signals to callback functions
     this->bind_signals();
 }
 
 void TitleSceneController::on_new_game_button_pressed() {
-    m_logger->print("[TitleSceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[TitleSceneController] {}() called", __FUNCTION__);
     this->emit_signal(core::labels::signal::TitleSceneController::new_game_requested);
 }
 
 void TitleSceneController::on_load_game_button_pressed() {
-    m_logger->print("[TitleSceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[TitleSceneController] {}() called", __FUNCTION__);
     this->emit_signal(core::labels::signal::TitleSceneController::load_game_requested);
 }
 
 void TitleSceneController::on_settings_button_pressed() {
-    m_logger->print("[TitleSceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[TitleSceneController] {}() called", __FUNCTION__);
 }
 
 void TitleSceneController::on_quit_button_pressed() {
-    m_logger->print("[TitleSceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[TitleSceneController] {}() called", __FUNCTION__);
 }

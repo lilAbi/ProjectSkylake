@@ -8,7 +8,6 @@
 #include "util/godot_bindings.hpp"
 
 void ShrineSceneController::_bind_methods() {
-    // Bind Godot-facing methods, properties, and signals here.
     core::add_signal<ShrineSceneController>(godot::MethodInfo(core::labels::signal::ShrineSceneController::camp_ui_scene_requested));
 }
 
@@ -48,14 +47,11 @@ void ShrineSceneController::bind_signals() {
 }
 
 void ShrineSceneController::_ready() {
-    // Initialize scene-dependent state here.
     if (core::Engine::is_editor_active())
         return;
-    //grab references to godot objects within the scene
     this->get_godot_objects();
-    //bind respective signals to callback functions
     this->bind_signals();
-    if (!m_runtime /* || !m_runtime->has_profile() */) {
+    if (!m_runtime || !m_runtime->has_profile()) {
         if (m_status_message_label)
             m_status_message_label->set_text("Create or load a profile first.");
         if (m_summon_button)
@@ -66,26 +62,17 @@ void ShrineSceneController::_ready() {
             m_save_button->set_disabled(true);
         return;
     }
-    const auto banners = m_summoning_service->get_banners();
-    const auto selected = std::ranges::find_if(
-        banners,
-        [](const BannerView& banner) {
-            return banner.m_unlocked;
-        }
-    );
-    if (selected != banners.end()) {
-        m_banner = selected->m_id;
-    }
+    // Events trigger refresh; the revision check recovers from a dropped notification.
     m_roster_subscription = m_runtime->get_event_bus().subscribe<RosterChanged>(
         [this](const RosterChanged&) {
-            refresh();
+            if (m_runtime && m_runtime->get_revision() != m_displayed_revision) refresh();
         }
     );
     this->refresh();
 }
 
 void ShrineSceneController::_process(double delta) {
-    if (!core::Engine::is_editor_active() && m_runtime) {
+    if (!core::Engine::is_editor_active() && m_runtime && m_runtime->has_profile() && m_runtime->get_revision() != m_displayed_revision) {
         this->refresh();
     }
 }
@@ -101,24 +88,31 @@ void ShrineSceneController::configure(GameRuntime& runtime) {
 }
 
 void ShrineSceneController::on_back_button_pressed() {
-    m_logger->print("[ShrineSceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[ShrineSceneController] {}() called", __FUNCTION__);
     this->emit_signal(core::labels::signal::ShrineSceneController::camp_ui_scene_requested);
 }
 
 void ShrineSceneController::on_summon_button_pressed() {
-    m_logger->print("[ShrineSceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[ShrineSceneController] {}() called", __FUNCTION__);
     this->pull(1);
 }
 
 void ShrineSceneController::on_multi_summon_button_pressed() {
-    m_logger->print("[ShrineSceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[ShrineSceneController] {}() called", __FUNCTION__);
     this->pull(10);
 }
 
 void ShrineSceneController::on_save_button_pressed() {
+    if (!m_runtime || !m_runtime->has_profile()) return;
+    const auto saved = m_runtime->save_profile();
+    if (m_status_message_label) {
+        m_status_message_label->set_text(std::holds_alternative<Error>(saved)
+            ? "Save failed. Check the terminal and retry." : "Game saved.");
+    }
 }
 
 void ShrineSceneController::pull(std::int32_t count) {
+    if (!m_summoning_service || !m_runtime || !m_runtime->has_profile()) return;
     auto result = m_summoning_service->summon(SummonRequest{m_banner, count});
     if (const auto* error = std::get_if<Error>(&result)) {
         if (m_status_message_label) {
@@ -147,50 +141,35 @@ void ShrineSceneController::pull(std::int32_t count) {
 
 void ShrineSceneController::refresh() {
     const auto& content_catalog = m_runtime->get_content_catalog();
-    const auto [current_characters, current_teams] = m_roster_service->get_view();
-    //m_displayed_revision = roster.m_revision;
+    m_displayed_revision = m_runtime->get_revision();
     if (m_roster_count_label) {
-        m_roster_count_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::to_string(current_characters.size())}));
+        m_roster_count_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::to_string(m_runtime->get_game_state().m_roster.m_characters.size())}));
     }
     const auto& wallet = m_runtime->get_game_state().m_wallet;
     if (m_currency_label) {
         m_currency_label->set_text(static_cast<godot::String>(core::GodotStringConverter{this->resource_cost_text(wallet.get_snapshot(), content_catalog)}));
     }
-    const auto* banner = content_catalog.find(m_banner);
-    const bool is_banner_unlocked = banner && std::ranges::all_of(
-        banner->m_required_unlocks,
-        [this](const UnlockID& id) {
-            return m_runtime->get_game_state().m_progression.m_unlocks.contains(id);
-        }
-    );
-    bool affordable_ten = false;
-    if (banner) {
-        auto ten = banner->m_cost_per_summon;
-        bool representable = true;
-        for (auto& [id, amount] : ten.m_amounts) {
-            (void)id;
-            if (amount < 0 || amount > std::numeric_limits<std::int64_t>::max() / 10) {
-                representable = false;
-                break;
-            }
-            amount *= 10;
-        }
-        affordable_ten = representable && wallet.can_afford(ten);
-        if (m_cost_label) {
+    const auto banners = m_summoning_service->get_banners();
+    auto banner = std::ranges::find_if(banners, [this](const BannerView& entry) { return entry.m_id == m_banner && entry.m_unlocked; });
+    if (banner == banners.end()) {
+        banner = std::ranges::find_if(banners, [](const BannerView& entry) { return entry.m_unlocked; });
+        m_banner = banner == banners.end() ? BannerID{} : banner->m_id;
+    }
+    const bool available = banner != banners.end();
+    if (m_cost_label) {
+        if (!available) {
+            m_cost_label->set_text("No unlocked banner");
+        } else {
             m_cost_label->set_text(
-                "x1: " +
-                static_cast<godot::String>(core::GodotStringConverter{this->resource_cost_text(banner->m_cost_per_summon, content_catalog)}) +
-                " | x10: " +
-                (representable ? static_cast<godot::String>(core::GodotStringConverter{this->resource_cost_text(ten, content_catalog)}) : "unavailable")
-            );
+                "x1: " + godot::String::utf8(resource_cost_text(banner->m_cost_per_summon, content_catalog).c_str()) +
+                " | x10: " + (banner->m_cost_for_ten
+                    ? godot::String::utf8(resource_cost_text(*banner->m_cost_for_ten, content_catalog).c_str())
+                    : godot::String("unavailable")));
         }
     }
-    if (m_summon_button) {
-        m_summon_button->set_disabled(!is_banner_unlocked || !banner || !wallet.can_afford(banner->m_cost_per_summon));
-    }
-    if (m_multi_summon_button) {
-        m_multi_summon_button->set_disabled(!is_banner_unlocked || !affordable_ten);
-    }
+    if (m_summon_button) m_summon_button->set_disabled(!available || !banner->m_affordable);
+    if (m_multi_summon_button) m_multi_summon_button->set_disabled(!available || !banner->m_affordable_ten);
+    if (m_save_button) m_save_button->set_disabled(!m_runtime->has_profile());
     if (!m_last_character) {
         return;
     }
@@ -205,7 +184,7 @@ void ShrineSceneController::refresh() {
     }
     if (m_character_class_label) {
         const auto* class_definition = content_catalog.find(character_details->m_summary.m_class_id);
-        m_character_name_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::string{class_definition ? class_definition->m_name : character_details->m_summary.m_class_id.m_value}}));
+        m_character_class_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::string{class_definition ? class_definition->m_name : character_details->m_summary.m_class_id.m_value}}));
     }
 
     std::pair<godot::Label*, Stat_type> labels[]{

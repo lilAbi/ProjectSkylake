@@ -7,9 +7,7 @@
 class AudioController : public godot::Node {
     GDCLASS(AudioController, godot::Node)
 public:
-    // Uses default initialization for the audio controller.
     AudioController() = default;
-    // Uses default destruction for the audio controller.
     ~AudioController() override = default;
 
 protected:
@@ -17,6 +15,5 @@ protected:
     static void _bind_methods();
 
 public:
-    // Provides a placeholder for scene-dependent initialization.
     void _ready() override;
 };

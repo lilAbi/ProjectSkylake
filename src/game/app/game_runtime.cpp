@@ -1,12 +1,19 @@
 #include "game_runtime.h"
+#include "game/core/report_error.h"
 
-#include "game/content/json_content_source.h"
-#include "godot_cpp/classes/project_settings.hpp"
+#include <algorithm>
+#include <limits>
+#include <utility>
 
-Result<void> GameRuntime::initialize() {
-    m_logger->print("[GameRuntime] {}() called", __FUNCTION__);
+GameRuntime::GameRuntime(std::filesystem::path save_directory) : m_save_store(std::move(save_directory)) {}
+
+Result<void> GameRuntime::initialize(IContentSource& source) {
+    if (m_initialized || !m_event_bus.is_owner_thread() || m_event_bus.is_shutting_down()) {
+        return report_error(Error_code::invalid_phase, "Cannot initialize a running or stopped runtime.");
+    }
+    m_logger->debug("[GameRuntime] {}() called", __FUNCTION__);
     // load and extract pre-defined game content data from manifest file
-    auto catalog_data = JSONContentSource{"res://content/catalog.json"}.load();
+    auto catalog_data = source.load();
     if (const auto* catalog_data_error = std::get_if<Error>(&catalog_data)) {
         return *catalog_data_error;
     }
@@ -18,25 +25,53 @@ Result<void> GameRuntime::initialize() {
     }
     m_content_catalog = std::move(std::get<ContentCatalog>(std::move(catalog)));
     m_logger->print("[GameRuntime] Content Catalog created.");
+    (void)m_event_bus.set_error_handler([](EventTypeID, std::exception_ptr failure) {
+        try {
+            std::rethrow_exception(failure);
+        } catch (const std::exception& error) {
+            Logger::get()->error("[EventBus] Callback failed: {}", error.what());
+        } catch (...) {
+            Logger::get()->error("[EventBus] Unknown callback failure");
+        }
+    });
     m_initialized = true;
     return std::monostate{};
 }
 
-Result<void> GameRuntime::new_game(const NewGameRequest& new_game_request) {
-    m_logger->print("[GameRuntime] {}() called", __FUNCTION__);
-    //check if an ongoing battle is happening
-    if (!m_reservations.m_battle_characters.empty()) {
-        return Error{
-            .m_code = Error_code::busy,
-            .m_message = "Finish the active battle before replacing the profile."
-        };
+Result<void> GameRuntime::new_game(SaveSlot slot, const NewGameRequest& new_game_request) {
+    m_logger->debug("[GameRuntime] {}() called", __FUNCTION__);
+    if (!m_initialized || !m_event_bus.is_owner_thread() || m_event_bus.is_shutting_down()) {
+        return report_error(Error_code::not_configured, "Initialize the runtime on its owner thread before creating a profile.");
     }
-    //validate wallet has the correct resources
+    if (m_revision.m_value == std::numeric_limits<std::int64_t>::max()) {
+        return report_error(Error_code::overflow, "Session revision exhausted.");
+    }
+    if (new_game_request.m_profile_id.empty() || new_game_request.m_display_name.empty()) {
+        return report_error(Error_code::invalid_argument, "Profile ID and name must not be empty.");
+    }
+    for (const auto& [id, amount] : new_game_request.m_starting_resources.m_amounts) {
+        if (!m_content_catalog.find(id)) {
+            return report_error(Error_code::invalid_content, "Unknown starting resource: " + id.m_value);
+        }
+    }
+    if (slot.m_value < 1 || slot.m_value > 3) {
+        return report_error(Error_code::invalid_argument, "Choose a save slot between 1 and 3.");
+    }
+    const auto occupied = m_save_store.list();
+    if (const auto* error = std::get_if<Error>(&occupied)) {
+        return *error;
+    }
+    const auto& slots = std::get<std::vector<SaveSlot>>(occupied);
+    if (std::ranges::find(slots, slot) != slots.end()) {
+        return report_error(Error_code::locked, "This save slot is already occupied.");
+    }
+    if (!m_reservations.m_battle_characters.empty()) {
+        return report_error(Error_code::busy, "Finish the active battle before replacing the profile.");
+    }
     auto new_wallet = ResourceWallet::create_wallet(new_game_request.m_starting_resources);
     if (const auto* error = std::get_if<Error>(&new_wallet)) {
         return *error;
     }
-    //create a new game state
     GameState new_game_state;
     new_game_state.m_profile = {
         .m_profile_id = new_game_request.m_profile_id,
@@ -47,35 +82,33 @@ Result<void> GameRuntime::new_game(const NewGameRequest& new_game_request) {
     if (!m_content_catalog.regions().empty()) {
         new_game_state.m_progression.m_region = m_content_catalog.regions().front().m_id;
     }
-    //set the state
+    // Persist the candidate before activation; a failed initial save must not start a game.
+    const auto saved = m_saves_service.save(slot, new_game_state);
+    if (const auto* error = std::get_if<Error>(&saved)) {
+        return *error;
+    }
     m_game_state = std::move(new_game_state);
     m_reservations = {};
     m_profile_active = true;
-    m_slot = SaveSlot{0};
+    m_slot = slot;
     ++m_revision.m_value;
     (void)notify_on_roster_changed(m_context);
     return std::monostate{};
 }
 
 Result<void> GameRuntime::load_profile(SaveSlot slot) {
-    m_logger->print("[GameRuntime] {}() called", __FUNCTION__);
+    m_logger->debug("[GameRuntime] {}() called", __FUNCTION__);
     if (!m_initialized || !m_event_bus.is_owner_thread() || m_event_bus.is_shutting_down()) {
-        return Error{
-            .m_code = Error_code::not_configured,
-            .m_message = "Initialize the runtime before loading, on its owner thread."
-        };
+        return report_error(Error_code::not_configured, "Initialize the runtime before loading, on its owner thread.");
     }
     if (!m_reservations.m_battle_characters.empty()) {
-        return Error{
-            .m_code = Error_code::busy,
-            .m_message = "Finish the active battle before loading."
-        };
+        return report_error(Error_code::busy, "Finish the active battle before loading.");
     }
     if (m_revision.m_value == std::numeric_limits<std::int64_t>::max()) {
-        return Error{
-            .m_code = Error_code::overflow,
-            .m_message = "Session revision exhausted."
-        };
+        return report_error(Error_code::overflow, "Session revision exhausted.");
+    }
+    if (slot.m_value < 1 || slot.m_value > 3) {
+        return report_error(Error_code::invalid_argument, "Choose a save slot between 1 and 3.");
     }
     auto loaded = m_saves_service.load_candidate(slot);
     if (const auto* error = std::get_if<Error>(&loaded)) {
@@ -101,21 +134,15 @@ Result<void> GameRuntime::load_profile(SaveSlot slot) {
 
 Result<void> GameRuntime::save_profile() {
     if (!m_event_bus.is_owner_thread() || !m_profile_active || m_event_bus.is_shutting_down()) {
-        return Error{
-            .m_code = Error_code::not_configured,
-            .m_message = "No live profile available to save on this thread."
-        };
+        return report_error(Error_code::not_configured, "No live profile available to save on this thread.");
     }
     return m_saves_service.save(m_slot, m_game_state);
 }
 
 Result<void> GameRuntime::shutdown() {
-    m_logger->print("[GameRuntime] {}() called", __FUNCTION__);
+    m_logger->debug("[GameRuntime] {}() called", __FUNCTION__);
     if (!m_event_bus.is_owner_thread()) {
-        return Error{
-            .m_code = Error_code::invalid_phase,
-            .m_message = "Shutdown must run on the runtime owner thread."
-        };
+        return report_error(Error_code::invalid_phase, "Shutdown must run on the runtime owner thread.");
     }
     if (m_event_bus.is_shutting_down()) {
         return std::monostate{};

@@ -50,6 +50,8 @@ struct BannerView {
     ResourceCost m_cost_per_summon;
     bool         m_affordable{};
     bool         m_unlocked{};
+    std::optional<ResourceCost> m_cost_for_ten;
+    bool m_affordable_ten{};
 };
 
 // Provides a recipe's cost, unlock state, and affordability for display.

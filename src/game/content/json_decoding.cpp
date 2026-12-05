@@ -1,4 +1,5 @@
 #include "json_decoding.h"
+#include "game/core/report_error.h"
 
 #include "json_reader.h"
 #include "json_definitions.h"
@@ -103,12 +104,9 @@ namespace content::json_detail {
                 if (error.m_message.starts_with('#')) {
                     error.m_message = file_path + error.m_message;
                 }
-                return error;
+                return report_error(error.m_code, std::move(error.m_message));
             } catch (const Json::exception& error) {
-                return Error{
-                    .m_code = Error_code::invalid_content,
-                    .m_message = file_path + ": " + error.what()
-                };
+                return report_error(Error_code::invalid_content, file_path + ": " + error.what());
             }
         }
 

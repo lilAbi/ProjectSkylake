@@ -16,7 +16,6 @@ class CraftingService {
 public:
     // Borrows the game context and the item generator.
     CraftingService(ServiceContext& context, const ItemGenerator& item_generator) : m_context(context), m_item_generator(item_generator) {};
-    // Uses default destruction for the crafting service.
     ~CraftingService() = default;
     // Returns recipe information for the crafting UI.
     std::vector<RecipeView> recipes() const;

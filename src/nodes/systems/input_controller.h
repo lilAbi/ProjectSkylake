@@ -7,9 +7,7 @@
 class InputController : public godot::Node {
     GDCLASS(InputController, godot::Node)
 public:
-    // Uses default initialization for the input controller.
     InputController() = default;
-    // Uses default destruction for the input controller.
     ~InputController() override = default;
 
 protected:
@@ -17,6 +15,5 @@ protected:
     static void _bind_methods();
 
 public:
-    // Provides a placeholder for scene-dependent initialization.
     void _ready() override;
 };

@@ -6,7 +6,6 @@
 #include "util/godot_bindings.hpp"
 
 void CampUISceneController::_bind_methods() {
-    // Bind Godot-facing methods, properties, and signals here.
     core::add_signal<CampUISceneController>(godot::MethodInfo(core::labels::signal::CampUISceneController::shrine_scene_requested));
 }
 
@@ -29,36 +28,33 @@ void CampUISceneController::bind_signals() {
 }
 
 void CampUISceneController::_ready() {
-    // Initialize scene-dependent state here.
     if (core::Engine::is_editor_active())
         return;
-    //grab references to godot objects within the scene
     this->get_godot_objects();
-    //bind respective signals to callback functions
     this->bind_signals();
 }
 
 void CampUISceneController::on_barracks_button_pressed() {
-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
 }
 
 void CampUISceneController::on_war_table_button_pressed() {
-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
 }
 
 void CampUISceneController::on_forge_button_pressed() {
-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
 }
 
 void CampUISceneController::on_campfire_button_pressed() {
-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
 }
 
 void CampUISceneController::on_adventure_button_pressed() {
-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
 }
 
 void CampUISceneController::on_shrine_button_pressed() {
-    m_logger->print("[CampUISceneController] {}() called", __FUNCTION__);
+    m_logger->debug("[CampUISceneController] {}() called", __FUNCTION__);
     this->emit_signal(core::labels::signal::CampUISceneController::shrine_scene_requested);
 }

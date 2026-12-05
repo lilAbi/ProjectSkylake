@@ -1,4 +1,7 @@
 #include "resources.h"
+#include "game/core/report_error.h"
+
+#include <limits>
 
 Result<ResourceWallet> ResourceWallet::create_wallet(const ResourceBundle& balance) {
     const auto result = ResourceWallet::validate_bundle(balance);
@@ -25,7 +28,7 @@ bool ResourceWallet::can_afford(const ResourceCost& cost) const {
             return false;
         }
     }
-    return false;
+    return true;
 }
 
 Result<void> ResourceWallet::try_spend(const ResourceCost& cost) {
@@ -34,10 +37,7 @@ Result<void> ResourceWallet::try_spend(const ResourceCost& cost) {
         return *error;
     }
     if (!this->can_afford(cost)) {
-        return Error{
-            .m_code = Error_code::insufficient_resources,
-            .m_message = "Not enough resources."
-        };
+        return report_error(Error_code::insufficient_resources, "Not enough resources.");
     }
     //perform the purchase
     for (const auto& [resource_id, amount] : cost.m_amounts) {
@@ -54,11 +54,10 @@ Result<void> ResourceWallet::grant(const ResourceBundle& resources) {
         return *error;
     }
     auto balances_copy = m_balances;
-    //check for overflow
     for (const auto& [resource_id, amount] : resources.m_amounts) {
         auto& current = balances_copy[resource_id];
         if (amount > std::numeric_limits<std::int64_t>::max() - current) {
-            return Error{Error_code::overflow, "Resource balance would overflow."};
+            return report_error(Error_code::overflow, "Resource balance would overflow.");
         }
         current += amount;
     }
@@ -70,10 +69,7 @@ Result<void> ResourceWallet::grant(const ResourceBundle& resources) {
 Result<void> ResourceWallet::validate_bundle(const ResourceBundle& resources) {
     for (const auto& [resource_id, amount] : resources.m_amounts) {
         if (resource_id.m_value.empty() || amount < 0) {
-            return Error{
-                .m_code = Error_code::invalid_argument,
-                .m_message = "Resource IDs must be nonempty and amounts nonnegative."
-            };
+            return report_error(Error_code::invalid_argument, "Resource IDs must be nonempty and amounts nonnegative.");
         }
     }
     return std::monostate{};

@@ -6,9 +6,9 @@
 #include "util/engine.hpp"
 
 #include "godot_cpp/classes/project_settings.hpp"
+#include "game/content/json_content_source.h"
 
 void GameApplication::_bind_methods() {
-    // Bind Godot-facing methods, properties, and signals here.
 }
 
 void GameApplication::get_godot_objects() {
@@ -25,32 +25,40 @@ void GameApplication::bind_signals() {
 void GameApplication::_enter_tree() {
     if (core::Engine::is_editor_active())
         return;
-    m_logger->print("[GameApplication] {}() called", __FUNCTION__);
+    m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
     // grab path to local game directory
     const auto directory = godot::ProjectSettings::get_singleton()->globalize_path("user://saves").utf8();
     //create GameRuntime
-    m_runtime = std::make_unique<GameRuntime>();
-    //initialize the runtime
-    m_runtime->initialize();
+    m_runtime = std::make_unique<GameRuntime>(std::filesystem::path(std::u8string(directory.ptr(), directory.ptr() + directory.length())));
+    JSONContentSource content{"res://content/catalog.json"};
+    if (std::holds_alternative<Error>(m_runtime->initialize(content))) {
+        m_runtime.reset();
+        return;
+    }
     m_logger->print("[GameApplication] GameRuntime object initialized");
 }
 
 void GameApplication::_exit_tree() {
     if (core::Engine::is_editor_active())
         return;
-    m_logger->print("[GameApplication] {}() called", __FUNCTION__);
-    m_runtime.reset();
+    m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
+    if (m_runtime) {
+        (void)m_runtime->shutdown();
+        m_runtime.reset();
+    }
 }
 
 void GameApplication::_ready() {
     if (core::Engine::is_editor_active())
         return;
-    m_logger->print("[GameApplication] {}() called", __FUNCTION__);
-    //grab references to godot objects within the scene
+    m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
     this->get_godot_objects();
-    //bind respective signals to callback functions
     this->bind_signals();
     //pass the Runtime object to the scene coordinator
+    if (!m_runtime || !m_scene_coordinator) {
+        m_logger->error("[GameApplication] Startup blocked: runtime or coordinator unavailable.");
+        return;
+    }
     m_scene_coordinator->configure(*m_runtime);
     m_logger->print("[GameApplication] Passed GameRuntime object to SceneCoordinator");
 }
@@ -70,7 +78,10 @@ void GameApplication::_process(double delta) {
 }
 
 void GameApplication::start_game() {
-    m_logger->print("[GameApplication] {}() called", __FUNCTION__);
+    if (!m_runtime || !m_scene_coordinator) {
+        return;
+    }
+    m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
     m_logger->print("[GameApplication] Configuring Debug Tools");
     this->configure_debug();
     m_logger->print("[GameApplication] Display Title Scene");
@@ -78,7 +89,7 @@ void GameApplication::start_game() {
 }
 
 void GameApplication::configure_debug() {
-    if (!core::Engine::is_in_debug_mode())
+    if (!core::Engine::is_in_debug_mode() || !m_debug_root)
         return;
     auto* browser = core::utils::gdcast<ContentCatalogSceneController>(m_debug_root->get_node_or_null(core::labels::node::Main::ContentCatalog));
     if (browser) {

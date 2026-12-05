@@ -1,4 +1,5 @@
 #include "json_save_codec.h"
+#include "game/core/report_error.h"
 
 namespace nlohmann {
     template <class T>
@@ -34,45 +35,30 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(SaveGameDTO, m_schema_version, m_content_vers
 Result<std::vector<std::byte>> JSONSaveCodec::encode(const SaveGameDTO& dto) {
     try {
         if (dto.m_schema_version != 1) {
-            return Error{
-                .m_code = Error_code::unsupported_version,
-                .m_message = "Only save schema 1 can be written."
-            };
+            return report_error(Error_code::unsupported_version, "Only save schema 1 can be written.");
         }
         const auto text = nlohmann::json(dto).dump(2);
         if (text.size() > m_maximum_save_bytes) {
-            return Error{
-                .m_code = Error_code::capacity_exceeded,
-                .m_message = "Save exceeds the 16 MiB limit."
-            };
+            return report_error(Error_code::capacity_exceeded, "Save exceeds the 16 MiB limit.");
         }
         std::vector<std::byte> bytes(text.size());
         std::memcpy(bytes.data(), text.data(), text.size());
         return bytes;
     } catch (const nlohmann::json::exception& error) {
-        return Error{
-            .m_code = Error_code::corrupt_save,
-            .m_message = error.what()
-        };
+        return report_error(Error_code::corrupt_save, error.what());
     }
 }
 
 Result<SaveDocument> JSONSaveCodec::decode_document(const std::span<const std::byte> bytes) {
     if (bytes.empty() || bytes.size() > m_maximum_save_bytes) {
-        return Error{
-            .m_code = Error_code::corrupt_save,
-            .m_message = "Save is empty or too large."
-        };
+        return report_error(Error_code::corrupt_save, "Save is empty or too large.");
     }
     try {
         const std::string text(reinterpret_cast<const char*>(bytes.data()), bytes.size());
         const auto json = this->parse_save(text);
         this->validate_numbers(json);
         if (json.at("m_schema_version") != 1) {
-            return Error{
-                .m_code = Error_code::unsupported_version,
-                .m_message = "Unsupported save schema."
-            };
+            return report_error(Error_code::unsupported_version, "Unsupported save schema.");
         }
         return SaveDocument{
             .m_schema_version = 1,
@@ -81,52 +67,31 @@ Result<SaveDocument> JSONSaveCodec::decode_document(const std::span<const std::b
             }
         };
     } catch (const nlohmann::json::exception& error) {
-        return Error{
-            .m_code = Error_code::corrupt_save,
-            .m_message = error.what()
-        };
+        return report_error(Error_code::corrupt_save, error.what());
     } catch (const std::runtime_error& error) {
-        return Error{
-            .m_code = Error_code::corrupt_save,
-            .m_message = error.what()
-        };
+        return report_error(Error_code::corrupt_save, error.what());
     }
 }
 
 Result<SaveGameDTO> JSONSaveCodec::decode_current(const SaveDocument& document) {
     if (document.m_schema_version != 1 || !document.m_canonical_sections.contains("json")) {
-        return Error{
-            .m_code = Error_code::unsupported_version,
-            .m_message = "Unsupported save document."
-        };
+        return report_error(Error_code::unsupported_version, "Unsupported save document.");
     }
     try {
         const auto& text = document.m_canonical_sections.at("json");
         if (text.size() > m_maximum_save_bytes) {
-            return Error{
-                .m_code = Error_code::corrupt_save,
-                .m_message = "Save is too large."
-            };
+            return report_error(Error_code::corrupt_save, "Save is too large.");
         }
         const auto json = this->parse_save(text);
         this->validate_numbers(json);
         if (json.at("m_schema_version") != 1) {
-            return Error{
-                .m_code = Error_code::unsupported_version,
-                .m_message = "Unsupported save schema."
-            };
+            return report_error(Error_code::unsupported_version, "Unsupported save schema.");
         }
         return json.get<SaveGameDTO>();
     } catch (const nlohmann::json::exception& error) {
-        return Error{
-            .m_code = Error_code::corrupt_save,
-            .m_message = error.what()
-        };
+        return report_error(Error_code::corrupt_save, error.what());
     } catch (const std::runtime_error& error) {
-        return Error{
-            .m_code = Error_code::corrupt_save,
-            .m_message = error.what()
-        };
+        return report_error(Error_code::corrupt_save, error.what());
     }
 }
 

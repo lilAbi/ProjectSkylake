@@ -29,51 +29,34 @@
 
 // Owns the active game state, content catalog, event bus, and application services.
 class GameRuntime {
-    friend class SceneCoordinator;
 
 public:
-    // Uses default initialization for the game runtime.
-    GameRuntime() = default;
-    // Uses default destruction for the game runtime.
+    explicit GameRuntime(std::filesystem::path save_directory);
     ~GameRuntime() = default;
-    // Loads the content manifest and installs the validated catalog.
-    Result<void> initialize();
+    // Loads and validates content once, on the runtime owner thread.
+    Result<void> initialize(IContentSource& source);
     // Creates and activates a fresh profile with the requested seed and starting resources.
-    Result<void> new_game(const NewGameRequest& new_game_request);
-    // Reserves the entry point for loading a slot. Currently returns success without loading.
+    Result<void> new_game(SaveSlot slot, const NewGameRequest& new_game_request);
+    // Loads and validates a candidate before replacing the active profile.
     Result<void> load_profile(SaveSlot slot);
-    // Reserves the entry point for saving the active profile. Currently returns success without writing.
+    // Persists the active profile to its current slot.
     Result<void> save_profile();
     // On the owner thread, calls the save hook for an active profile and shuts down the event bus.
     Result<void> shutdown();
 
-    // Borrows the runtime's current game state.
     const GameState& get_game_state() const;
-    // Borrows the runtime's loaded content catalog.
     const ContentCatalog& get_content_catalog() const;
-    // Provides access to the runtime-owned event bus.
     EventBus& get_event_bus();
-    // Provides access to the runtime-owned roster service.
     RosterService& get_roster_service();
-    // Provides access to the runtime-owned summoning service.
     SummoningService& get_summoning_service();
-    // Provides access to the runtime-owned equipment service.
     EquipmentService& get_equipment_service();
-    // Provides access to the runtime-owned character progression service.
     CharacterProgressionService& get_character_progression_service();
-    // Provides access to the runtime-owned crafting service.
     CraftingService& get_crafting_service();
-    // Provides access to the runtime-owned camp service.
     CampService& get_camp_service();
-    // Provides access to the runtime-owned progression service.
     ProgressionService& get_progression_service();
-    // Provides access to the runtime-owned battle application service.
     BattleApplicationService& get_battles_service();
-    // Provides access to the runtime-owned idle progression service.
     IdleProgressionService& get_idle_service();
-    // Provides access to the runtime-owned save service.
     SaveService& get_save_service();
-    // Provides access to the runtime-owned navigation coordinator.
     ActivityCoordinator& get_activities();
     // Returns the current game-state revision.
     Revision get_revision() const noexcept;
@@ -83,7 +66,7 @@ public:
 private:
     Logger*                              m_logger = Logger::get();
     EventBus                             m_event_bus{};
-    std::unique_ptr<FilesystemSaveStore> m_save_store = std::make_unique<FilesystemSaveStore>();
+    FilesystemSaveStore                   m_save_store;
     ContentCatalog                       m_content_catalog{};
     RandomStreamFactory                  m_rng{};
     GameState                            m_game_state{};
@@ -113,12 +96,12 @@ private:
     ProgressionService          m_progression_service{m_context};
     BattleApplicationService    m_battles_service{m_context, m_encounter_generator, m_reward_generator};
     IdleProgressionService      m_idle_service{m_context};
-    SaveService                 m_saves_service{*m_save_store, m_content_catalog};
+    SaveService                 m_saves_service{m_save_store, m_content_catalog};
     ActivityCoordinator         m_activities{m_progression_service, m_roster_service, m_battles_service};
     // metadata
     bool     m_profile_active = false;
     bool     m_initialized = false;
-    SaveSlot m_slot{0};
+    SaveSlot m_slot{1};
 };
 
 #endif //PROJECTSKYLAKE_GAME_RUNTIME_H

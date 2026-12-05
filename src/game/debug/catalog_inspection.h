@@ -40,7 +40,6 @@ namespace debug {
     struct CatalogKey {
         Catalog_kind m_kind{};
         std::string m_id;
-        // Compares instances using the declared field order.
         auto        operator<=>(const CatalogKey&) const = default;
     };
 

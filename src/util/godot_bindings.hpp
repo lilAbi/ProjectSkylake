@@ -1,5 +1,7 @@
 #pragma once
 
+#include "util/console.hpp"
+
 #include <cstdint>
 #include <type_traits>
 #include <utility>
@@ -97,22 +99,25 @@ namespace core::inline utils {
     // Signal/callback argument compatibility is still validated by Godot's
     // dispatch machinery; this wrapper does not promise a typed signal interface.
     // Duplicate connections and connection flags retain Object::connect semantics.
-    [[discard]] inline godot::Error connect_signal(
+    inline godot::Error connect_signal(
         godot::Object*           sender,
         const godot::StringName& signal_name,
         const godot::Callable&   callback,
         std::uint32_t            flags = 0
     ) {
-        if (sender == nullptr) {
-            return godot::ERR_INVALID_PARAMETER;
+        godot::Error result;
+        if (sender == nullptr || !callback.is_valid()) {
+            result = godot::ERR_INVALID_PARAMETER;
+        } else if (!sender->has_signal(signal_name)) {
+            result = godot::ERR_DOES_NOT_EXIST;
+        } else {
+            result = sender->connect(signal_name, callback, flags);
         }
-        if (!sender->has_signal(signal_name)) {
-            return godot::ERR_DOES_NOT_EXIST;
+        if (result != godot::OK) {
+            Logger::get()->error("[Godot] Signal '{}' connection failed (code {}).",
+                godot::String(signal_name).utf8().get_data(), static_cast<int>(result));
         }
-        if (!callback.is_valid()) {
-            return godot::ERR_INVALID_PARAMETER;
-        }
-        return sender->connect(signal_name, callback, flags);
+        return result;
     }
 
 } // namespace core::inline utils

@@ -10,7 +10,6 @@ class RosterService {
 public:
     // Borrows the shared context used to access the active game state.
     explicit RosterService(ServiceContext& context) : m_context(context) {};
-    // Uses default destruction for the roster service.
     ~RosterService() = default;
     // Builds a summary of owned characters and teams for display.
     [[nodiscard]] RosterView                   get_view() const;

@@ -1,4 +1,5 @@
 #include "json_content_source.h"
+#include "game/core/report_error.h"
 
 #include "json_decoding.h"
 
@@ -9,10 +10,7 @@ Result<CatalogData> JSONContentSource::load() {
     using namespace content::json_detail;
     //validate if manifest and reader obj exist
     if (m_manifest_path.empty() || !m_file_reader) {
-        return Error{
-            .m_code = Error_code::not_configured,
-            .m_message = "JSON content source requires a manifest path and file reader"
-        };
+        return report_error(Error_code::not_configured, "JSON content source requires a manifest path and file reader");
     }
     //the budget includes the manifest and is passed to the reader before every read.
     std::size_t total_bytes = 0;
@@ -23,10 +21,7 @@ Result<CatalogData> JSONContentSource::load() {
         if (const auto* bytes = std::get_if<std::string>(&result)) {
             // Also enforce the contract when a custom reader returns too much data.
             if (bytes->size() > limit) {
-                return Error{
-                    .m_code = Error_code::invalid_content,
-                    .m_message = path + ": content byte limit exceeded"
-                };
+                return report_error(Error_code::invalid_content, path + ": content byte limit exceeded");
             }
             total_bytes += bytes->size();
         }
