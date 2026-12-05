@@ -131,7 +131,7 @@ namespace core::inline labels {
             constexpr inline auto BackButton{"%BackButton"};
             constexpr inline auto SaveButton{"%SaveButton"};
             constexpr inline auto SummonButton{"%SummonButton"};
-            constexpr inline auto MultiSummonButton{"%SummonButton"};
+            constexpr inline auto MultiSummonButton{"%MultiSummonButton"};
             constexpr inline auto CurrencyLabel{"%CurrencyLabel"};
             constexpr inline auto RosterCountLabel{"%RosterCountLabel"};
             constexpr inline auto StageTitleLabel{"%StageTitleLabel"};
@@ -144,8 +144,8 @@ namespace core::inline labels {
             constexpr inline auto StrengthValue{"%StrengthValue"};
             constexpr inline auto DefenseValue{"%DefenseValue"};
             constexpr inline auto AgilityValue{"%AgilityValue"};
-            constexpr inline auto SpiritValue{"%SpiritValue"};
-            constexpr inline auto LuckValue{"%LuckValue"};
+            constexpr inline auto IntelligenceValue{"%IntelligenceValue"};
+            constexpr inline auto SpeedValue{"%SpeedValue"};
             constexpr inline auto TraitNameLabel{"%TraitNameLabel"};
             constexpr inline auto TraitDescriptionLabel{"%TraitDescriptionLabel"};
             constexpr inline auto DrawbackNameLabel{"%DrawbackNameLabel"};

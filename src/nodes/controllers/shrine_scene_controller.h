@@ -89,8 +89,8 @@ private:
     godot::Label*       m_strength_label = nullptr;
     godot::Label*       m_defense_label = nullptr;
     godot::Label*       m_agility_label = nullptr;
-    godot::Label*       m_spirit_label = nullptr;
-    godot::Label*       m_luck_label = nullptr;
+    godot::Label*       m_intelligence_label = nullptr;
+    godot::Label*       m_speed_label = nullptr;
     godot::Label*       m_trait_name_label = nullptr;
     godot::Label*       m_trait_description_label = nullptr;
     godot::Label*       m_drawback_name_label = nullptr;

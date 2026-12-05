@@ -194,21 +194,21 @@ layout_mode = 2
 text = "35"
 horizontal_alignment = 2
 
-[node name="SpiritCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1896689528]
+[node name="IntelligenceCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1896689528]
 layout_mode = 2
-text = "Spirit"
+text = "Intelligence"
 
-[node name="SpiritValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1353996702]
+[node name="IntelligenceValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1353996702]
 unique_name_in_owner = true
 layout_mode = 2
 text = "59"
 horizontal_alignment = 2
 
-[node name="LuckCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=522957038]
+[node name="SpeedCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=522957038]
 layout_mode = 2
-text = "Luck"
+text = "Speed"
 
-[node name="LuckValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1393749713]
+[node name="SpeedValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1393749713]
 unique_name_in_owner = true
 layout_mode = 2
 text = "42"

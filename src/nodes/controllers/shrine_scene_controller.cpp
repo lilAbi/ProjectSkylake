@@ -29,8 +29,8 @@ void ShrineSceneController::get_godot_objects() {
     m_strength_label = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Shrine::StrengthValue));
     m_defense_label = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Shrine::DefenseValue));
     m_agility_label = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Shrine::AgilityValue));
-    m_spirit_label = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Shrine::SpiritValue));
-    m_luck_label = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Shrine::LuckValue));
+    m_intelligence_label = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Shrine::IntelligenceValue));
+    m_speed_label = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Shrine::SpeedValue));
     m_trait_name_label = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Shrine::TraitNameLabel));
     m_trait_description_label = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Shrine::TraitDescriptionLabel));
     m_drawback_name_label = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Shrine::DrawbackNameLabel));
@@ -55,7 +55,7 @@ void ShrineSceneController::_ready() {
     this->get_godot_objects();
     //bind respective signals to callback functions
     this->bind_signals();
-    if (!m_runtime || !m_runtime->has_profile()) {
+    if (!m_runtime /* || !m_runtime->has_profile() */) {
         if (m_status_message_label)
             m_status_message_label->set_text("Create or load a profile first.");
         if (m_summon_button)
@@ -66,6 +66,22 @@ void ShrineSceneController::_ready() {
             m_save_button->set_disabled(true);
         return;
     }
+    const auto banners = m_summoning_service->get_banners();
+    const auto selected = std::ranges::find_if(
+        banners,
+        [](const BannerView& banner) {
+            return banner.m_unlocked;
+        }
+    );
+    if (selected != banners.end()) {
+        m_banner = selected->m_id;
+    }
+    m_roster_subscription = m_runtime->get_event_bus().subscribe<RosterChanged>(
+        [this](const RosterChanged&) {
+            refresh();
+        }
+    );
+    this->refresh();
 }
 
 void ShrineSceneController::_process(double delta) {
@@ -79,6 +95,7 @@ void ShrineSceneController::_exit_tree() {
 }
 
 void ShrineSceneController::configure(GameRuntime& runtime) {
+    m_runtime = &runtime;
     m_summoning_service = &runtime.get_summoning_service();
     m_roster_service = &runtime.get_roster_service();
 }
@@ -89,19 +106,43 @@ void ShrineSceneController::on_back_button_pressed() {
 }
 
 void ShrineSceneController::on_summon_button_pressed() {
-
+    m_logger->print("[ShrineSceneController] {}() called", __FUNCTION__);
+    this->pull(1);
 }
 
 void ShrineSceneController::on_multi_summon_button_pressed() {
-
+    m_logger->print("[ShrineSceneController] {}() called", __FUNCTION__);
+    this->pull(10);
 }
 
 void ShrineSceneController::on_save_button_pressed() {
-
 }
 
 void ShrineSceneController::pull(std::int32_t count) {
-
+    auto result = m_summoning_service->summon(SummonRequest{m_banner, count});
+    if (const auto* error = std::get_if<Error>(&result)) {
+        if (m_status_message_label) {
+            m_status_message_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::string{error->m_message}}));
+        }
+        refresh();
+        return;
+    }
+    const auto& committed = std::get<SummonResult>(result);
+    if (!committed.m_characters.empty()) {
+        m_last_character = committed.m_characters.back();
+    }
+    std::string message = "Added " + std::to_string(committed.m_characters.size()) + " character(s) to your roster.";
+    auto        saved = m_runtime->save_profile();
+    if (const auto* error = std::get_if<Error>(&saved)) {
+        message += " Save failed: " + error->m_message + " Use Save Game to retry.";
+    } else {
+        message += " Game saved.";
+    }
+    if (m_status_message_label) {
+        m_status_message_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::string{message}}));
+    }
+    // A successful Result means ownership committed. Retry saving separately.
+    refresh();
 }
 
 void ShrineSceneController::refresh() {
@@ -109,14 +150,15 @@ void ShrineSceneController::refresh() {
     const auto [current_characters, current_teams] = m_roster_service->get_view();
     //m_displayed_revision = roster.m_revision;
     if (m_roster_count_label) {
-        m_roster_count_label->set_text( static_cast<godot::String>(core::GodotStringConverter{std::to_string(current_characters.size())}) );
+        m_roster_count_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::to_string(current_characters.size())}));
     }
     const auto& wallet = m_runtime->get_game_state().m_wallet;
     if (m_currency_label) {
-        m_currency_label->set_text( static_cast<godot::String>(core::GodotStringConverter{this->resource_cost_text(wallet.get_snapshot(), content_catalog)}) );
+        m_currency_label->set_text(static_cast<godot::String>(core::GodotStringConverter{this->resource_cost_text(wallet.get_snapshot(), content_catalog)}));
     }
     const auto* banner = content_catalog.find(m_banner);
-    const bool is_banner_unlocked = banner && std::ranges::all_of(banner->m_required_unlocks,
+    const bool is_banner_unlocked = banner && std::ranges::all_of(
+        banner->m_required_unlocks,
         [this](const UnlockID& id) {
             return m_runtime->get_game_state().m_progression.m_unlocks.contains(id);
         }
@@ -152,7 +194,7 @@ void ShrineSceneController::refresh() {
     if (!m_last_character) {
         return;
     }
-    const auto character_view_result = m_roster_service->get_detailed_character_view(*m_last_character);
+    const auto  character_view_result = m_roster_service->get_detailed_character_view(*m_last_character);
     const auto* character_details = std::get_if<CharacterDetailsView>(&character_view_result);
     if (!character_details) {
         m_last_character.reset();
@@ -161,18 +203,22 @@ void ShrineSceneController::refresh() {
     if (m_character_name_label) {
         m_character_name_label->set_text(static_cast<godot::String>(core::GodotStringConverter{character_details->m_summary.m_display_name + " #" + std::to_string(character_details->m_summary.m_id.m_value)}));
     }
-    if (auto* value = label("%CharacterClassLabel")) {
-        const auto* definition = content.find(character_details->m_summary.m_class_id);
-        value->set_text(text(definition ? definition->m_name : character_details->m_summary.m_class_id.m_value));
+    if (m_character_class_label) {
+        const auto* class_definition = content_catalog.find(character_details->m_summary.m_class_id);
+        m_character_name_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::string{class_definition ? class_definition->m_name : character_details->m_summary.m_class_id.m_value}}));
     }
-    const std::pair<const char*, Stat_type> labels[]{
-        {"%VitalityValue", Stat_type::vitality}, {"%StrengthValue", Stat_type::strength},
-        {"%DefenseValue", Stat_type::defense}, {"%AgilityValue", Stat_type::agility},
-        {"%IntelligenceValue", Stat_type::intelligence}, {"%SpeedValue", Stat_type::speed}
+
+    std::pair<godot::Label*, Stat_type> labels[]{
+        {m_vitality_label, Stat_type::vitality},
+        {m_strength_label, Stat_type::strength},
+        {m_defense_label, Stat_type::defense},
+        {m_agility_label, Stat_type::agility},
+        {m_intelligence_label, Stat_type::intelligence},
+        {m_speed_label, Stat_type::speed}
     };
-    for (const auto& [name, stat] : labels) {
-        if (auto* value = label(name)) {
-            value->set_text(text(std::to_string(character_details->m_stats.get(stat))));
+    for (const auto& [label, stat] : labels) {
+        if (label) {
+            label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::to_string(character_details->m_stats.get(stat))}));
         }
     }
     std::string traits;
@@ -180,20 +226,20 @@ void ShrineSceneController::refresh() {
         if (!traits.empty()) {
             traits += ", ";
         }
-        const auto* definition = content.find(id);
+        const auto* definition = content_catalog.find(id);
         traits += definition ? definition->m_name : id.m_value;
     }
-    if (auto* value = label("%TraitNameLabel")) {
-        value->set_text(text(traits.empty() ? "None" : traits));
+    if (m_trait_name_label) {
+        m_trait_name_label->set_text(static_cast<godot::String>(core::GodotStringConverter{traits.empty() ? "None" : traits}));
     }
-    if (auto* value = label("%PreviewPlaceholder")) {
-        value->set_text(text(character_details->m_summary.m_display_name));
+    if (m_preview_place_holder_label) {
+        m_preview_place_holder_label->set_text(static_cast<godot::String>(core::GodotStringConverter{std::string{character_details->m_summary.m_display_name}}));
     }
 }
 
 std::string ShrineSceneController::resource_cost_text(const ResourceBundle& resources, const ContentCatalog& content_catalog) {
     std::string buffer;
-    for ( const auto& [resource_id, count] : resources.m_amounts ) {
+    for (const auto& [resource_id, count] : resources.m_amounts) {
         if (!buffer.empty()) {
             buffer += ", ";
         }
