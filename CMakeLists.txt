@@ -20,7 +20,7 @@ set(GDEXTENSION_LIB_NAME ProjectSkylake)
 set(GDEXTENSION_LIB_PATH "${CMAKE_CURRENT_SOURCE_DIR}/project/bin")
 # Tip: "set" arguments are basically defining variables in CMake
 
-set(GODOTCPP_API_VERSION "4.7" CACHE STRING "Godot API version used by godot-cpp")
+set(GODOTCPP_API_VERSION "4.8" CACHE STRING "Godot API version used by godot-cpp")
 
 set(GODOTCPP_USE_HOT_RELOAD ON CACHE BOOL "Enable godot-cpp hot reload support" FORCE)
 
