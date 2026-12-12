@@ -30,14 +30,14 @@ protected:
 
 private:
     inline void get_godot_objects();
-    // Connects the Back button to its navigation handler.
+    // Connects scene-local buttons once the authored nodes are available.
     inline void bind_signals();
 
 public:
     void _ready() override;
-    // void update on screen visuals
+    // Recover from missed notifications by comparing revisions.
     void _process(double delta) override;
-    // cleanup resources
+    // Disconnect callbacks before the scene leaves the tree.
     void _exit_tree() override;
 
 public:
@@ -45,15 +45,15 @@ public:
 
 private:
     void on_back_button_pressed();
-    // Reserves the handler for a single summon.
+    // Request one character.
     void on_summon_button_pressed();
-    // Reserves the handler for a multi-summon.
+    // Request ten characters in one transaction.
     void on_multi_summon_button_pressed();
     // Retry persistence; characters already belong to the roster.
     void on_save_button_pressed();
-    // Reserves the helper for requesting the specified number of banner pulls.
+    // Save after the service commits. A failed save must never repeat a pull.
     void pull(std::int32_t count);
-    // Reserves the hook for refreshing the shrine UI from current game state.
+    // Render the current balance, available banner and most recent character.
     void refresh();
 
 private:

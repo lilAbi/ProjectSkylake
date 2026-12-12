@@ -27,13 +27,13 @@ text = "Shrine of Echoes"
 
 [node name="CurrencyCaption" type="Label" parent="Layout/Header" unique_id=1181447543]
 layout_mode = 2
-text = "Echo Sigils:"
+text = "Balance:"
 
 [node name="CurrencyLabel" type="Label" parent="Layout/Header" unique_id=1968745658]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
-text = "380"
+text = "—"
 
 [node name="RosterCaption" type="Label" parent="Layout/Header" unique_id=944790293]
 layout_mode = 2
@@ -43,7 +43,7 @@ text = "Roster:"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
-text = "12"
+text = "—"
 
 [node name="HeaderSeparator" type="HSeparator" parent="Layout" unique_id=1593272542]
 layout_mode = 2
@@ -90,14 +90,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "Character sprite goes here"
+text = "Summon to reveal a character"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="StageSubtitle" type="Label" parent="Layout/Body/SummoningStage/StageContent" unique_id=1493016305]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Summon a character, inspect their stats, then save or reroll."
+text = "Summons join your roster immediately. A ten-pull shows the last character."
 horizontal_alignment = 1
 
 [node name="ColumnGap" type="Control" parent="Layout/Body" unique_id=1059800545]
@@ -132,7 +132,7 @@ text = "Name"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Eira Fen"
+text = "—"
 
 [node name="ClassCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/Identity" unique_id=846449235]
 layout_mode = 2
@@ -141,7 +141,7 @@ text = "Class"
 [node name="CharacterClassLabel" type="Label" parent="Layout/Body/CharacterDossier/Details/Identity" unique_id=365029024]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ember Warden"
+text = "—"
 
 [node name="StatsGap" type="Control" parent="Layout/Body/CharacterDossier/Details" unique_id=639832353]
 custom_minimum_size = Vector2(0, 12)
@@ -161,7 +161,7 @@ text = "Vitality"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
-text = "88"
+text = "—"
 horizontal_alignment = 2
 
 [node name="StrengthCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1201500790]
@@ -171,7 +171,7 @@ text = "Strength"
 [node name="StrengthValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=716326725]
 unique_name_in_owner = true
 layout_mode = 2
-text = "64"
+text = "—"
 horizontal_alignment = 2
 
 [node name="DefenseCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=375139612]
@@ -181,7 +181,7 @@ text = "Defense"
 [node name="DefenseValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=867123358]
 unique_name_in_owner = true
 layout_mode = 2
-text = "82"
+text = "—"
 horizontal_alignment = 2
 
 [node name="AgilityCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1697102411]
@@ -191,7 +191,7 @@ text = "Agility"
 [node name="AgilityValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=2036070158]
 unique_name_in_owner = true
 layout_mode = 2
-text = "35"
+text = "—"
 horizontal_alignment = 2
 
 [node name="IntelligenceCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1896689528]
@@ -201,7 +201,7 @@ text = "Intelligence"
 [node name="IntelligenceValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1353996702]
 unique_name_in_owner = true
 layout_mode = 2
-text = "59"
+text = "—"
 horizontal_alignment = 2
 
 [node name="SpeedCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=522957038]
@@ -211,7 +211,7 @@ text = "Speed"
 [node name="SpeedValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1393749713]
 unique_name_in_owner = true
 layout_mode = 2
-text = "42"
+text = "—"
 horizontal_alignment = 2
 
 [node name="TraitsGap" type="Control" parent="Layout/Body/CharacterDossier/Details" unique_id=1717568898]
@@ -224,50 +224,57 @@ layout_mode = 2
 
 [node name="TraitCaption" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=1110761874]
 layout_mode = 2
-text = "Positive trait"
+text = "Traits"
 
 [node name="TraitNameLabel" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=193529964]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Unyielding"
+text = "—"
 
 [node name="TraitDescriptionLabel" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=379789505]
+visible = false
 unique_name_in_owner = true
 custom_maximum_size = Vector2(440, -1)
 layout_mode = 2
-text = "Gains defense when wounded."
+text = ""
 autowrap_mode = 2
 
 [node name="DrawbackGap" type="Control" parent="Layout/Body/CharacterDossier/Details" unique_id=400853903]
+visible = false
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="DrawbackCaption" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=1803285416]
+visible = false
 layout_mode = 2
 text = "Drawback"
 
 [node name="DrawbackNameLabel" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=1066819899]
+visible = false
 unique_name_in_owner = true
 layout_mode = 2
-text = "Slow Recovery"
+text = ""
 
 [node name="DrawbackDescriptionLabel" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=1956498368]
+visible = false
 unique_name_in_owner = true
 custom_maximum_size = Vector2(440, -1)
 layout_mode = 2
-text = "Reduced healing received."
+text = ""
 autowrap_mode = 2
 
 [node name="GrowthGap" type="Control" parent="Layout/Body/CharacterDossier/Details" unique_id=1353651523]
+visible = false
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="GrowthLabel" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=2032596471]
+visible = false
 unique_name_in_owner = true
 layout_mode = 2
-text = "Growth potential: Exceptional"
+text = ""
 
 [node name="FooterGap" type="Control" parent="Layout" unique_id=2091562201]
 custom_minimum_size = Vector2(0, 12)
@@ -285,7 +292,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Summon: 100 sigils | Save: free"
+text = ""
 
 [node name="SummonButton" type="Button" parent="Layout/ActionBar" unique_id=1151196083]
 unique_name_in_owner = true

@@ -6,6 +6,8 @@
 #include "game/core/results.h"
 #include "game/state/game_state.h"
 
+#include <source_location>
+
 // Converts between live game state and persistence DTOs, validating against the content catalog.
 class SaveMapper {
 public:
@@ -16,7 +18,8 @@ public:
 
 private:
     // Throws with the supplied message when a mapping invariant fails.
-    void require(bool condition, const char* message);
+    void require(bool condition, const char* message,
+                 std::source_location location = std::source_location::current());
 
     // Returns the enum name's index in the supplied table or rejects an unknown name.
     template <std::size_t N>

@@ -134,10 +134,10 @@ namespace core::inline labels {
             constexpr inline auto MultiSummonButton{"%MultiSummonButton"};
             constexpr inline auto CurrencyLabel{"%CurrencyLabel"};
             constexpr inline auto RosterCountLabel{"%RosterCountLabel"};
-            constexpr inline auto StageTitleLabel{"%StageTitleLabel"};
+            constexpr inline auto StageTitleLabel{"%StageTitle"};
             constexpr inline auto CharacterPreview{"%CharacterPreview"};
             constexpr inline auto PreviewPlaceholder{"%PreviewPlaceholder"};
-            constexpr inline auto StageSubtitleLabel{"%StageSubtitleLabel"};
+            constexpr inline auto StageSubtitleLabel{"%StageSubtitle"};
             constexpr inline auto CharacterNameLabel{"%CharacterNameLabel"};
             constexpr inline auto CharacterClassLabel{"%CharacterClassLabel"};
             constexpr inline auto VitalityValue{"%VitalityValue"};

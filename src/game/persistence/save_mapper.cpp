@@ -203,7 +203,10 @@ Result<GameState> SaveMapper::from_dto(const SaveGameDTO& dto, const ContentCata
             this->require(state.m_inventory.m_items.emplace(id, std::move(item)).second, "Duplicate item ID.");
         }
         auto wallet = ResourceWallet::create_wallet(unpack_resources(dto.m_wallet.m_balances));
-        this->require(std::holds_alternative<ResourceWallet>(wallet), "Invalid saved wallet.");
+        if (const auto* error = std::get_if<Error>(&wallet)) {
+            // The wallet already logged the cause. Translate only the caller-facing category.
+            return Error{Error_code::corrupt_save, "Invalid saved wallet: " + error->m_message};
+        }
         state.m_wallet = std::get<ResourceWallet>(std::move(wallet));
         for (const auto& saved : dto.m_camp.m_buildings) {
             const BuildingID id{saved.m_id};
@@ -264,9 +267,9 @@ Result<GameState> SaveMapper::from_dto(const SaveGameDTO& dto, const ContentCata
     }
 }
 
-void SaveMapper::require(bool condition, const char* message) {
+void SaveMapper::require(bool condition, const char* message, std::source_location location) {
     if (!condition) {
-        throw report_error(Error_code::corrupt_save, message);
+        throw report_error(Error_code::corrupt_save, message, location);
     }
 }
 
@@ -393,7 +396,10 @@ void SaveMapper::validate_state(const GameState& state, const ContentCatalog& co
                 this->require(!traits.contains(excluded), "Mutually exclusive saved traits.");
             }
         }
-        this->require(!std::holds_alternative<Error>(generated.m_skill_tree.validate()), "Invalid saved skill tree.");
+        const auto tree = generated.m_skill_tree.validate();
+        if (const auto* error = std::get_if<Error>(&tree)) {
+            throw Error{Error_code::corrupt_save, "Invalid saved skill tree: " + error->m_message};
+        }
         std::set<SkillNodeID> nodes;
         for (const auto& node : generated.m_skill_tree.m_nodes) {
             this->require(content.find(node.m_ability), "Unknown saved ability.");
