@@ -1,9 +1,11 @@
 #pragma once
 
+#include "game/state/game_state.h"
 #include "util/console.hpp"
 
 #include <godot_cpp/classes/button.hpp>
 #include <godot_cpp/classes/control.hpp>
+#include <godot_cpp/classes/label.hpp>
 #include <godot_cpp/core/class_db.hpp>
 
 // Connects the camp screen's buttons to navigation and pending camp actions.
@@ -23,6 +25,10 @@ private:
 public:
     void _ready() override;
 
+public:
+    // Copies the current wallet and floor into the freshly instantiated scene.
+    void configure(const GameState& state);
+
 private:
     // Logs the barracks button press while the action is pending.
     void on_barracks_button_pressed();
@@ -34,6 +40,7 @@ private:
     void on_campfire_button_pressed();
     // Logs the adventure button press while the action is pending.
     void on_adventure_button_pressed();
+    // Advance to the "summoning" feature
     void on_shrine_button_pressed();
 
 private:
@@ -44,4 +51,7 @@ private:
     godot::Button* m_campfire_button = nullptr;
     godot::Button* m_adventure_button = nullptr;
     godot::Button* m_shrine_button = nullptr;
+    godot::Label*  m_points_display = nullptr;
+    godot::Label*  m_summon_currency_display = nullptr;
+    godot::Label*  m_floor_progress_display = nullptr;
 };

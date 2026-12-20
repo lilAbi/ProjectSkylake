@@ -28,6 +28,7 @@ void TitleSceneController::_ready() {
     if (core::Engine::is_editor_active()) return;
     this->get_godot_objects();
     this->bind_signals();
+    if (m_new_game_button) m_new_game_button->grab_focus();
 }
 
 void TitleSceneController::on_new_game_button_pressed() {

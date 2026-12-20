@@ -16,6 +16,9 @@ void CampUISceneController::get_godot_objects() {
     m_campfire_button = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::CampUI::CampfireButton));
     m_adventure_button = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::CampUI::AdventureButton));
     m_shrine_button = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::CampUI::ShrineButton));
+    m_points_display = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::CampUI::PointsDisplay));
+    m_summon_currency_display = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::CampUI::SummonCurrencyDisplay));
+    m_floor_progress_display = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::CampUI::FloorProgressDisplay));
 }
 
 void CampUISceneController::bind_signals() {
@@ -32,6 +35,12 @@ void CampUISceneController::_ready() {
         return;
     this->get_godot_objects();
     this->bind_signals();
+}
+
+void CampUISceneController::configure(const GameState& state) {
+    m_points_display->set_text(godot::String::num_int64(state.m_wallet.get_balance_for_resource(ResourceID{"resource.points"})));
+    m_summon_currency_display->set_text(godot::String::num_int64(state.m_wallet.get_balance_for_resource(ResourceID{"resource.summon_token"})));
+    m_floor_progress_display->set_text(godot::String::num_uint64(state.m_progression.m_highest_completed.m_value + 1));
 }
 
 void CampUISceneController::on_barracks_button_pressed() {

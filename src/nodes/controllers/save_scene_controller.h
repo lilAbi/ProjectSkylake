@@ -15,6 +15,7 @@ class SaveSceneController : public godot::Control {
 public:
     SaveSceneController() = default;
     ~SaveSceneController() override = default;
+    enum class Mode { NewGame, LoadGame };
 
 protected:
     static void _bind_methods();
@@ -26,7 +27,6 @@ private:
 public:
     void _ready() override;
     // Stores a borrowed reference to the game runtime.
-    enum class Mode { NewGame, LoadGame };
     void configure(GameRuntime& runtime, Mode mode);
 
 private:
@@ -43,8 +43,9 @@ private:
     godot::Button* m_slot_2_button = nullptr;
     godot::Button* m_slot_3_button = nullptr;
     godot::Button* m_back_button = nullptr;
-    godot::Label* m_status = nullptr;
-    GameRuntime* m_runtime = nullptr;
-    Mode m_mode = Mode::LoadGame;
-    bool m_busy = false;
+    godot::Label*  m_status_label = nullptr;
+    godot::Label*  m_title_label = nullptr;
+    GameRuntime*   m_runtime = nullptr;
+    Mode           m_mode = Mode::LoadGame;
+    bool           m_busy = false;
 };

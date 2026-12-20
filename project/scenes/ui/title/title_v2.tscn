@@ -1,0 +1,217 @@
+[gd_scene format=3 uid="uid://pu26th0gin4t"]
+
+[ext_resource type="Theme" uid="uid://1vlrmvc61i6p" path="res://assets/themes/skylake_theme.tres" id="theme"]
+[ext_resource type="Texture2D" uid="uid://b6g1opmoancod" path="res://assets/art/background/title_background.png" id="tower"]
+[ext_resource type="Texture2D" uid="uid://3hpiajttnv70" path="res://assets/art/ui/party_crest.png" id="crest"]
+
+[sub_resource type="Animation" id="Animation_RESET"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("MenuButtons:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1450, 485)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("MenuButtons:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_enter"]
+resource_name = "enter"
+length = 0.28
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("MenuButtons:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.28),
+"transitions": PackedFloat32Array(0.32, 1),
+"update": 0,
+"values": [Vector2(1470, 485), Vector2(1450, 485)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("MenuButtons:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.28),
+"transitions": PackedFloat32Array(0.32, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Library"]
+_data = {
+&"RESET": SubResource("Animation_RESET"),
+&"enter": SubResource("Animation_enter")
+}
+
+[node name="Title" type="TitleSceneController" unique_id=294621421]
+offset_right = 1920.0
+offset_bottom = 1080.0
+theme = ExtResource("theme")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1279601060]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("tower")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.019608, 0.094118, 0.11373, 0.13725)
+
+[node name="Crest" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 396.0
+offset_top = 241.0
+offset_right = 630.0
+offset_bottom = 369.0
+mouse_filter = 2
+texture = ExtResource("crest")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GameTitleLabel" type="Label" parent="." unique_id=1087608498]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 353.0
+offset_right = 1006.0
+offset_bottom = 521.0
+theme_type_variation = "GameTitle"
+text = "Project Skylake"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ornament" type="Control" parent="."]
+layout_mode = 0
+offset_left = 235.0
+offset_top = 535.0
+offset_right = 791.0
+offset_bottom = 555.0
+mouse_filter = 2
+
+[node name="Left" type="ColorRect" parent="Ornament"]
+layout_mode = 0
+offset_top = 9.0
+offset_right = 258.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(1, 0.82745, 0.49412, 1)
+
+[node name="Right" type="ColorRect" parent="Ornament"]
+layout_mode = 0
+offset_left = 298.0
+offset_top = 9.0
+offset_right = 556.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(1, 0.82745, 0.49412, 1)
+
+[node name="Diamond" type="Polygon2D" parent="Ornament"]
+position = Vector2(278, 10)
+color = Color(1, 0.82745, 0.49412, 1)
+polygon = PackedVector2Array(0, -9, 9, 0, 0, 9, -9, 0)
+
+[node name="MenuButtons" type="VBoxContainer" parent="." unique_id=286572991]
+layout_mode = 0
+offset_left = 1450.0
+offset_top = 485.0
+offset_right = 1818.0
+offset_bottom = 910.0
+theme_override_constants/separation = 23
+
+[node name="NewGameButton" type="Button" parent="MenuButtons" unique_id=787415712]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 89)
+layout_mode = 2
+text = "New Game"
+
+[node name="LoadButton" type="Button" parent="MenuButtons" unique_id=249715142]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 89)
+layout_mode = 2
+text = "Load"
+
+[node name="SettingsButton" type="Button" parent="MenuButtons" unique_id=915440546]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 89)
+layout_mode = 2
+text = "Settings"
+
+[node name="QuitButton" type="Button" parent="MenuButtons" unique_id=732106815]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(368, 89)
+layout_mode = 2
+text = "Quit"
+
+[node name="FooterShade" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 1004.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.015686, 0.098039, 0.11373, 0.74902)
+
+[node name="FooterLine" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 1004.0
+offset_right = 1920.0
+offset_bottom = 1006.0
+mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[node name="Footer" type="HBoxContainer" parent="." unique_id=1514381000]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 1006.0
+offset_right = 1872.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="VersionLabel" type="Label" parent="Footer" unique_id=1531503095]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "v0.0.1"
+vertical_alignment = 1
+
+[node name="CopyrightLabel" type="Label" parent="Footer" unique_id=1190931804]
+layout_mode = 2
+text = "Skylake Studios"
+vertical_alignment = 1
+
+[node name="MenuEntrance" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("Library")
+autoplay = "enter"

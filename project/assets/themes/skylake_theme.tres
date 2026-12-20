@@ -1,0 +1,321 @@
+[gd_resource type="Theme" format=3 uid="uid://1vlrmvc61i6p"]
+
+[ext_resource type="FontFile" uid="uid://sup63maa6co5" path="res://assets/fonts/dm-sans/DMSans_700Bold.ttf" id="bold"]
+[ext_resource type="Texture2D" uid="uid://dr16cokc6u6ii" path="res://assets/art/ui/button_disabled.png" id="button_disabled"]
+[ext_resource type="Texture2D" uid="uid://dqk80swpcljm1" path="res://assets/art/ui/button_gold.png" id="button_gold"]
+[ext_resource type="Texture2D" uid="uid://dyx6slpkirg2x" path="res://assets/art/ui/button_teal.png" id="button_teal"]
+[ext_resource type="Texture2D" uid="uid://udcc44x3c4ba" path="res://assets/art/portraits/fisherman_001_portrait.png" id="fisherman_portrait"]
+[ext_resource type="Texture2D" uid="uid://dw2u7jup6fgnv" path="res://assets/art/characters/large/fisherman_001_front.png" id="fisherman_sprite"]
+[ext_resource type="Texture2D" uid="uid://cxj0ixleaeee4" path="res://assets/art/portraits/light_bearer_001_portrait.png" id="light_bearer_portrait"]
+[ext_resource type="Texture2D" uid="uid://cv4ts8t6ewt7w" path="res://assets/art/characters/large/light_bearer_001_front.png" id="light_bearer_sprite"]
+[ext_resource type="Texture2D" uid="uid://c78pvns7qfweh" path="res://assets/art/ui/roster_normal.png" id="roster_normal"]
+[ext_resource type="Texture2D" uid="uid://bt5lwrqr4krr6" path="res://assets/art/ui/roster_selected.png" id="roster_selected"]
+[ext_resource type="FontFile" uid="uid://clt6wm41ggpd" path="res://assets/fonts/dm-sans/DMSans_400Regular.ttf" id="sans"]
+[ext_resource type="Texture2D" uid="uid://brjsfdm1wihp6" path="res://assets/art/portraits/scout_001_portrait.png" id="scout_portrait"]
+[ext_resource type="Texture2D" uid="uid://gob4e30ogmeo" path="res://assets/art/characters/large/scout_001_front.png" id="scout_sprite"]
+[ext_resource type="FontFile" uid="uid://cajn77jch5u1j" path="res://assets/fonts/lora/Lora_700Bold.ttf" id="serif"]
+[ext_resource type="Texture2D" uid="uid://jqmb8flkbyi4" path="res://assets/art/portraits/spear_bearer_001_portrait.png" id="spear_bearer_portrait"]
+[ext_resource type="Texture2D" uid="uid://bs6mowk8h5wjl" path="res://assets/art/characters/large/spear_bearer_001_front.png" id="spear_bearer_sprite"]
+[ext_resource type="Texture2D" uid="uid://d30o0yxhu407s" path="res://assets/art/portraits/wave_controller_001_portrait.png" id="wave_controller_portrait"]
+[ext_resource type="Texture2D" uid="uid://vx4eg7utp5kv" path="res://assets/art/characters/large/wave_controller_001_front.png" id="wave_controller_sprite"]
+
+[sub_resource type="StyleBoxTexture" id="Disabled"]
+content_margin_left = 40.0
+content_margin_top = 9.0
+content_margin_right = 40.0
+content_margin_bottom = 9.0
+texture = ExtResource("button_disabled")
+texture_margin_left = 49.0
+texture_margin_top = 23.0
+texture_margin_right = 49.0
+texture_margin_bottom = 23.0
+
+[sub_resource type="StyleBoxTexture" id="Gold"]
+content_margin_left = 40.0
+content_margin_top = 9.0
+content_margin_right = 40.0
+content_margin_bottom = 9.0
+texture = ExtResource("button_gold")
+texture_margin_left = 49.0
+texture_margin_top = 23.0
+texture_margin_right = 49.0
+texture_margin_bottom = 23.0
+
+[sub_resource type="StyleBoxTexture" id="Pressed"]
+content_margin_left = 40.0
+content_margin_top = 9.0
+content_margin_right = 40.0
+content_margin_bottom = 9.0
+texture = ExtResource("button_gold")
+texture_margin_left = 49.0
+texture_margin_top = 23.0
+texture_margin_right = 49.0
+texture_margin_bottom = 23.0
+modulate_color = Color(0.82745, 0.7451, 0.67843, 1)
+
+[sub_resource type="StyleBoxTexture" id="Teal"]
+content_margin_left = 40.0
+content_margin_top = 9.0
+content_margin_right = 40.0
+content_margin_bottom = 9.0
+texture = ExtResource("button_teal")
+texture_margin_left = 49.0
+texture_margin_top = 23.0
+texture_margin_right = 49.0
+texture_margin_bottom = 23.0
+
+[sub_resource type="StyleBoxTexture" id="Roster"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("roster_normal")
+texture_margin_left = 55.0
+texture_margin_top = 48.0
+texture_margin_right = 55.0
+texture_margin_bottom = 48.0
+
+[sub_resource type="StyleBoxTexture" id="RosterFocus"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("roster_selected")
+texture_margin_left = 60.0
+texture_margin_top = 49.0
+texture_margin_right = 60.0
+texture_margin_bottom = 49.0
+
+[sub_resource type="StyleBoxTexture" id="RosterPress"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("roster_selected")
+texture_margin_left = 60.0
+texture_margin_top = 49.0
+texture_margin_right = 60.0
+texture_margin_bottom = 49.0
+modulate_color = Color(0.80392, 0.80392, 0.80392, 1)
+
+[sub_resource type="StyleBoxTexture" id="Frame"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("roster_normal")
+texture_margin_left = 47.0
+texture_margin_top = 47.0
+texture_margin_right = 47.0
+texture_margin_bottom = 47.0
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="Header"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.023529, 0.14902, 0.16863, 1)
+
+[sub_resource type="StyleBoxFlat" id="Prompt"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.015686, 0.098039, 0.11373, 0.9098)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[sub_resource type="StyleBoxFlat" id="MutedCard"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.031373, 0.11765, 0.13333, 0.87843)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.41569, 0.39216, 0.27843, 1)
+
+[sub_resource type="StyleBoxFlat" id="QuietActive"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.062745, 0.2549, 0.28627, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.82745, 0.49412, 1)
+
+[sub_resource type="StyleBoxFlat" id="QuietPressed"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.019608, 0.18431, 0.21176, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[sub_resource type="StyleBoxFlat" id="Quiet"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.035294, 0.15686, 0.17647, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.17255, 0.38431, 0.38824, 1)
+
+[sub_resource type="StyleBoxFlat" id="CardFocus"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.043137, 0.27059, 0.28627, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.82745, 0.49412, 1)
+
+[sub_resource type="StyleBoxFlat" id="CardDown"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.031373, 0.20784, 0.21176, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.82745, 0.49412, 1)
+
+[sub_resource type="StyleBoxFlat" id="Card"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.023529, 0.14902, 0.16863, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[resource]
+default_font = ExtResource("sans")
+default_font_size = 24
+ActionCost/base_type = &"Label"
+ActionCost/colors/font_color = Color(0.96863, 0.9451, 0.87059, 1)
+ActionCost/font_sizes/font_size = 21
+ActionCost/fonts/font = ExtResource("sans")
+Button/colors/font_color = Color(1, 0.95294, 0.83529, 1)
+Button/colors/font_disabled_color = Color(0.64314, 0.79608, 0.78824, 1)
+Button/colors/font_focus_color = Color(1, 0.97647, 0.89412, 1)
+Button/colors/font_hover_color = Color(1, 0.97647, 0.89412, 1)
+Button/colors/font_outline_color = Color(0.07451, 0.094118, 0.07451, 1)
+Button/colors/font_pressed_color = Color(0.96863, 0.9451, 0.87059, 1)
+Button/constants/outline_size = 3
+Button/font_sizes/font_size = 33
+Button/fonts/font = ExtResource("serif")
+Button/styles/disabled = SubResource("Disabled")
+Button/styles/focus = SubResource("Gold")
+Button/styles/hover = SubResource("Gold")
+Button/styles/hover_pressed = SubResource("Pressed")
+Button/styles/normal = SubResource("Teal")
+Button/styles/pressed = SubResource("Pressed")
+Caption/base_type = &"Label"
+Caption/colors/font_color = Color(0.64314, 0.79608, 0.78824, 1)
+Caption/font_sizes/font_size = 23
+Caption/fonts/font = ExtResource("sans")
+ClassPortrait/icons/fisherman = ExtResource("fisherman_portrait")
+ClassPortrait/icons/light_bearer = ExtResource("light_bearer_portrait")
+ClassPortrait/icons/scout = ExtResource("scout_portrait")
+ClassPortrait/icons/spear_bearer = ExtResource("spear_bearer_portrait")
+ClassPortrait/icons/wave_controller = ExtResource("wave_controller_portrait")
+ClassSprite/icons/fisherman = ExtResource("fisherman_sprite")
+ClassSprite/icons/light_bearer = ExtResource("light_bearer_sprite")
+ClassSprite/icons/scout = ExtResource("scout_sprite")
+ClassSprite/icons/spear_bearer = ExtResource("spear_bearer_sprite")
+ClassSprite/icons/wave_controller = ExtResource("wave_controller_sprite")
+Counter/base_type = &"Label"
+Counter/colors/font_color = Color(1, 0.82745, 0.49412, 1)
+Counter/font_sizes/font_size = 38
+Counter/fonts/font = ExtResource("serif")
+DestinationButton/base_type = &"Button"
+DestinationButton/styles/disabled = SubResource("Roster")
+DestinationButton/styles/focus = SubResource("RosterFocus")
+DestinationButton/styles/hover = SubResource("RosterFocus")
+DestinationButton/styles/hover_pressed = SubResource("RosterPress")
+DestinationButton/styles/normal = SubResource("Roster")
+DestinationButton/styles/pressed = SubResource("RosterPress")
+Frame/base_type = &"Panel"
+Frame/styles/panel = SubResource("Frame")
+GameTitle/base_type = &"Label"
+GameTitle/colors/font_color = Color(1, 0.95294, 0.83529, 1)
+GameTitle/colors/font_outline_color = Color(0.10196, 0.082353, 0.066667, 1)
+GameTitle/colors/font_shadow_color = Color(0.070588, 0.062745, 0.043137, 0.92941)
+GameTitle/constants/outline_size = 6
+GameTitle/constants/shadow_offset_y = 4
+GameTitle/font_sizes/font_size = 108
+GameTitle/fonts/font = ExtResource("serif")
+Heading/base_type = &"Label"
+Heading/colors/font_color = Color(1, 0.95294, 0.83529, 1)
+Heading/font_sizes/font_size = 37
+Heading/fonts/font = ExtResource("serif")
+Label/colors/font_color = Color(0.96863, 0.9451, 0.87059, 1)
+Label/font_sizes/font_size = 24
+Label/fonts/font = ExtResource("sans")
+PageTitle/base_type = &"Label"
+PageTitle/colors/font_color = Color(1, 0.95294, 0.83529, 1)
+PageTitle/font_sizes/font_size = 51
+PageTitle/fonts/font = ExtResource("serif")
+Panel/styles/panel = SubResource("Header")
+PromptLabel/base_type = &"Label"
+PromptLabel/colors/font_color = Color(1, 0.95294, 0.83529, 1)
+PromptLabel/font_sizes/font_size = 27
+PromptLabel/fonts/font = ExtResource("bold")
+PromptLabel/styles/normal = SubResource("Prompt")
+QuietButton/base_type = &"Button"
+QuietButton/constants/outline_size = 0
+QuietButton/font_sizes/font_size = 26
+QuietButton/fonts/font = ExtResource("bold")
+QuietButton/styles/disabled = SubResource("MutedCard")
+QuietButton/styles/focus = SubResource("QuietActive")
+QuietButton/styles/hover = SubResource("QuietActive")
+QuietButton/styles/hover_pressed = SubResource("QuietPressed")
+QuietButton/styles/normal = SubResource("Quiet")
+QuietButton/styles/pressed = SubResource("QuietPressed")
+RichTextLabel/colors/default_color = Color(1, 0.82745, 0.49412, 1)
+RichTextLabel/font_sizes/normal_font_size = 38
+RichTextLabel/fonts/normal_font = ExtResource("serif")
+SaveSlotButton/base_type = &"Button"
+SaveSlotButton/styles/disabled = SubResource("MutedCard")
+SaveSlotButton/styles/focus = SubResource("CardFocus")
+SaveSlotButton/styles/hover = SubResource("CardFocus")
+SaveSlotButton/styles/hover_pressed = SubResource("CardDown")
+SaveSlotButton/styles/normal = SubResource("Card")
+SaveSlotButton/styles/pressed = SubResource("CardDown")
+SectionLabel/base_type = &"Label"
+SectionLabel/colors/font_color = Color(1, 0.82745, 0.49412, 1)
+SectionLabel/font_sizes/font_size = 21
+SectionLabel/fonts/font = ExtResource("bold")
+StatName/base_type = &"Label"
+StatName/colors/font_color = Color(0.96863, 0.9451, 0.87059, 1)
+StatName/font_sizes/font_size = 27
+StatName/fonts/font = ExtResource("sans")
+StatValue/base_type = &"Label"
+StatValue/colors/font_color = Color(1, 0.95294, 0.83529, 1)
+StatValue/font_sizes/font_size = 30
+StatValue/fonts/font = ExtResource("bold")

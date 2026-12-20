@@ -64,6 +64,7 @@ void SceneCoordinator::display_camp_scene() {
     }
     core::connect_signal(camp_ui_scene_controller, core::labels::signal::CampUISceneController::shrine_scene_requested, callable_mp(this, &SceneCoordinator::display_shrine_scene));
     this->clear_scene();
+    if (m_runtime && m_runtime->has_profile()) camp_ui_scene_controller->configure(m_runtime->get_game_state());
     this->mount_scene(camp_ui_scene_controller);
 }
 

@@ -1,0 +1,613 @@
+[gd_scene format=3 uid="uid://da1ulll6dv5co"]
+
+[ext_resource type="Theme" uid="uid://1vlrmvc61i6p" path="res://assets/themes/skylake_theme.tres" id="theme"]
+[ext_resource type="Texture2D" uid="uid://b6g1opmoancod" path="res://assets/art/background/title_background.png" id="tower"]
+[ext_resource type="Texture2D" uid="uid://3hpiajttnv70" path="res://assets/art/ui/party_crest.png" id="crest"]
+[ext_resource type="Texture2D" uid="uid://dw2u7jup6fgnv" path="res://assets/art/characters/large/fisherman_001_front.png" id="hero"]
+[ext_resource type="Texture2D" uid="uid://dgtim0dspg7jb" path="res://assets/art/icons/stats/stat_defense.png" id="shield"]
+[ext_resource type="Texture2D" uid="uid://b518fhucs83ye" path="res://assets/art/items/training_needle_icon.png" id="needle"]
+[ext_resource type="Texture2D" uid="uid://d1fdrsd66ojm" path="res://assets/art/icons/stats/stat_max_hp.png" id="heart"]
+[ext_resource type="Texture2D" uid="uid://xydlxp3g8ug6" path="res://assets/art/items/scout_observer_icon.png" id="compass"]
+
+[node name="CampUI" type="CampUISceneController" unique_id=1278520988]
+offset_right = 1920.0
+offset_bottom = 1080.0
+theme = ExtResource("theme")
+
+[node name="Background" type="ColorRect" parent="." unique_id=324817322]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.019608, 0.094118, 0.11373, 1)
+
+[node name="Layout" type="Control" parent="." unique_id=1059578754]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 104.0
+mouse_filter = 2
+
+[node name="HeaderLine" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 102.0
+offset_right = 1920.0
+offset_bottom = 104.0
+mouse_filter = 2
+color = Color(0.2549, 0.50196, 0.47843, 1)
+
+[node name="HeaderTrim" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 105.0
+offset_right = 1920.0
+offset_bottom = 107.0
+mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[node name="Header" type="HBoxContainer" parent="Layout" unique_id=946840733]
+layout_mode = 0
+offset_left = 34.0
+offset_right = 1856.0
+offset_bottom = 104.0
+theme_override_constants/separation = 22
+
+[node name="Crest" type="TextureRect" parent="Layout/Header"]
+custom_minimum_size = Vector2(122, 66)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("crest")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CampTitle" type="Label" parent="Layout/Header" unique_id=3190687]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = "PageTitle"
+text = "The Camp"
+vertical_alignment = 1
+
+[node name="PointsCaption" type="Label" parent="Layout/Header"]
+layout_mode = 2
+text = "Points"
+vertical_alignment = 1
+
+[node name="PointsDisplay" type="Label" parent="Layout/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+theme_type_variation = "Counter"
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="Layout/Header"]
+custom_minimum_size = Vector2(2, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.22353, 0.38431, 0.39216, 1)
+
+[node name="SummonCaption" type="Label" parent="Layout/Header" unique_id=1502759488]
+layout_mode = 2
+text = "Summon tickets"
+vertical_alignment = 1
+
+[node name="SummonCurrencyDisplay" type="Label" parent="Layout/Header" unique_id=2037202036]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(68, 0)
+layout_mode = 2
+theme_type_variation = "Counter"
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ActivityStatus" type="Control" parent="Layout" unique_id=322212408]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 142.0
+offset_right = 1872.0
+offset_bottom = 386.0
+clip_contents = true
+mouse_filter = 2
+
+[node name="Tower" type="TextureRect" parent="Layout/ActivityStatus"]
+layout_mode = 0
+offset_left = -48.0
+offset_top = -534.0
+offset_right = 1872.0
+offset_bottom = 546.0
+mouse_filter = 2
+texture = ExtResource("tower")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Tint" type="ColorRect" parent="Layout/ActivityStatus"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.019608, 0.094118, 0.11373, 0.19608)
+
+[node name="SummaryShade" type="ColorRect" parent="Layout/ActivityStatus"]
+layout_mode = 0
+offset_right = 692.0
+offset_bottom = 244.0
+mouse_filter = 2
+color = Color(0.0078431, 0.11373, 0.1451, 0.91373)
+
+[node name="SummaryDivider" type="ColorRect" parent="Layout/ActivityStatus"]
+layout_mode = 0
+offset_left = 692.0
+offset_right = 694.0
+offset_bottom = 244.0
+mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[node name="FloorShade" type="ColorRect" parent="Layout/ActivityStatus"]
+layout_mode = 0
+offset_left = 1589.0
+offset_right = 1824.0
+offset_bottom = 244.0
+mouse_filter = 2
+color = Color(0.0078431, 0.11373, 0.1451, 0.91373)
+
+[node name="FloorDivider" type="ColorRect" parent="Layout/ActivityStatus"]
+layout_mode = 0
+offset_left = 1587.0
+offset_right = 1589.0
+offset_bottom = 244.0
+mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[node name="ActivityCaption" type="Label" parent="Layout/ActivityStatus" unique_id=1816472782]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 42.0
+offset_right = 632.0
+offset_bottom = 88.0
+theme_type_variation = "SectionLabel"
+text = "CURRENT ACTIVITY"
+vertical_alignment = 1
+
+[node name="ActivityLabel" type="Label" parent="Layout/ActivityStatus" unique_id=623439945]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 58.0
+offset_top = 81.0
+offset_right = 658.0
+offset_bottom = 158.0
+theme_type_variation = "PageTitle"
+theme_override_font_sizes/font_size = 52
+text = "The Endless Tower"
+vertical_alignment = 1
+
+[node name="ActivityDescription" type="Label" parent="Layout/ActivityStatus" unique_id=1491131265]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 158.0
+offset_right = 666.0
+offset_bottom = 207.0
+theme_override_font_sizes/font_size = 27
+text = "Your next floor awaits."
+vertical_alignment = 1
+
+[node name="FloorCaption" type="Label" parent="Layout/ActivityStatus" unique_id=1652598161]
+layout_mode = 0
+offset_left = 1589.0
+offset_top = 50.0
+offset_right = 1817.0
+offset_bottom = 99.0
+theme_type_variation = "SectionLabel"
+text = "FLOOR"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FloorProgressDisplay" type="Label" parent="Layout/ActivityStatus" unique_id=1961423739]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1589.0
+offset_top = 93.0
+offset_right = 1817.0
+offset_bottom = 199.0
+theme_type_variation = "Heading"
+theme_override_font_sizes/font_size = 68
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Trim" type="Panel" parent="Layout/ActivityStatus"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = "Frame"
+
+[node name="DestinationsLabel" type="Label" parent="Layout" unique_id=292505178]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 404.0
+offset_right = 445.0
+offset_bottom = 482.0
+theme_type_variation = "Heading"
+theme_override_font_sizes/font_size = 37
+text = "Camp destinations"
+vertical_alignment = 1
+
+[node name="DestinationsRule" type="ColorRect" parent="Layout"]
+layout_mode = 0
+offset_left = 444.0
+offset_top = 448.0
+offset_right = 1872.0
+offset_bottom = 449.0
+mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[node name="Hotspots" type="GridContainer" parent="Layout" unique_id=1610203594]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 502.0
+offset_right = 1872.0
+offset_bottom = 962.0
+columns = 3
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 30
+
+[node name="BarracksButton" type="Button" parent="Layout/Hotspots" unique_id=133979627]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(592, 215)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = "DestinationButton"
+tooltip_text = "Barracks — Manage your characters"
+accessibility_name = "Barracks"
+accessibility_description = "Manage your characters"
+
+[node name="Content" type="HBoxContainer" parent="Layout/Hotspots/BarracksButton" unique_id=2126979818]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_right = -33.0
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="Icon" type="CenterContainer" parent="Layout/Hotspots/BarracksButton/Content"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Layout/Hotspots/BarracksButton/Content/Icon"]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("hero")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Labels" type="VBoxContainer" parent="Layout/Hotspots/BarracksButton/Content" unique_id=526333506]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Heading" type="Label" parent="Layout/Hotspots/BarracksButton/Content/Labels" unique_id=1541964968]
+layout_mode = 2
+theme_type_variation = "Heading"
+text = "Barracks"
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="Layout/Hotspots/BarracksButton/Content/Labels" unique_id=1454838703]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "Manage your characters"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="WarTableButton" type="Button" parent="Layout/Hotspots" unique_id=780436975]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(592, 215)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = "DestinationButton"
+tooltip_text = "War Table — Prepare your party"
+accessibility_name = "War Table"
+accessibility_description = "Prepare your party"
+
+[node name="Content" type="HBoxContainer" parent="Layout/Hotspots/WarTableButton" unique_id=1402529509]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_right = -33.0
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="Icon" type="CenterContainer" parent="Layout/Hotspots/WarTableButton/Content"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Layout/Hotspots/WarTableButton/Content/Icon"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("shield")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Labels" type="VBoxContainer" parent="Layout/Hotspots/WarTableButton/Content" unique_id=19673026]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Heading" type="Label" parent="Layout/Hotspots/WarTableButton/Content/Labels" unique_id=854005936]
+layout_mode = 2
+theme_type_variation = "Heading"
+text = "War Table"
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="Layout/Hotspots/WarTableButton/Content/Labels" unique_id=2100876418]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "Prepare your party"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="ForgeButton" type="Button" parent="Layout/Hotspots" unique_id=165226958]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(592, 215)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = "DestinationButton"
+tooltip_text = "Forge — Craft and upgrade equipment"
+accessibility_name = "Forge"
+accessibility_description = "Craft and upgrade equipment"
+
+[node name="Content" type="HBoxContainer" parent="Layout/Hotspots/ForgeButton" unique_id=1466408520]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_right = -33.0
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="Icon" type="CenterContainer" parent="Layout/Hotspots/ForgeButton/Content"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Layout/Hotspots/ForgeButton/Content/Icon"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("needle")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Labels" type="VBoxContainer" parent="Layout/Hotspots/ForgeButton/Content" unique_id=921263229]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Heading" type="Label" parent="Layout/Hotspots/ForgeButton/Content/Labels" unique_id=2069426487]
+layout_mode = 2
+theme_type_variation = "Heading"
+text = "Forge"
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="Layout/Hotspots/ForgeButton/Content/Labels" unique_id=1951011133]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "Craft and upgrade equipment"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="CampfireButton" type="Button" parent="Layout/Hotspots" unique_id=2113669499]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(592, 215)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = "DestinationButton"
+tooltip_text = "Campfire — Rest and recover"
+accessibility_name = "Campfire"
+accessibility_description = "Rest and recover"
+
+[node name="Content" type="HBoxContainer" parent="Layout/Hotspots/CampfireButton" unique_id=1118609385]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_right = -33.0
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="Icon" type="CenterContainer" parent="Layout/Hotspots/CampfireButton/Content"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Layout/Hotspots/CampfireButton/Content/Icon"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Labels" type="VBoxContainer" parent="Layout/Hotspots/CampfireButton/Content" unique_id=701825270]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Heading" type="Label" parent="Layout/Hotspots/CampfireButton/Content/Labels" unique_id=866956713]
+layout_mode = 2
+theme_type_variation = "Heading"
+text = "Campfire"
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="Layout/Hotspots/CampfireButton/Content/Labels" unique_id=2937739]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "Rest and recover"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="AdventureButton" type="Button" parent="Layout/Hotspots" unique_id=1135941387]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(592, 215)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = "DestinationButton"
+tooltip_text = "Adventures — Explore and gather resources"
+accessibility_name = "Adventures"
+accessibility_description = "Explore and gather resources"
+
+[node name="Content" type="HBoxContainer" parent="Layout/Hotspots/AdventureButton" unique_id=700147034]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_right = -33.0
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="Icon" type="CenterContainer" parent="Layout/Hotspots/AdventureButton/Content"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Layout/Hotspots/AdventureButton/Content/Icon"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("compass")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Labels" type="VBoxContainer" parent="Layout/Hotspots/AdventureButton/Content" unique_id=1955183809]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Heading" type="Label" parent="Layout/Hotspots/AdventureButton/Content/Labels" unique_id=536857851]
+layout_mode = 2
+theme_type_variation = "Heading"
+text = "Adventures"
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="Layout/Hotspots/AdventureButton/Content/Labels" unique_id=1430019959]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "Explore and gather resources"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="ShrineButton" type="Button" parent="Layout/Hotspots" unique_id=1196989465]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(592, 215)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = "DestinationButton"
+tooltip_text = "Shrine — Summon a new character"
+accessibility_name = "Shrine"
+accessibility_description = "Summon a new character"
+
+[node name="Content" type="HBoxContainer" parent="Layout/Hotspots/ShrineButton" unique_id=1911692136]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 44.0
+offset_right = -33.0
+mouse_filter = 2
+theme_override_constants/separation = 28
+
+[node name="Icon" type="CenterContainer" parent="Layout/Hotspots/ShrineButton/Content"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Art" type="TextureRect" parent="Layout/Hotspots/ShrineButton/Content/Icon"]
+custom_minimum_size = Vector2(124, 68)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("crest")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Labels" type="VBoxContainer" parent="Layout/Hotspots/ShrineButton/Content" unique_id=1255939408]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Heading" type="Label" parent="Layout/Hotspots/ShrineButton/Content/Labels" unique_id=356156875]
+layout_mode = 2
+theme_type_variation = "Heading"
+text = "Shrine"
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="Layout/Hotspots/ShrineButton/Content/Labels" unique_id=249538921]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "Summon a new character"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="StatusMessage" type="Label" parent="Layout" unique_id=1705291892]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 48.0
+offset_top = 993.0
+offset_right = 1872.0
+offset_bottom = 1058.0
+theme_type_variation = "Caption"
+theme_override_font_sizes/font_size = 24
+text = "Choose a camp destination."
+vertical_alignment = 1

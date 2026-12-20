@@ -1,324 +1,787 @@
-[gd_scene format=3 uid="uid://ctbvdt7yo4vqy"]
+[gd_scene format=3 uid="uid://cru0ijkxj5vxd"]
+
+[ext_resource type="Theme" uid="uid://1vlrmvc61i6p" path="res://assets/themes/skylake_theme.tres" id="1_vtdq1"]
+[ext_resource type="Texture2D" uid="uid://3hpiajttnv70" path="res://assets/art/ui/party_crest.png" id="2_nsayx"]
+[ext_resource type="Texture2D" uid="uid://bk3m3ffrm4crx" path="res://assets/art/world/headons_ball_test.png" id="3_rihyi"]
+[ext_resource type="Texture2D" uid="uid://cb8yatnd0wwvw" path="res://assets/art/ui/slot_empty.png" id="4_lmqq4"]
+[ext_resource type="Texture2D" uid="uid://bhyu0t082yisg" path="res://assets/art/icons/stats/stat_vitality.png" id="5_yt7wl"]
+[ext_resource type="Texture2D" uid="uid://ltvp4eqkdfl8" path="res://assets/art/icons/stats/stat_strength.png" id="6_38kiu"]
+[ext_resource type="Texture2D" uid="uid://dgtim0dspg7jb" path="res://assets/art/icons/stats/stat_defense.png" id="7_a5pvo"]
+[ext_resource type="Texture2D" uid="uid://chcrm4o3u4glk" path="res://assets/art/icons/stats/stat_agility.png" id="8_bq83d"]
+[ext_resource type="Texture2D" uid="uid://sg8krko0wtbg" path="res://assets/art/icons/stats/stat_intelligence.png" id="9_6t8yx"]
+[ext_resource type="Texture2D" uid="uid://baol1tb4vn8vr" path="res://assets/art/icons/stats/stat_speed.png" id="10_ahijs"]
+
+[sub_resource type="Animation" id="Animation_RESET"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Layout/Body/SummoningStage/PreviewArea/CharacterPreview:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(465, 280)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Layout/Body/SummoningStage/PreviewArea/CharacterPreview:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Layout/Body/CharacterDossier/CharacterPortrait:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_reveal"]
+resource_name = "reveal"
+length = 0.28
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Layout/Body/SummoningStage/PreviewArea/CharacterPreview:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.28),
+"transitions": PackedFloat32Array(0.32, 1),
+"update": 0,
+"values": [Vector2(465, 260), Vector2(465, 280)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Layout/Body/SummoningStage/PreviewArea/CharacterPreview:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.28),
+"transitions": PackedFloat32Array(0.32, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Layout/Body/CharacterDossier/CharacterPortrait:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.28),
+"transitions": PackedFloat32Array(0.32, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Library"]
+_data = {
+&"RESET": SubResource("Animation_RESET"),
+&"reveal": SubResource("Animation_reveal")
+}
 
 [node name="Shrine" type="ShrineSceneController" unique_id=560831295]
 offset_right = 1920.0
 offset_bottom = 1080.0
+theme = ExtResource("1_vtdq1")
 
-[node name="Layout" type="VBoxContainer" parent="." unique_id=173693004]
+[node name="Background" type="ColorRect" parent="." unique_id=947874717]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = -24.0
-offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+color = Color(0.019608, 0.094118, 0.11373, 1)
+
+[node name="Layout" type="Control" parent="." unique_id=173693004]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Header" type="HBoxContainer" parent="Layout" unique_id=287605863]
-custom_minimum_size = Vector2(0, 48)
+layout_mode = 0
+offset_left = 34.0
+offset_right = 1856.0
+offset_bottom = 104.0
+theme_override_constants/separation = 22
+
+[node name="Crest" type="TextureRect" parent="Layout/Header" unique_id=927571216]
+custom_minimum_size = Vector2(122, 66)
 layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_nsayx")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="TitleLabel" type="Label" parent="Layout/Header" unique_id=1886014869]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"PageTitle"
 text = "Shrine of Echoes"
+vertical_alignment = 1
 
 [node name="CurrencyCaption" type="Label" parent="Layout/Header" unique_id=1181447543]
 layout_mode = 2
-text = "Balance:"
+text = "Regular Selection Tickets"
+vertical_alignment = 1
 
 [node name="CurrencyLabel" type="Label" parent="Layout/Header" unique_id=1968745658]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(64, 0)
+custom_minimum_size = Vector2(58, 0)
 layout_mode = 2
+theme_type_variation = &"Counter"
 text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="Layout/Header" unique_id=401032986]
+custom_minimum_size = Vector2(2, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.22353, 0.38431, 0.39216, 1)
 
 [node name="RosterCaption" type="Label" parent="Layout/Header" unique_id=944790293]
 layout_mode = 2
-text = "Roster:"
+text = "Roster"
+vertical_alignment = 1
 
 [node name="RosterCountLabel" type="Label" parent="Layout/Header" unique_id=200889163]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 0)
+custom_minimum_size = Vector2(52, 0)
 layout_mode = 2
+theme_type_variation = &"Counter"
 text = "—"
-
-[node name="HeaderSeparator" type="HSeparator" parent="Layout" unique_id=1593272542]
-layout_mode = 2
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="Body" type="HBoxContainer" parent="Layout" unique_id=124662784]
-layout_mode = 2
-size_flags_vertical = 3
+layout_mode = 0
+offset_left = 32.0
+offset_top = 128.0
+offset_right = 1888.0
+offset_bottom = 904.0
+theme_override_constants/separation = 24
 
-[node name="SummoningStage" type="PanelContainer" parent="Layout/Body" unique_id=1632919909]
+[node name="SummoningStage" type="Control" parent="Layout/Body" unique_id=1632919909]
+custom_minimum_size = Vector2(1312, 776)
+clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
-
-[node name="StageContent" type="VBoxContainer" parent="Layout/Body/SummoningStage" unique_id=300457001]
-layout_mode = 2
-
-[node name="StageTitle" type="Label" parent="Layout/Body/SummoningStage/StageContent" unique_id=1442949179]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Character Preview"
-horizontal_alignment = 1
-
-[node name="PreviewArea" type="Control" parent="Layout/Body/SummoningStage/StageContent" unique_id=2033869581]
-layout_mode = 2
-size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="CharacterPreview" type="TextureRect" parent="Layout/Body/SummoningStage/StageContent/PreviewArea" unique_id=704602049]
-unique_name_in_owner = true
+[node name="PreviewArea" type="Control" parent="Layout/Body/SummoningStage" unique_id=2033869581]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+
+[node name="Chamber" type="TextureRect" parent="Layout/Body/SummoningStage/PreviewArea" unique_id=33003948]
+texture_filter = 1
+layout_mode = 0
+offset_left = -304.0
+offset_top = -50.0
+offset_right = 1616.0
+offset_bottom = 1030.0
+mouse_filter = 2
+texture = ExtResource("3_rihyi")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CharacterPreview" type="TextureRect" parent="Layout/Body/SummoningStage/PreviewArea" unique_id=704602049]
+unique_name_in_owner = true
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = 465.0
+offset_top = 280.0
+offset_right = 849.0
+offset_bottom = 664.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PreviewPlaceholder" type="Label" parent="Layout/Body/SummoningStage/StageContent/PreviewArea" unique_id=1707284730]
+[node name="Shadow" type="Polygon2D" parent="Layout/Body/SummoningStage/PreviewArea/CharacterPreview" unique_id=347294909]
+show_behind_parent = true
+position = Vector2(192, 331)
+color = Color(0.023529, 0.13725, 0.2, 0.42745)
+polygon = PackedVector2Array(126, 0, 124, 5, 116, 10, 105, 14, 89, 18, 70, 21, 48, 23, 25, 25, 0, 25, -25, 25, -48, 23, -70, 21, -89, 18, -105, 14, -116, 10, -124, 5, -126, 0, -124, -5, -116, -10, -105, -14, -89, -18, -70, -21, -48, -23, -25, -25, 0, -25, 25, -25, 48, -23, 70, -21, 89, -18, 105, -14, 116, -10, 124, -5)
+
+[node name="Contact" type="Polygon2D" parent="Layout/Body/SummoningStage/PreviewArea/CharacterPreview" unique_id=1023280244]
+show_behind_parent = true
+position = Vector2(192, 331)
+color = Color(0.015686, 0.090196, 0.14902, 0.52157)
+polygon = PackedVector2Array(86, 0, 84, 3, 79, 5, 72, 8, 61, 10, 48, 12, 33, 13, 17, 14, 0, 14, -17, 14, -33, 13, -48, 12, -61, 10, -72, 8, -79, 5, -84, 3, -86, 0, -84, -3, -79, -5, -72, -8, -61, -10, -48, -12, -33, -13, -17, -14, 0, -14, 17, -14, 33, -13, 48, -12, 61, -10, 72, -8, 79, -5, 84, -3)
+
+[node name="PreviewPlaceholder" type="Label" parent="Layout/Body/SummoningStage/PreviewArea" unique_id=1707284730]
 unique_name_in_owner = true
+layout_mode = 0
+offset_left = 346.0
+offset_top = 560.0
+offset_right = 966.0
+offset_bottom = 636.0
+theme_type_variation = &"PromptLabel"
+text = "Summon to reveal a character"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Trim" type="Panel" parent="Layout/Body/SummoningStage" unique_id=795438134]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "Summon to reveal a character"
-horizontal_alignment = 1
+mouse_filter = 2
+theme_type_variation = &"Frame"
+
+[node name="CharacterDossier" type="Panel" parent="Layout/Body" unique_id=1532853520]
+custom_minimum_size = Vector2(520, 776)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Trim" type="Panel" parent="Layout/Body/CharacterDossier" unique_id=823574440]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"Frame"
+
+[node name="PortraitFrame" type="TextureRect" parent="Layout/Body/CharacterDossier" unique_id=1532607165]
+layout_mode = 0
+offset_left = 37.0
+offset_top = 36.0
+offset_right = 185.0
+offset_bottom = 184.0
+mouse_filter = 2
+texture = ExtResource("4_lmqq4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PortraitCrest" type="TextureRect" parent="Layout/Body/CharacterDossier" unique_id=837471668]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 55.0
+offset_top = 80.0
+offset_right = 167.0
+offset_bottom = 141.0
+mouse_filter = 2
+texture = ExtResource("2_nsayx")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CharacterPortrait" type="TextureRect" parent="Layout/Body/CharacterDossier" unique_id=681775128]
+unique_name_in_owner = true
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = 47.0
+offset_top = 46.0
+offset_right = 175.0
+offset_bottom = 174.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StageTitle" type="Label" parent="Layout/Body/CharacterDossier" unique_id=1442949179]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 209.0
+offset_top = 51.0
+offset_right = 487.0
+offset_bottom = 83.0
+theme_type_variation = &"SectionLabel"
+theme_override_colors/font_color = Color(0.49804, 0.88627, 0.84314, 1)
+theme_override_font_sizes/font_size = 18
+text = "AWAITING SUMMON"
 vertical_alignment = 1
 
-[node name="StageSubtitle" type="Label" parent="Layout/Body/SummoningStage/StageContent" unique_id=1493016305]
+[node name="CharacterNameLabel" type="Label" parent="Layout/Body/CharacterDossier" unique_id=957052935]
 unique_name_in_owner = true
-layout_mode = 2
-text = "Summons join your roster immediately. A ten-pull shows the last character."
-horizontal_alignment = 1
+layout_mode = 0
+offset_left = 208.0
+offset_top = 82.0
+offset_right = 492.0
+offset_bottom = 142.0
+mouse_filter = 1
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 34
+text = "No character"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="ColumnGap" type="Control" parent="Layout/Body" unique_id=1059800545]
-custom_minimum_size = Vector2(20, 0)
-layout_mode = 2
+[node name="CharacterClassLabel" type="Label" parent="Layout/Body/CharacterDossier" unique_id=365029024]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 209.0
+offset_top = 131.0
+offset_right = 487.0
+offset_bottom = 174.0
+mouse_filter = 1
+theme_type_variation = &"Caption"
+theme_override_font_sizes/font_size = 22
+text = "—"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="DetailsTitle" type="Label" parent="Layout/Body/CharacterDossier" unique_id=625576933]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 210.0
+offset_right = 305.0
+offset_bottom = 264.0
+theme_type_variation = &"SectionLabel"
+text = "CHARACTER STATS"
+vertical_alignment = 1
+
+[node name="StatsLine" type="ColorRect" parent="Layout/Body/CharacterDossier" unique_id=578544969]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 238.0
+offset_right = 480.0
+offset_bottom = 239.0
 mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
 
-[node name="CharacterDossier" type="PanelContainer" parent="Layout/Body" unique_id=1532853520]
-custom_minimum_size = Vector2(440, 0)
+[node name="StatsContainer" type="GridContainer" parent="Layout/Body/CharacterDossier" unique_id=782960587]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 267.0
+offset_right = 480.0
+offset_bottom = 627.0
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 0
+columns = 3
+
+[node name="VitalityIcon" type="TextureRect" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=704319375]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_yt7wl")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Details" type="VBoxContainer" parent="Layout/Body/CharacterDossier" unique_id=95650963]
-layout_mode = 2
-
-[node name="DetailsTitle" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=625576933]
-layout_mode = 2
-text = "Character Stats"
-
-[node name="IdentitySeparator" type="HSeparator" parent="Layout/Body/CharacterDossier/Details" unique_id=470658525]
-layout_mode = 2
-
-[node name="Identity" type="GridContainer" parent="Layout/Body/CharacterDossier/Details" unique_id=1176068439]
-layout_mode = 2
-columns = 2
-
-[node name="NameCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/Identity" unique_id=1132122257]
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-text = "Name"
-
-[node name="CharacterNameLabel" type="Label" parent="Layout/Body/CharacterDossier/Details/Identity" unique_id=957052935]
-unique_name_in_owner = true
+[node name="VitalityCaption" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=147554575]
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "—"
-
-[node name="ClassCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/Identity" unique_id=846449235]
-layout_mode = 2
-text = "Class"
-
-[node name="CharacterClassLabel" type="Label" parent="Layout/Body/CharacterDossier/Details/Identity" unique_id=365029024]
-unique_name_in_owner = true
-layout_mode = 2
-text = "—"
-
-[node name="StatsGap" type="Control" parent="Layout/Body/CharacterDossier/Details" unique_id=639832353]
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="StatsContainer" type="GridContainer" parent="Layout/Body/CharacterDossier/Details" unique_id=782960587]
-layout_mode = 2
-columns = 2
-
-[node name="VitalityCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=147554575]
-layout_mode = 2
-size_flags_horizontal = 3
+theme_type_variation = &"StatName"
 text = "Vitality"
+vertical_alignment = 1
 
-[node name="VitalityValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1957684891]
+[node name="VitalityValue" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=1957684891]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
+custom_minimum_size = Vector2(78, 60)
 layout_mode = 2
+theme_type_variation = &"StatValue"
 text = "—"
 horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="StrengthCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1201500790]
+[node name="StrengthIcon" type="TextureRect" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=580857978]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
-text = "Strength"
-
-[node name="StrengthValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=716326725]
-unique_name_in_owner = true
-layout_mode = 2
-text = "—"
-horizontal_alignment = 2
-
-[node name="DefenseCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=375139612]
-layout_mode = 2
-text = "Defense"
-
-[node name="DefenseValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=867123358]
-unique_name_in_owner = true
-layout_mode = 2
-text = "—"
-horizontal_alignment = 2
-
-[node name="AgilityCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1697102411]
-layout_mode = 2
-text = "Agility"
-
-[node name="AgilityValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=2036070158]
-unique_name_in_owner = true
-layout_mode = 2
-text = "—"
-horizontal_alignment = 2
-
-[node name="IntelligenceCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1896689528]
-layout_mode = 2
-text = "Intelligence"
-
-[node name="IntelligenceValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1353996702]
-unique_name_in_owner = true
-layout_mode = 2
-text = "—"
-horizontal_alignment = 2
-
-[node name="SpeedCaption" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=522957038]
-layout_mode = 2
-text = "Speed"
-
-[node name="SpeedValue" type="Label" parent="Layout/Body/CharacterDossier/Details/StatsContainer" unique_id=1393749713]
-unique_name_in_owner = true
-layout_mode = 2
-text = "—"
-horizontal_alignment = 2
-
-[node name="TraitsGap" type="Control" parent="Layout/Body/CharacterDossier/Details" unique_id=1717568898]
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
+texture = ExtResource("6_38kiu")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="TraitsSeparator" type="HSeparator" parent="Layout/Body/CharacterDossier/Details" unique_id=532301645]
-layout_mode = 2
-
-[node name="TraitCaption" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=1110761874]
-layout_mode = 2
-text = "Traits"
-
-[node name="TraitNameLabel" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=193529964]
-unique_name_in_owner = true
-layout_mode = 2
-text = "—"
-
-[node name="TraitDescriptionLabel" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=379789505]
-visible = false
-unique_name_in_owner = true
-custom_maximum_size = Vector2(440, -1)
-layout_mode = 2
-text = ""
-autowrap_mode = 2
-
-[node name="DrawbackGap" type="Control" parent="Layout/Body/CharacterDossier/Details" unique_id=400853903]
-visible = false
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="DrawbackCaption" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=1803285416]
-visible = false
-layout_mode = 2
-text = "Drawback"
-
-[node name="DrawbackNameLabel" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=1066819899]
-visible = false
-unique_name_in_owner = true
-layout_mode = 2
-text = ""
-
-[node name="DrawbackDescriptionLabel" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=1956498368]
-visible = false
-unique_name_in_owner = true
-custom_maximum_size = Vector2(440, -1)
-layout_mode = 2
-text = ""
-autowrap_mode = 2
-
-[node name="GrowthGap" type="Control" parent="Layout/Body/CharacterDossier/Details" unique_id=1353651523]
-visible = false
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="GrowthLabel" type="Label" parent="Layout/Body/CharacterDossier/Details" unique_id=2032596471]
-visible = false
-unique_name_in_owner = true
-layout_mode = 2
-text = ""
-
-[node name="FooterGap" type="Control" parent="Layout" unique_id=2091562201]
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="FooterSeparator" type="HSeparator" parent="Layout" unique_id=1059936864]
-layout_mode = 2
-
-[node name="ActionBar" type="HBoxContainer" parent="Layout" unique_id=627658183]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-
-[node name="CostLabel" type="Label" parent="Layout/ActionBar" unique_id=1436448986]
-unique_name_in_owner = true
+[node name="StrengthCaption" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=1201500790]
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 size_flags_horizontal = 3
-text = ""
+theme_type_variation = &"StatName"
+text = "Strength"
+vertical_alignment = 1
 
-[node name="SummonButton" type="Button" parent="Layout/ActionBar" unique_id=1151196083]
+[node name="StrengthValue" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=716326725]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 0)
+custom_minimum_size = Vector2(78, 60)
 layout_mode = 2
-text = "Summon"
+theme_type_variation = &"StatValue"
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="MultiSummonButton" type="Button" parent="Layout/ActionBar" unique_id=887094512]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 0)
+[node name="DefenseIcon" type="TextureRect" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=1432381980]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
-text = "Summon x10"
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_a5pvo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DefenseCaption" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=375139612]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"StatName"
+text = "Defense"
+vertical_alignment = 1
+
+[node name="DefenseValue" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=867123358]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 60)
+layout_mode = 2
+theme_type_variation = &"StatValue"
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="AgilityIcon" type="TextureRect" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=1471637965]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_bq83d")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AgilityCaption" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=1697102411]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"StatName"
+text = "Agility"
+vertical_alignment = 1
+
+[node name="AgilityValue" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=2036070158]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 60)
+layout_mode = 2
+theme_type_variation = &"StatValue"
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="IntelligenceIcon" type="TextureRect" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=387003399]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_6t8yx")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="IntelligenceCaption" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=1896689528]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"StatName"
+text = "Intelligence"
+vertical_alignment = 1
+
+[node name="IntelligenceValue" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=1353996702]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 60)
+layout_mode = 2
+theme_type_variation = &"StatValue"
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SpeedIcon" type="TextureRect" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=1130551719]
+texture_filter = 1
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_ahijs")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SpeedCaption" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=522957038]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"StatName"
+text = "Speed"
+vertical_alignment = 1
+
+[node name="SpeedValue" type="Label" parent="Layout/Body/CharacterDossier/StatsContainer" unique_id=1393749713]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 60)
+layout_mode = 2
+theme_type_variation = &"StatValue"
+text = "—"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="StrengthDivider" type="ColorRect" parent="Layout/Body/CharacterDossier" unique_id=1701146893]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 327.0
+offset_right = 480.0
+offset_bottom = 328.0
+mouse_filter = 2
+color = Color(0.11373, 0.2902, 0.30588, 1)
+
+[node name="DefenseDivider" type="ColorRect" parent="Layout/Body/CharacterDossier" unique_id=1451216580]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 387.0
+offset_right = 480.0
+offset_bottom = 388.0
+mouse_filter = 2
+color = Color(0.11373, 0.2902, 0.30588, 1)
+
+[node name="AgilityDivider" type="ColorRect" parent="Layout/Body/CharacterDossier" unique_id=727275292]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 447.0
+offset_right = 480.0
+offset_bottom = 448.0
+mouse_filter = 2
+color = Color(0.11373, 0.2902, 0.30588, 1)
+
+[node name="IntelligenceDivider" type="ColorRect" parent="Layout/Body/CharacterDossier" unique_id=1883981728]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 507.0
+offset_right = 480.0
+offset_bottom = 508.0
+mouse_filter = 2
+color = Color(0.11373, 0.2902, 0.30588, 1)
+
+[node name="SpeedDivider" type="ColorRect" parent="Layout/Body/CharacterDossier" unique_id=1663721105]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 567.0
+offset_right = 480.0
+offset_bottom = 568.0
+mouse_filter = 2
+color = Color(0.11373, 0.2902, 0.30588, 1)
+
+[node name="TraitCaption" type="Label" parent="Layout/Body/CharacterDossier" unique_id=1110761874]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 640.0
+offset_right = 142.0
+offset_bottom = 698.0
+theme_type_variation = &"SectionLabel"
+text = "TRAIT"
+vertical_alignment = 1
+
+[node name="TraitLine" type="ColorRect" parent="Layout/Body/CharacterDossier" unique_id=59056908]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 668.0
+offset_right = 480.0
+offset_bottom = 669.0
+mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[node name="TraitDiamond" type="Polygon2D" parent="Layout/Body/CharacterDossier" unique_id=1615142498]
+position = Vector2(57, 717)
+color = Color(0.49804, 0.88627, 0.84314, 1)
+polygon = PackedVector2Array(0, -9, 9, 0, 0, 9, -9, 0)
+
+[node name="TraitNameLabel" type="Label" parent="Layout/Body/CharacterDossier" unique_id=193529964]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 85.0
+offset_top = 687.0
+offset_right = 481.0
+offset_bottom = 747.0
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 29
+text = "—"
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Footer" type="ColorRect" parent="Layout" unique_id=1495525392]
+layout_mode = 0
+offset_top = 930.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.023529, 0.13333, 0.15294, 1)
+
+[node name="FooterLine" type="ColorRect" parent="Layout" unique_id=557008671]
+layout_mode = 0
+offset_top = 925.0
+offset_right = 1920.0
+offset_bottom = 927.0
+mouse_filter = 2
+color = Color(0.22745, 0.44314, 0.43137, 1)
+
+[node name="FooterTrim" type="ColorRect" parent="Layout" unique_id=1985160397]
+layout_mode = 0
+offset_top = 928.0
+offset_right = 1920.0
+offset_bottom = 930.0
+mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[node name="ActionBar" type="Control" parent="Layout" unique_id=627658183]
+anchors_preset = 0
+offset_top = 930.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="StatusMessageLabel" type="Label" parent="Layout/ActionBar" unique_id=1607797963]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 42.0
+offset_top = 16.0
+offset_right = 552.0
+offset_bottom = 101.0
+theme_override_font_sizes/font_size = 24
+text = "Summons join your roster automatically."
+vertical_alignment = 1
+autowrap_mode = 2
+clip_text = true
+text_overrun_behavior = 3
+max_lines_visible = 2
+
+[node name="StageSubtitle" type="Label" parent="Layout/ActionBar" unique_id=1493016305]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 42.0
+offset_top = 91.0
+offset_right = 554.0
+offset_bottom = 129.0
+mouse_filter = 1
+theme_type_variation = &"Caption"
+theme_override_font_sizes/font_size = 20
+text = "A ten-pull shows the last character."
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Action" type="VBoxContainer" parent="Layout/ActionBar" unique_id=1625183232]
+layout_mode = 0
+offset_left = 580.0
+offset_top = 19.0
+offset_right = 932.0
+offset_bottom = 139.0
+theme_override_constants/separation = 0
+
+[node name="SummonButton" type="Button" parent="Layout/ActionBar/Action" unique_id=1151196083]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 85)
+layout_mode = 2
+text = "Summon ×1"
+
+[node name="CostLabel" type="Label" parent="Layout/ActionBar/Action" unique_id=1436448986]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 35)
+layout_mode = 2
+theme_type_variation = &"ActionCost"
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="MultiAction" type="VBoxContainer" parent="Layout/ActionBar" unique_id=171947411]
+layout_mode = 0
+offset_left = 967.0
+offset_top = 19.0
+offset_right = 1319.0
+offset_bottom = 139.0
+theme_override_constants/separation = 0
+
+[node name="MultiSummonButton" type="Button" parent="Layout/ActionBar/MultiAction" unique_id=887094512]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 85)
+layout_mode = 2
+text = "Summon ×10"
+
+[node name="MultiCostLabel" type="Label" parent="Layout/ActionBar/MultiAction" unique_id=902810726]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(352, 35)
+layout_mode = 2
+theme_type_variation = &"ActionCost"
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="SaveButton" type="Button" parent="Layout/ActionBar" unique_id=1118582013]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 0)
-layout_mode = 2
+layout_mode = 0
+offset_left = 1513.0
+offset_top = 35.0
+offset_right = 1715.0
+offset_bottom = 108.0
+theme_type_variation = &"QuietButton"
 text = "Save Game"
 
 [node name="BackButton" type="Button" parent="Layout/ActionBar" unique_id=188920148]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(100, 0)
-layout_mode = 2
+layout_mode = 0
+offset_left = 1735.0
+offset_top = 35.0
+offset_right = 1888.0
+offset_bottom = 108.0
+theme_type_variation = &"QuietButton"
 text = "Back"
 
-[node name="StatusMessageLabel" type="Label" parent="Layout" unique_id=1607797963]
+[node name="Panel" type="Panel" parent="." unique_id=1831938150]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 104.0
+mouse_filter = 2
+
+[node name="HeaderLine" type="ColorRect" parent="." unique_id=731951567]
+layout_mode = 0
+offset_top = 102.0
+offset_right = 1920.0
+offset_bottom = 104.0
+mouse_filter = 2
+color = Color(0.2549, 0.50196, 0.47843, 1)
+
+[node name="HeaderTrim" type="ColorRect" parent="." unique_id=906117752]
+layout_mode = 0
+offset_top = 105.0
+offset_right = 1920.0
+offset_bottom = 107.0
+mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[node name="SummonReveal" type="AnimationPlayer" parent="." unique_id=568628960]
 unique_name_in_owner = true
-layout_mode = 2
-text = "Summoned characters join your roster automatically."
+libraries/ = SubResource("Library")

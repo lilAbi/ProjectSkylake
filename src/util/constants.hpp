@@ -80,6 +80,9 @@ namespace core::inline labels {
             constexpr inline auto CampfireButton{"%CampfireButton"};
             constexpr inline auto AdventureButton{"%AdventureButton"};
             constexpr inline auto ShrineButton{"%ShrineButton"};
+            constexpr inline auto PointsDisplay{"%PointsDisplay"};
+            constexpr inline auto SummonCurrencyDisplay{"%SummonCurrencyDisplay"};
+            constexpr inline auto FloorProgressDisplay{"%FloorProgressDisplay"};
         }
 
         namespace ContentCatalogBrowser {
@@ -125,6 +128,11 @@ namespace core::inline labels {
             constexpr inline auto Slot2Button{"%Slot2Button"};
             constexpr inline auto Slot3Button{"%Slot3Button"};
             constexpr inline auto BackButton{"%BackButton"};
+            constexpr inline auto StatusLabel{"%StatusLabel"};
+            constexpr inline auto TitleLabel{"%TitleLabel"};
+            constexpr inline auto Summary{"Summary"};
+            constexpr inline auto Landscape{"Landscape"};
+            constexpr inline auto Empty{"Empty"};
         }
 
         namespace Shrine {
@@ -136,6 +144,9 @@ namespace core::inline labels {
             constexpr inline auto RosterCountLabel{"%RosterCountLabel"};
             constexpr inline auto StageTitleLabel{"%StageTitle"};
             constexpr inline auto CharacterPreview{"%CharacterPreview"};
+            constexpr inline auto CharacterPortrait{"%CharacterPortrait"};
+            constexpr inline auto PortraitCrest{"%PortraitCrest"};
+            constexpr inline auto SummonReveal{"%SummonReveal"};
             constexpr inline auto PreviewPlaceholder{"%PreviewPlaceholder"};
             constexpr inline auto StageSubtitleLabel{"%StageSubtitle"};
             constexpr inline auto CharacterNameLabel{"%CharacterNameLabel"};
@@ -147,10 +158,7 @@ namespace core::inline labels {
             constexpr inline auto IntelligenceValue{"%IntelligenceValue"};
             constexpr inline auto SpeedValue{"%SpeedValue"};
             constexpr inline auto TraitNameLabel{"%TraitNameLabel"};
-            constexpr inline auto TraitDescriptionLabel{"%TraitDescriptionLabel"};
-            constexpr inline auto DrawbackNameLabel{"%DrawbackNameLabel"};
-            constexpr inline auto DrawbackDescriptionLabel{"%DrawbackDescriptionLabel"};
-            constexpr inline auto GrowthLabel{"%GrowthLabel"};
+            constexpr inline auto MultiCostLabel{"%MultiCostLabel"};
             constexpr inline auto CostLabel{"%CostLabel"};
             constexpr inline auto StatusMessageLabel{"%StatusMessageLabel"};
         }
@@ -168,12 +176,12 @@ namespace core::inline labels {
             namespace ui {
 
                 namespace camp {
-                    constexpr inline auto camp_ui{"res://scenes/ui/camp/camp_ui.tscn"};
+                    constexpr inline auto camp_ui{"res://scenes/ui/camp/camp_ui_v2.tscn"};
                 }
 
                 namespace title {
-                    constexpr inline auto title{"res://scenes/ui/title/title.tscn"};
-                    constexpr inline auto save{"res://scenes/ui/title/save.tscn"};
+                    constexpr inline auto title{"res://scenes/ui/title/title_v2.tscn"};
+                    constexpr inline auto save{"res://scenes/ui/title/save_v2.tscn"};
                 }
 
                 namespace summon {
