@@ -131,6 +131,7 @@ namespace core::inline labels {
             constexpr inline auto StatusLabel{"%StatusLabel"};
             constexpr inline auto TitleLabel{"%TitleLabel"};
             constexpr inline auto Summary{"Summary"};
+            constexpr inline auto Details{"Details"};
             constexpr inline auto Landscape{"Landscape"};
             constexpr inline auto Empty{"Empty"};
         }
@@ -181,7 +182,7 @@ namespace core::inline labels {
 
                 namespace title {
                     constexpr inline auto title{"res://scenes/ui/title/title_v2.tscn"};
-                    constexpr inline auto save{"res://scenes/ui/title/save_v2.tscn"};
+                    constexpr inline auto save{"res://scenes/ui/title/save_v3.tscn"};
                 }
 
                 namespace summon {

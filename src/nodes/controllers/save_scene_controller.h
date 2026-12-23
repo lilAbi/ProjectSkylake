@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/persistence/save_types.h"
 #include "util/console.hpp"
 
 #include <godot_cpp/classes/button.hpp>
@@ -36,6 +37,9 @@ private:
     void on_slot_2_pressed();
     void on_slot_3_pressed();
     void on_back_button_pressed();
+
+    godot::String slot_details(const SaveMetadata& saved);
+    godot::String load_failure(const Error& error);
 
 private:
     Logger*        m_logger = Logger::get();

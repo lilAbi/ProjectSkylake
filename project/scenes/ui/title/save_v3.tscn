@@ -1,0 +1,497 @@
+[gd_scene format=3 uid="uid://7nn2pag8fkrh"]
+
+[ext_resource type="Theme" uid="uid://1vlrmvc61i6p" path="res://assets/themes/skylake_theme.tres" id="theme"]
+[ext_resource type="Texture2D" uid="uid://b6g1opmoancod" path="res://assets/art/background/title_background.png" id="tower"]
+[ext_resource type="Texture2D" uid="uid://3hpiajttnv70" path="res://assets/art/ui/party_crest.png" id="crest"]
+[ext_resource type="Texture2D" uid="uid://bnoqjbdatgnw2" path="res://assets/art/ui/cursor.png" id="cursor"]
+
+[sub_resource type="AtlasTexture" id="Landscape1"]
+atlas = ExtResource("tower")
+region = Rect2(622, 86, 784, 360)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Landscape2"]
+atlas = ExtResource("tower")
+region = Rect2(20, 425, 784, 360)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Landscape3"]
+atlas = ExtResource("tower")
+region = Rect2(838, 361, 784, 360)
+filter_clip = true
+
+[node name="Save" type="SaveSceneController" unique_id=70722613]
+offset_right = 1920.0
+offset_bottom = 1080.0
+theme = ExtResource("theme")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1127682148]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("tower")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.019608, 0.094118, 0.11373, 0.76078)
+
+[node name="Layout" type="Control" parent="." unique_id=379713925]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Crest" type="TextureRect" parent="Layout"]
+layout_mode = 0
+offset_left = 871.0
+offset_top = 52.0
+offset_right = 1049.0
+offset_bottom = 149.0
+mouse_filter = 2
+texture = ExtResource("crest")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="Layout" unique_id=108111639]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 210.0
+offset_top = 154.0
+offset_right = 1710.0
+offset_bottom = 250.0
+theme_type_variation = "Heading"
+theme_override_font_sizes/font_size = 68
+text = "Load Game"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ornament" type="Control" parent="Layout"]
+layout_mode = 0
+offset_left = 754.0
+offset_top = 263.0
+offset_right = 1166.0
+offset_bottom = 283.0
+mouse_filter = 2
+
+[node name="Left" type="ColorRect" parent="Layout/Ornament"]
+layout_mode = 0
+offset_top = 9.0
+offset_right = 186.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(1, 0.82745, 0.49412, 1)
+
+[node name="Right" type="ColorRect" parent="Layout/Ornament"]
+layout_mode = 0
+offset_left = 226.0
+offset_top = 9.0
+offset_right = 412.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(1, 0.82745, 0.49412, 1)
+
+[node name="Diamond" type="Polygon2D" parent="Layout/Ornament"]
+position = Vector2(206, 10)
+color = Color(1, 0.82745, 0.49412, 1)
+polygon = PackedVector2Array(0, -9, 9, 0, 0, 9, -9, 0)
+
+[node name="SlotContainer" type="HBoxContainer" parent="Layout" unique_id=466270176]
+layout_mode = 0
+offset_left = 312.0
+offset_top = 333.0
+offset_right = 1608.0
+offset_bottom = 791.0
+theme_override_constants/separation = 66
+
+[node name="Slot1Button" type="Button" parent="Layout/SlotContainer" unique_id=1541850902]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(388, 458)
+layout_mode = 2
+theme_type_variation = "SaveSlotButton"
+text = "Slot 1"
+theme_override_font_sizes/font_size = 46
+
+[node name="Inset" type="ColorRect" parent="Layout/SlotContainer/Slot1Button"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 28.0
+offset_right = 362.0
+offset_bottom = 182.0
+mouse_filter = 2
+color = Color(0.0078431, 0.078431, 0.098039, 1)
+
+[node name="Empty" type="TextureRect" parent="Layout/SlotContainer/Slot1Button"]
+layout_mode = 0
+offset_left = 125.0
+offset_top = 66.0
+offset_right = 263.0
+offset_bottom = 142.0
+mouse_filter = 2
+texture = ExtResource("crest")
+expand_mode = 1
+stretch_mode = 5
+self_modulate = Color(1, 1, 1, 0.50196)
+
+[node name="Landscape" type="TextureRect" parent="Layout/SlotContainer/Slot1Button"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 28.0
+offset_right = 362.0
+offset_bottom = 182.0
+mouse_filter = 2
+texture = SubResource("Landscape1")
+expand_mode = 1
+stretch_mode = 6
+visible = false
+
+[node name="Line" type="ColorRect" parent="Layout/SlotContainer/Slot1Button"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 182.0
+offset_right = 362.0
+offset_bottom = 184.0
+mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[node name="Ornament" type="Control" parent="Layout/SlotContainer/Slot1Button"]
+layout_mode = 0
+offset_left = 92.0
+offset_top = 282.0
+offset_right = 296.0
+offset_bottom = 302.0
+mouse_filter = 2
+
+[node name="Left" type="ColorRect" parent="Layout/SlotContainer/Slot1Button/Ornament"]
+layout_mode = 0
+offset_top = 9.0
+offset_right = 82.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(1, 0.82745, 0.49412, 1)
+
+[node name="Right" type="ColorRect" parent="Layout/SlotContainer/Slot1Button/Ornament"]
+layout_mode = 0
+offset_left = 122.0
+offset_top = 9.0
+offset_right = 204.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(1, 0.82745, 0.49412, 1)
+
+[node name="Diamond" type="Polygon2D" parent="Layout/SlotContainer/Slot1Button/Ornament"]
+position = Vector2(102, 10)
+color = Color(1, 0.82745, 0.49412, 1)
+polygon = PackedVector2Array(0, -9, 9, 0, 0, 9, -9, 0)
+
+[node name="Summary" type="Label" parent="Layout/SlotContainer/Slot1Button"]
+clip_text = true
+text_overrun_behavior = 3
+layout_mode = 0
+offset_left = 20.0
+offset_top = 305.0
+offset_right = 368.0
+offset_bottom = 354.0
+theme_override_font_sizes/font_size = 30
+text = "Empty"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Details" type="Label" parent="Layout/SlotContainer/Slot1Button"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 355.0
+offset_right = 368.0
+offset_bottom = 425.0
+mouse_filter = 2
+theme_type_variation = "Caption"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cursor" type="TextureRect" parent="Layout/SlotContainer/Slot1Button"]
+layout_mode = 0
+offset_left = -26.0
+offset_top = 199.0
+offset_right = 18.0
+offset_bottom = 263.0
+mouse_filter = 2
+texture = ExtResource("cursor")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="Slot2Button" type="Button" parent="Layout/SlotContainer" unique_id=808051614]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(388, 458)
+layout_mode = 2
+theme_type_variation = "SaveSlotButton"
+text = "Slot 2"
+theme_override_font_sizes/font_size = 46
+
+[node name="Inset" type="ColorRect" parent="Layout/SlotContainer/Slot2Button"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 28.0
+offset_right = 362.0
+offset_bottom = 182.0
+mouse_filter = 2
+color = Color(0.0078431, 0.078431, 0.098039, 1)
+
+[node name="Empty" type="TextureRect" parent="Layout/SlotContainer/Slot2Button"]
+layout_mode = 0
+offset_left = 125.0
+offset_top = 66.0
+offset_right = 263.0
+offset_bottom = 142.0
+mouse_filter = 2
+texture = ExtResource("crest")
+expand_mode = 1
+stretch_mode = 5
+self_modulate = Color(1, 1, 1, 0.50196)
+
+[node name="Landscape" type="TextureRect" parent="Layout/SlotContainer/Slot2Button"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 28.0
+offset_right = 362.0
+offset_bottom = 182.0
+mouse_filter = 2
+texture = SubResource("Landscape2")
+expand_mode = 1
+stretch_mode = 6
+visible = false
+
+[node name="Line" type="ColorRect" parent="Layout/SlotContainer/Slot2Button"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 182.0
+offset_right = 362.0
+offset_bottom = 184.0
+mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[node name="Ornament" type="Control" parent="Layout/SlotContainer/Slot2Button"]
+layout_mode = 0
+offset_left = 92.0
+offset_top = 282.0
+offset_right = 296.0
+offset_bottom = 302.0
+mouse_filter = 2
+
+[node name="Left" type="ColorRect" parent="Layout/SlotContainer/Slot2Button/Ornament"]
+layout_mode = 0
+offset_top = 9.0
+offset_right = 82.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(1, 0.82745, 0.49412, 1)
+
+[node name="Right" type="ColorRect" parent="Layout/SlotContainer/Slot2Button/Ornament"]
+layout_mode = 0
+offset_left = 122.0
+offset_top = 9.0
+offset_right = 204.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(1, 0.82745, 0.49412, 1)
+
+[node name="Diamond" type="Polygon2D" parent="Layout/SlotContainer/Slot2Button/Ornament"]
+position = Vector2(102, 10)
+color = Color(1, 0.82745, 0.49412, 1)
+polygon = PackedVector2Array(0, -9, 9, 0, 0, 9, -9, 0)
+
+[node name="Summary" type="Label" parent="Layout/SlotContainer/Slot2Button"]
+clip_text = true
+text_overrun_behavior = 3
+layout_mode = 0
+offset_left = 20.0
+offset_top = 305.0
+offset_right = 368.0
+offset_bottom = 354.0
+theme_override_font_sizes/font_size = 30
+text = "Empty"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Details" type="Label" parent="Layout/SlotContainer/Slot2Button"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 355.0
+offset_right = 368.0
+offset_bottom = 425.0
+mouse_filter = 2
+theme_type_variation = "Caption"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cursor" type="TextureRect" parent="Layout/SlotContainer/Slot2Button"]
+layout_mode = 0
+offset_left = -26.0
+offset_top = 199.0
+offset_right = 18.0
+offset_bottom = 263.0
+mouse_filter = 2
+texture = ExtResource("cursor")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="Slot3Button" type="Button" parent="Layout/SlotContainer" unique_id=1817681279]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(388, 458)
+layout_mode = 2
+theme_type_variation = "SaveSlotButton"
+text = "Slot 3"
+theme_override_font_sizes/font_size = 46
+
+[node name="Inset" type="ColorRect" parent="Layout/SlotContainer/Slot3Button"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 28.0
+offset_right = 362.0
+offset_bottom = 182.0
+mouse_filter = 2
+color = Color(0.0078431, 0.078431, 0.098039, 1)
+
+[node name="Empty" type="TextureRect" parent="Layout/SlotContainer/Slot3Button"]
+layout_mode = 0
+offset_left = 125.0
+offset_top = 66.0
+offset_right = 263.0
+offset_bottom = 142.0
+mouse_filter = 2
+texture = ExtResource("crest")
+expand_mode = 1
+stretch_mode = 5
+self_modulate = Color(1, 1, 1, 0.50196)
+
+[node name="Landscape" type="TextureRect" parent="Layout/SlotContainer/Slot3Button"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 28.0
+offset_right = 362.0
+offset_bottom = 182.0
+mouse_filter = 2
+texture = SubResource("Landscape3")
+expand_mode = 1
+stretch_mode = 6
+visible = false
+
+[node name="Line" type="ColorRect" parent="Layout/SlotContainer/Slot3Button"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 182.0
+offset_right = 362.0
+offset_bottom = 184.0
+mouse_filter = 2
+color = Color(0.6902, 0.54902, 0.2902, 1)
+
+[node name="Ornament" type="Control" parent="Layout/SlotContainer/Slot3Button"]
+layout_mode = 0
+offset_left = 92.0
+offset_top = 282.0
+offset_right = 296.0
+offset_bottom = 302.0
+mouse_filter = 2
+
+[node name="Left" type="ColorRect" parent="Layout/SlotContainer/Slot3Button/Ornament"]
+layout_mode = 0
+offset_top = 9.0
+offset_right = 82.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(1, 0.82745, 0.49412, 1)
+
+[node name="Right" type="ColorRect" parent="Layout/SlotContainer/Slot3Button/Ornament"]
+layout_mode = 0
+offset_left = 122.0
+offset_top = 9.0
+offset_right = 204.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(1, 0.82745, 0.49412, 1)
+
+[node name="Diamond" type="Polygon2D" parent="Layout/SlotContainer/Slot3Button/Ornament"]
+position = Vector2(102, 10)
+color = Color(1, 0.82745, 0.49412, 1)
+polygon = PackedVector2Array(0, -9, 9, 0, 0, 9, -9, 0)
+
+[node name="Summary" type="Label" parent="Layout/SlotContainer/Slot3Button"]
+clip_text = true
+text_overrun_behavior = 3
+layout_mode = 0
+offset_left = 20.0
+offset_top = 305.0
+offset_right = 368.0
+offset_bottom = 354.0
+theme_override_font_sizes/font_size = 30
+text = "Empty"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Details" type="Label" parent="Layout/SlotContainer/Slot3Button"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 355.0
+offset_right = 368.0
+offset_bottom = 425.0
+mouse_filter = 2
+theme_type_variation = "Caption"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cursor" type="TextureRect" parent="Layout/SlotContainer/Slot3Button"]
+layout_mode = 0
+offset_left = -26.0
+offset_top = 199.0
+offset_right = 18.0
+offset_bottom = 263.0
+mouse_filter = 2
+texture = ExtResource("cursor")
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="BackButton" type="Button" parent="Layout" unique_id=1782344970]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 800.0
+offset_top = 889.0
+offset_right = 1120.0
+offset_bottom = 967.0
+text = "Back"
+
+[node name="StatusLabel" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 120.0
+offset_top = 806.0
+offset_right = 1800.0
+offset_bottom = 876.0
+theme_type_variation = "Caption"
+theme_override_font_sizes/font_size = 23
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[connection signal="focus_entered" from="Layout/SlotContainer/Slot1Button" to="Layout/SlotContainer/Slot1Button/Cursor" method="show"]
+[connection signal="focus_exited" from="Layout/SlotContainer/Slot1Button" to="Layout/SlotContainer/Slot1Button/Cursor" method="hide"]
+[connection signal="focus_entered" from="Layout/SlotContainer/Slot2Button" to="Layout/SlotContainer/Slot2Button/Cursor" method="show"]
+[connection signal="focus_exited" from="Layout/SlotContainer/Slot2Button" to="Layout/SlotContainer/Slot2Button/Cursor" method="hide"]
+[connection signal="focus_entered" from="Layout/SlotContainer/Slot3Button" to="Layout/SlotContainer/Slot3Button/Cursor" method="show"]
+[connection signal="focus_exited" from="Layout/SlotContainer/Slot3Button" to="Layout/SlotContainer/Slot3Button/Cursor" method="hide"]

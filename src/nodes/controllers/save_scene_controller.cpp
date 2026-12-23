@@ -39,32 +39,40 @@ void SaveSceneController::_ready() {
         return;
     this->get_godot_objects();
     this->bind_signals();
-    refresh_slots();
+    this->refresh_slots();
 }
 
-void SaveSceneController::configure(GameRuntime& runtime, Mode mode) {
+void SaveSceneController::configure(GameRuntime& runtime, const Mode mode) {
     m_runtime = &runtime;
     m_mode = mode;
 }
 
 void SaveSceneController::refresh_slots() {
-    // set title based on save mode
-    if (m_title_label) m_title_label->set_text(m_mode == Mode::NewGame ? "New Game" : "Load Game");
+    if (m_title_label)
+        m_title_label->set_text(m_mode == Mode::NewGame ? "New Game" : "Load Game");
     const std::array buttons{m_slot_1_button, m_slot_2_button, m_slot_3_button};
-    //disable all buttons
+    // A failed listing must never make an occupied slot available for creation.
     for (auto* button : buttons)
-        if (button) button->set_disabled(true);
-    //validate if game runtime exist
+        if (button)
+            button->set_disabled(true);
     if (!m_runtime) {
         m_logger->error("[SaveSceneController] Runtime not configured.");
+        if (m_status_label)
+            m_status_label->set_text("Save system unavailable.");
+        if (m_back_button)
+            m_back_button->grab_focus();
         return;
     }
     const auto save_slots_result = m_runtime->get_save_service().slots();
     if (const auto* error = std::get_if<Error>(&save_slots_result)) {
-        if (m_status_label) m_status_label->set_text(godot::String::utf8(error->m_message.c_str()));
+        if (m_status_label)
+            m_status_label->set_text("Could not list saves. " + godot::String::utf8(error->m_message.c_str()));
+        if (m_back_button)
+            m_back_button->grab_focus();
         return;
     }
     godot::Button* first_available = nullptr;
+    bool           has_readable_save = false;
     const auto&    save_slots = std::get<std::vector<SaveSlotInfo>>(save_slots_result);
     for (std::size_t index = 0; index < buttons.size(); ++index) {
         auto* button = buttons[index];
@@ -75,15 +83,23 @@ void SaveSceneController::refresh_slots() {
         const bool     is_readable = is_occupied && found->m_metadata.has_value() && !found->m_error;
         const bool     is_disabled = m_mode == Mode::NewGame ? is_occupied : !is_readable;
         godot::String  summary = "Empty";
+        godot::String  details;
         if (is_readable) {
+            has_readable_save = true;
             const auto cleared = found->m_metadata->m_highest_completed.m_value;
             summary = cleared == 0 ? godot::String("No floors cleared") : "Floor " + godot::String::num_int64(cleared) + " cleared";
+            details = slot_details(*found->m_metadata);
         } else if (is_occupied) {
-            summary = "Unreadable";
+            const bool incompatible = found->m_error && found->m_error->m_code == Error_code::unsupported_version;
+            summary = incompatible ? "Incompatible" : "Unreadable";
+            details = incompatible ? "Different game version" : "Check the save file";
         }
         // The controls belong to this slot, so each lookup is relative to its button.
         if (auto* label = core::gdcast<godot::Label>(button->get_node_or_null(core::labels::node::Save::Summary))) {
             label->set_text(summary);
+        }
+        if (auto* label = core::gdcast<godot::Label>(button->get_node_or_null(core::labels::node::Save::Details))) {
+            label->set_text(details);
         }
         if (auto* landscape = core::gdcast<godot::TextureRect>(button->get_node_or_null(core::labels::node::Save::Landscape))) {
             landscape->set_visible(is_readable);
@@ -91,7 +107,10 @@ void SaveSceneController::refresh_slots() {
         if (auto* crest = core::gdcast<godot::TextureRect>(button->get_node_or_null(core::labels::node::Save::Empty))) {
             crest->set_visible(!is_readable);
         }
-        button->set_accessibility_name(button->get_text() + ", " + summary);
+        auto description = button->get_text() + ", " + summary;
+        if (!details.is_empty())
+            description += ", " + details.replace("\n", ", ");
+        button->set_accessibility_name(description);
         button->set_disabled(is_disabled);
         button->set_modulate(is_disabled ? godot::Color(0.65f, 0.74f, 0.74f) : godot::Color(1, 1, 1));
         if (!is_disabled && !first_available) first_available = button;
@@ -99,10 +118,15 @@ void SaveSceneController::refresh_slots() {
     if (first_available) first_available->grab_focus();
     else {
         if (m_status_label && m_status_label->get_text().is_empty()) {
-            m_status_label->set_text(m_mode == Mode::NewGame ? "No empty save slots." : "No readable saves yet.");
+            if (m_mode == Mode::LoadGame) {
+                m_status_label->set_text("No compatible saves available.");
+            } else {
+                m_status_label->set_text(
+                    has_readable_save ? "All slots are occupied. Go back and choose Load to resume a game." : "All slots are occupied. Check your save files before starting a new game."
+                );
+            }
         }
-        if (m_back_button)
-            m_back_button->grab_focus();
+        if (m_back_button) m_back_button->grab_focus();
     }
 }
 
@@ -112,24 +136,33 @@ void SaveSceneController::select_slot(const std::int32_t slot) {
     Result<void> result;
     if (m_mode == Mode::NewGame) {
         std::random_device entropy;
-        const auto seed = (static_cast<std::uint64_t>(entropy()) << 32) ^ static_cast<std::uint64_t>(entropy());
-        result = m_runtime->new_game(SaveSlot{slot}, NewGameRequest{
-            .m_profile_id = "profile-" + std::to_string(seed),
-            .m_display_name = "Player",
-            .m_master_seed = Seed{seed},
-            // Prototype starter grant, not a persistence concern.
-            .m_starting_resources = ResourceBundle{{{ResourceID{"resource.summon_token"}, 20}}}
-        });
+        const auto         seed = (static_cast<std::uint64_t>(entropy()) << 32) ^ static_cast<std::uint64_t>(entropy());
+        result = m_runtime->new_game(
+            SaveSlot{slot},
+            NewGameRequest{
+                .m_profile_id = "profile-" + std::to_string(seed),
+                .m_display_name = "Player",
+                .m_master_seed = Seed{seed},
+                .m_starting_resources = ResourceBundle{{{ResourceID{"resource.summon_token"}, 20}}}
+            }
+        );
     } else {
         result = m_runtime->load_profile(SaveSlot{slot});
     }
     if (const auto* error = std::get_if<Error>(&result)) {
         m_busy = false;
-        if (m_status_label) m_status_label->set_text(godot::String::utf8(error->m_message.c_str()));
-        refresh_slots();
+        if (m_status_label) {
+            const auto number = godot::String::num_int64(slot);
+            m_status_label->set_text(
+                m_mode == Mode::NewGame ?
+                    "Could not create slot " + number + ". " + godot::String::utf8(error->m_message.c_str()) :
+                    "Could not load slot " + number + ". " + load_failure(*error)
+            );
+        }
+        this->refresh_slots();
         return;
     }
-    emit_signal(core::labels::signal::SaveSceneController::start_game_requested);
+    this->emit_signal(core::labels::signal::SaveSceneController::start_game_requested);
 }
 
 void SaveSceneController::on_slot_1_pressed() {
@@ -150,4 +183,11 @@ void SaveSceneController::on_slot_3_pressed() {
 void SaveSceneController::on_back_button_pressed() {
     m_logger->debug("[SaveSceneController] {}() called", __FUNCTION__);
     this->emit_signal(core::labels::signal::SaveSceneController::game_title_requested);
+}
+godot::String SaveSceneController::slot_details(const SaveMetadata& saved) {
+
+}
+
+godot::String SaveSceneController::load_failure(const Error& error) {
+
 }
