@@ -2,8 +2,9 @@
 #define PROJECTSKYLAKE_SAVE_TYPES_H
 
 #include "game/core/types.h"
-#include "game/state/game_state.h"
 #include "game/core/results.h"
+#include "game/state/game_state.h"
+#include "game/persistence/dto.h"
 
 #include <vector>
 #include <chrono>
@@ -29,6 +30,18 @@ struct SaveMetadata {
     std::chrono::sys_seconds m_saved_at;
     std::string              m_profile_id;
     FloorNumber              m_highest_completed;
+    std::size_t              m_roster_size{};
+
+    // Both the picker and the loaded profile describe the same on-disk snapshot.
+    static SaveMetadata from_dto(const SaveSlot slot, const SaveGameDTO& dto) {
+        return {
+            .m_slot = slot,
+            .m_saved_at = std::chrono::sys_seconds{std::chrono::seconds{dto.m_saved_at_unix_seconds}},
+            .m_profile_id = dto.m_player.m_profile_id,
+            .m_highest_completed = FloorNumber{dto.m_progression.m_highest_completed},
+            .m_roster_size = dto.m_roster.m_characters.size()
+        };
+    }
 };
 
 // Reports one slot's metadata or the error encountered while reading it.

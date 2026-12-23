@@ -55,7 +55,7 @@ Result<SaveDocument> JSONSaveCodec::decode_document(const std::span<const std::b
     }
     try {
         const std::string text(reinterpret_cast<const char*>(bytes.data()), bytes.size());
-        const auto json = this->parse_save(text);
+        const auto        json = this->parse_save(text);
         this->validate_numbers(json);
         if (json.at("m_schema_version") != 1) {
             return report_error(Error_code::unsupported_version, "Unsupported save schema.");
@@ -104,15 +104,7 @@ Result<SaveMetadata> JSONSaveCodec::read_metadata(SaveSlot slot, std::span<const
     if (const auto* error = std::get_if<Error>(&result)) {
         return *error;
     }
-    const auto& dto = std::get<SaveGameDTO>(result);
-    return SaveMetadata{
-        .m_slot = slot,
-        .m_saved_at = std::chrono::sys_seconds{std::chrono::seconds{dto.m_saved_at_unix_seconds}},
-        .m_profile_id = dto.m_player.m_profile_id,
-        .m_highest_completed = FloorNumber{
-            .m_value = dto.m_progression.m_highest_completed
-        }
-    };
+    return SaveMetadata::from_dto(slot, std::get<SaveGameDTO>(result));
 }
 
 nlohmann::json JSONSaveCodec::parse_save(const std::string& text) {

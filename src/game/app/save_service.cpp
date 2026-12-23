@@ -25,22 +25,14 @@ Result<LoadCandidate> SaveService::load_candidate(SaveSlot slot) {
     if (const auto* error = std::get_if<Error>(&dto)) {
         return *error;
     }
-    auto state = m_mapper.from_dto(std::get<SaveGameDTO>(dto), m_content);
+    const auto& saved = std::get<SaveGameDTO>(dto);
+    auto state = m_mapper.from_dto(saved, m_content);
     if (const auto* error = std::get_if<Error>(&state)) {
         return *error;
     }
-    const auto& saved = std::get<SaveGameDTO>(dto);
-    auto        metadata = SaveMetadata{
-        .m_slot = slot,
-        .m_saved_at = std::chrono::sys_seconds{std::chrono::seconds{saved.m_saved_at_unix_seconds}},
-        .m_profile_id = saved.m_player.m_profile_id,
-        .m_highest_completed = FloorNumber{
-            saved.m_progression.m_highest_completed
-        }
-    };
     return LoadCandidate{
         .m_state = std::get<GameState>(std::move(state)),
-        .m_metadata = std::move(metadata),
+        .m_metadata = SaveMetadata::from_dto(slot, saved),
         .m_content_version = saved.m_content_version
     };
 }
@@ -51,35 +43,18 @@ Result<std::vector<SaveSlotInfo>> SaveService::slots() {
         return *error;
     }
     std::vector<SaveSlotInfo> result;
+    // Use the same validation as Load. Inspect one candidate at a time without
+    // activating it. The selected file is read again in case it changed.
     for (const auto slot : std::get<std::vector<SaveSlot>>(listed)) {
-        auto bytes = m_store.read(slot);
-        if (const auto* error = std::get_if<Error>(&bytes)) {
-            result.push_back(
-                SaveSlotInfo{
-                    .m_slot = slot,
-                    .m_metadata = {},
-                    .m_error = *error
-                }
-            );
-            continue;
-        }
-        auto metadata = m_codec.read_metadata(slot, std::get<std::vector<std::byte>>(bytes));
-        if (const auto* error = std::get_if<Error>(&metadata)) {
-            result.push_back(
-                SaveSlotInfo{
-                    .m_slot = slot,
-                    .m_metadata = {},
-                    .m_error = *error
-                }
-            );
+        auto candidate = load_candidate(slot);
+        if (const auto* error = std::get_if<Error>(&candidate)) {
+            result.push_back({.m_slot = slot, .m_metadata = {}, .m_error = *error});
         } else {
-            result.push_back(
-                SaveSlotInfo{
-                    .m_slot = slot,
-                    .m_metadata = std::get<SaveMetadata>(std::move(metadata)),
-                    .m_error = {}
-                }
-            );
+            result.push_back({
+                .m_slot = slot,
+                .m_metadata = std::get<LoadCandidate>(std::move(candidate)).m_metadata,
+                .m_error = {}
+            });
         }
     }
     return result;

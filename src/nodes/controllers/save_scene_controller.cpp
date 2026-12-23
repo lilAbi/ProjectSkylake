@@ -1,6 +1,7 @@
 #include "save_scene_controller.h"
 
 #include "game/app/game_runtime.h"
+#include "godot_cpp/classes/time.hpp"
 
 #include <array>
 #include <algorithm>
@@ -76,7 +77,8 @@ void SaveSceneController::refresh_slots() {
     const auto&    save_slots = std::get<std::vector<SaveSlotInfo>>(save_slots_result);
     for (std::size_t index = 0; index < buttons.size(); ++index) {
         auto* button = buttons[index];
-        if (!button) continue;
+        if (!button)
+            continue;
         const SaveSlot slot{static_cast<std::int32_t>(index + 1)};
         const auto     found = std::ranges::find(save_slots, slot, &SaveSlotInfo::m_slot);
         const bool     is_occupied = found != save_slots.end();
@@ -113,9 +115,11 @@ void SaveSceneController::refresh_slots() {
         button->set_accessibility_name(description);
         button->set_disabled(is_disabled);
         button->set_modulate(is_disabled ? godot::Color(0.65f, 0.74f, 0.74f) : godot::Color(1, 1, 1));
-        if (!is_disabled && !first_available) first_available = button;
+        if (!is_disabled && !first_available)
+            first_available = button;
     }
-    if (first_available) first_available->grab_focus();
+    if (first_available)
+        first_available->grab_focus();
     else {
         if (m_status_label && m_status_label->get_text().is_empty()) {
             if (m_mode == Mode::LoadGame) {
@@ -126,12 +130,14 @@ void SaveSceneController::refresh_slots() {
                 );
             }
         }
-        if (m_back_button) m_back_button->grab_focus();
+        if (m_back_button)
+            m_back_button->grab_focus();
     }
 }
 
 void SaveSceneController::select_slot(const std::int32_t slot) {
-    if (m_busy || !m_runtime) return;
+    if (m_busy || !m_runtime)
+        return;
     m_busy = true;
     Result<void> result;
     if (m_mode == Mode::NewGame) {
@@ -154,9 +160,7 @@ void SaveSceneController::select_slot(const std::int32_t slot) {
         if (m_status_label) {
             const auto number = godot::String::num_int64(slot);
             m_status_label->set_text(
-                m_mode == Mode::NewGame ?
-                    "Could not create slot " + number + ". " + godot::String::utf8(error->m_message.c_str()) :
-                    "Could not load slot " + number + ". " + load_failure(*error)
+                m_mode == Mode::NewGame ? "Could not create slot " + number + ". " + godot::String::utf8(error->m_message.c_str()) : "Could not load slot " + number + ". " + load_failure(*error)
             );
         }
         this->refresh_slots();
@@ -185,9 +189,30 @@ void SaveSceneController::on_back_button_pressed() {
     this->emit_signal(core::labels::signal::SaveSceneController::game_title_requested);
 }
 godot::String SaveSceneController::slot_details(const SaveMetadata& saved) {
+    auto roster = godot::String::num_int64(static_cast<std::int64_t>(saved.m_roster_size));
+    roster += saved.m_roster_size == 1 ? " character" : " characters";
 
+    // The timestamp comes from a file. Limit formatting to four-digit years.
+    using namespace std::chrono;
+    constexpr sys_seconds end = sys_days{year{10000} / January / 1};
+    if (saved.m_saved_at < sys_seconds{} || saved.m_saved_at >= end)
+        return roster;
+    const auto seconds = saved.m_saved_at.time_since_epoch().count();
+    const auto utc = godot::Time::get_singleton()->get_datetime_string_from_unix_time(seconds, true);
+    return roster + "\n" + utc.left(16) + " UTC";
 }
 
 godot::String SaveSceneController::load_failure(const Error& error) {
-
+    switch (error.m_code) {
+    case Error_code::not_found:
+        return "The save file is missing.";
+    case Error_code::unsupported_version:
+        return "This save requires a different game version.";
+    case Error_code::corrupt_save:
+        return "The save data is invalid. Check the file or restore a backup.";
+    case Error_code::io_failure:
+        return "Check that the save file is accessible.";
+    default:
+        return godot::String::utf8(error.m_message.c_str());
+    }
 }
