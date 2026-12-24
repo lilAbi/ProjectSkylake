@@ -26,9 +26,9 @@ void GameApplication::_enter_tree() {
     if (core::Engine::is_editor_active())
         return;
     m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
-    // grab path to local game directory
+    // grab path to local game save directory
     const auto directory = godot::ProjectSettings::get_singleton()->globalize_path("user://saves").utf8();
-    //create GameRuntime
+    // create GameRuntime
     m_runtime = std::make_unique<GameRuntime>(std::filesystem::path(std::u8string(directory.ptr(), directory.ptr() + directory.length())));
     JSONContentSource content{"res://content/catalog.json"};
     if (std::holds_alternative<Error>(m_runtime->initialize(content))) {
@@ -82,11 +82,22 @@ void GameApplication::start_game() {
         return;
     }
     m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
+    m_logger->print("[GameApplication] Display Title Scene");
+    m_scene_coordinator->display_title_scene();
+}
+
+/*
+void GameApplication::start_game() {
+    if (!m_runtime || !m_scene_coordinator) {
+        return;
+    }
+    m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
     m_logger->print("[GameApplication] Configuring Debug Tools");
     this->configure_debug();
     m_logger->print("[GameApplication] Display Title Scene");
     m_scene_coordinator->display_title_scene();
 }
+*/
 
 void GameApplication::configure_debug() {
     if (!core::Engine::is_in_debug_mode() || !m_debug_root)

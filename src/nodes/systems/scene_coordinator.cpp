@@ -5,12 +5,13 @@
 #include "nodes/controllers/save_scene_controller.h"
 #include "nodes/controllers/shrine_scene_controller.h"
 #include "nodes/controllers/title_scene_controller.h"
-#include "nodes/debug/content_catalog_scene_controller.h"
+#ifdef SKYLAKE_DEBUG_TOOLS
+    //#include "nodes/debug/developer_tools_scene_controller.h"
+#endif
 #include "util/constants.hpp"
 #include "util/engine.hpp"
 #include "util/godot_bindings.hpp"
 #include "util/scene.hpp"
-
 
 void SceneCoordinator::_bind_methods() {
 }
@@ -18,7 +19,6 @@ void SceneCoordinator::_bind_methods() {
 void SceneCoordinator::get_godot_objects() {
     m_screen_root = core::gdcast<godot::Control>(this->get_node_or_null(core::labels::node::Main::ScreenRoot));
     m_activity_root = core::gdcast<godot::Node>(this->get_node_or_null(core::labels::node::Main::ActivityRoot));
-    m_debug_root = core::gdcast<godot::Control>(this->get_node_or_null(core::labels::node::Main::DebugRoot));
 }
 
 void SceneCoordinator::bind_signals() {
@@ -29,18 +29,37 @@ void SceneCoordinator::_ready() {
         return;
     this->get_godot_objects();
     this->bind_signals();
-    if (core::Engine::is_in_debug_mode()) this->attach_debug_tools();
 }
 
 void SceneCoordinator::configure(GameRuntime& runtime) {
     m_runtime = &runtime;
+#ifdef SKYLAKE_DEBUG_TOOLS
+    if (core::Engine::is_in_debug_mode())
+        attach_debug_tools();
+#endif
+}
+
+void SceneCoordinator::_exit_tree() {
+#ifdef SKYLAKE_DEBUG_TOOLS
+    // DebugRoot is a sibling branch. It may already have left the tree.
+    if (m_workspace_id) {
+        if (auto* workspace = core::gdcast<DeveloperToolsSceneController>(godot::ObjectDB::get_instance(m_workspace_id))) {
+            workspace->shutdown();
+            if (workspace->is_inside_tree())
+                workspace->queue_free();
+        }
+        m_workspace_id = 0;
+    }
+#endif
+    m_runtime = nullptr;
 }
 
 void SceneCoordinator::display_title_scene() {
     m_logger->debug("[SceneCoordinator] {}() called", __FUNCTION__);
     core::utils::resource::preload::PackedScene<TitleSceneController> title_scene{core::labels::path::scene::ui::title::title};
     const auto                                                        title_scene_controller = title_scene.instantiate();
-    if (!title_scene_controller) return;
+    if (!title_scene_controller)
+        return;
     if (!m_screen_root) {
         title_scene_controller->queue_free();
         m_logger->error("[SceneCoordinator] ScreenRoot is missing.");
@@ -56,7 +75,8 @@ void SceneCoordinator::display_camp_scene() {
     m_logger->debug("[SceneCoordinator] {}() called", __FUNCTION__);
     core::utils::resource::preload::PackedScene<CampUISceneController> camp_ui_scene{core::labels::path::scene::ui::camp::camp_ui};
     const auto                                                         camp_ui_scene_controller = camp_ui_scene.instantiate();
-    if (!camp_ui_scene_controller) return;
+    if (!camp_ui_scene_controller)
+        return;
     if (!m_screen_root) {
         camp_ui_scene_controller->queue_free();
         m_logger->error("[SceneCoordinator] ScreenRoot is missing.");
@@ -64,9 +84,8 @@ void SceneCoordinator::display_camp_scene() {
     }
     core::connect_signal(camp_ui_scene_controller, core::labels::signal::CampUISceneController::shrine_scene_requested, callable_mp(this, &SceneCoordinator::display_shrine_scene));
     this->clear_scene();
+    if (m_runtime && m_runtime->has_profile()) camp_ui_scene_controller->configure(*m_runtime);
     this->mount_scene(camp_ui_scene_controller);
-    if (m_runtime && m_runtime->has_profile())
-        camp_ui_scene_controller->configure(m_runtime->get_game_state());
 }
 
 void SceneCoordinator::display_battle_scene() {
@@ -74,11 +93,13 @@ void SceneCoordinator::display_battle_scene() {
 }
 
 void SceneCoordinator::display_shrine_scene() {
-    if (!m_runtime) return;
+    if (!m_runtime)
+        return;
     m_logger->debug("[SceneCoordinator] {}() called", __FUNCTION__);
     core::utils::resource::preload::PackedScene<ShrineSceneController> shrine_scene{core::labels::path::scene::ui::summon::shrine};
     const auto                                                         shrine_scene_controller = shrine_scene.instantiate();
-    if (!shrine_scene_controller) return;
+    if (!shrine_scene_controller)
+        return;
     if (!m_screen_root) {
         shrine_scene_controller->queue_free();
         m_logger->error("[SceneCoordinator] ScreenRoot is missing.");
@@ -99,11 +120,13 @@ void SceneCoordinator::display_load_game_scene() {
 }
 
 void SceneCoordinator::display_save_scene(bool new_game) {
-    if (!m_runtime) return;
+    if (!m_runtime)
+        return;
     m_logger->debug("[SceneCoordinator] {}() called", __FUNCTION__);
     core::utils::resource::preload::PackedScene<SaveSceneController> save_scene{core::labels::path::scene::ui::title::save};
     const auto                                                       save_scene_controller = save_scene.instantiate();
-    if (!save_scene_controller) return;
+    if (!save_scene_controller)
+        return;
     if (!m_screen_root) {
         save_scene_controller->queue_free();
         m_logger->error("[SceneCoordinator] ScreenRoot is missing.");
@@ -116,17 +139,23 @@ void SceneCoordinator::display_save_scene(bool new_game) {
     this->mount_scene(save_scene_controller);
 }
 
+#ifdef SKYLAKE_DEBUG_TOOLS
 void SceneCoordinator::attach_debug_tools() {
-    m_logger->debug("[SceneCoordinator] {}() called", __FUNCTION__);
-    core::utils::resource::preload::PackedScene<ContentCatalogSceneController> content_catalog_scene{core::labels::path::scene::debug::content_catalog};
-    const auto                                                                 content_catalog_scene_controller = content_catalog_scene.instantiate();
-    if (!m_debug_root || !content_catalog_scene_controller) {
-        if (content_catalog_scene_controller) content_catalog_scene_controller->queue_free();
+    if (m_workspace_id || !m_runtime)
+        return;
+    auto* debug_root = get_node_or_null(core::labels::node::Main::DebugRoot);
+    if (!debug_root) {
+        m_logger->error("[SceneCoordinator] Missing DebugRoot.");
         return;
     }
-    m_debug_root->add_child(content_catalog_scene_controller);
-    content_catalog_scene_controller->set_unique_name_in_owner(true);
+    core::resource::preload::PackedScene<DeveloperToolsSceneController> scene{core::labels::path::scene::debug::developer_tools};
+    if (auto* workspace = scene.instantiate()) {
+        workspace->configure(*m_runtime, core::gdcast<godot::Control>(m_screen_root));
+        m_workspace_id = workspace->get_instance_id();
+        debug_root->add_child(workspace);
+    }
 }
+#endif
 
 void SceneCoordinator::mount_scene(godot::Node* root) {
     runtime_assert(m_screen_root != nullptr);

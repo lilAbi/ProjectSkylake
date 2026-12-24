@@ -196,6 +196,13 @@ void ShrineSceneController::refresh() {
         else if (m_back_button) m_back_button->grab_focus();
     }
     if (!m_last_character) return;
+    // A roster clear or profile reload can invalidate the most recent reveal.
+    if (!m_runtime->get_game_state().m_roster.m_characters.contains(*m_last_character)) {
+        clear_preview();
+        if (m_status_message_label)
+            m_status_message_label->set_text("Roster updated.");
+        return;
+    }
     const auto  character_view_result = m_roster_service->get_detailed_character_view(*m_last_character);
     const auto* character_details = std::get_if<CharacterDetailsView>(&character_view_result);
     if (!character_details) {

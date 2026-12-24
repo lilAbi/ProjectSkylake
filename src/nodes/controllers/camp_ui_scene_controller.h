@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/app/game_runtime.h"
 #include "game/state/game_state.h"
 #include "util/console.hpp"
 
@@ -24,12 +25,14 @@ private:
 
 public:
     void _ready() override;
-
-public:
-    // Copies the current wallet and floor into the freshly instantiated scene.
-    void configure(const GameState& state);
+    // Borrow the runtime before mounting. Labels become available in _ready().
+    void configure(GameRuntime& runtime);
+    // Refresh only when a committed mutation changes the revision.
+    void _process(double delta) override;
+    void _exit_tree() override;
 
 private:
+    void refresh();
     // Logs the barracks button press while the action is pending.
     void on_barracks_button_pressed();
     // Logs the war table button press while the action is pending.
@@ -44,6 +47,8 @@ private:
     void on_shrine_button_pressed();
 
 private:
+    GameRuntime*   m_runtime = nullptr;
+    Revision       m_displayed_revision{-1};
     Logger*        m_logger = Logger::get();
     godot::Button* m_barracks_button = nullptr;
     godot::Button* m_war_table_button = nullptr;

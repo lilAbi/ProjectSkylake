@@ -25,22 +25,22 @@ set(GODOTCPP_API_VERSION "4.8" CACHE STRING "Godot API version used by godot-cpp
 set(GODOTCPP_USE_HOT_RELOAD ON CACHE BOOL "Enable godot-cpp hot reload support" FORCE)
 
 option(
-  AUTOFORMAT_SRC_ON_CONFIGURE
-    "If enabled, clang-format will be used to format all sources in src/ during configuration"
+        AUTOFORMAT_SRC_ON_CONFIGURE
+        "If enabled, clang-format will be used to format all sources in src/ during configuration"
         ON
 )
 # Tip: "option" arguments are basically also CMake variables, but in a easy user toggleable format.
 
 option(
-  USE_CCACHE_FOR_GDEXT_BUILD
-    "If enabled, ccache will be used to when building the project lib"
-      ON
+        USE_CCACHE_FOR_GDEXT_BUILD
+        "If enabled, ccache will be used to when building the project lib"
+        ON
 )
 
 option(
-  GODOT_ENGINE_CLEAN_BUILD
-    "If enabled, scons --clean will be run before building the godot engine"
-      OFF
+        GODOT_ENGINE_CLEAN_BUILD
+        "If enabled, scons --clean will be run before building the godot engine"
+        OFF
 )
 
 set(CMAKE_CXX_STANDARD 23)
@@ -52,8 +52,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Assign CMAKE_MODULE_PATH which will indicate future include statements where the .cmake files to be included may be located
 list(APPEND CMAKE_MODULE_PATH
-    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/"
-    "${CMAKE_CURRENT_SOURCE_DIR}/extern/godot-cpp/cmake/"
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/"
+        "${CMAKE_CURRENT_SOURCE_DIR}/extern/godot-cpp/cmake/"
 )
 # Tip: "list" arguments allow you to group multiple variables under a single identifier.
 
@@ -75,10 +75,10 @@ include(vcpkg-init)
 #      previous CMAKE_MODULE_PATH list definition
 
 project("${GDEXTENSION_LIB_NAME}"
-  LANGUAGES
-    C CXX
-  VERSION
-    0.1.0
+        LANGUAGES
+        C CXX
+        VERSION
+        0.1.0
 )
 # Tip: the "project" specifications tell CMake valuable project info for compilation:
 #      project name (same as lib name), languages and version.
@@ -138,18 +138,29 @@ find_package(spdlog CONFIG REQUIRED)
 
 # Point to our library sources as "gdext_sources":
 file(GLOB_RECURSE gdext_sources
-     CONFIGURE_DEPENDS
-       "${CMAKE_CURRENT_SOURCE_DIR}/src/*.[hc]"
-       "${CMAKE_CURRENT_SOURCE_DIR}/src/*.[hc]pp"
+        CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/*.[hc]"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/*.[hc]pp"
 )
+
+# Debug modules live in two dedicated directories. Keep them out of every
+# non-Debug configuration, including multi-config and RelWithDebInfo builds.
+set(skylake_debug_sources ${gdext_sources})
+list(FILTER skylake_debug_sources INCLUDE REGEX "/src/(game|nodes)/debug/")
+list(FILTER gdext_sources EXCLUDE REGEX "/src/(game|nodes)/debug/")
 
 # Use gdext_sources in order to build a shared library that will be named whatever
 # the PROJECT_NAME variable is set to (which will be the same name you set for the
 # GDEXTENSION_LIB_NAME variable at the top of this file):
 add_library(${PROJECT_NAME}
-    SHARED
-      ${gdext_sources}
+        SHARED
+        ${gdext_sources}
 )
+if(NOT GODOTCPP_TARGET STREQUAL "template_release")
+    target_sources(${PROJECT_NAME} PRIVATE "$<$<CONFIG:Debug>:${skylake_debug_sources}>")
+    target_compile_definitions(${PROJECT_NAME} PRIVATE "$<$<CONFIG:Debug>:SKYLAKE_DEBUG_TOOLS=1>")
+endif()
+
 # Tip1: The "add_library()" command is used to specify a library target for this cmake project to build
 #       The SHARED keyword tells CMake to create a shared/dynamic library. The gdext_sources file directories are passed to add_library()
 #       command to specify the source files for the library.
@@ -161,47 +172,47 @@ include(common_compiler_flags)
 
 # Set compiler options for the gdextension library based on the compiler being used:
 target_compile_options(${PROJECT_NAME} PRIVATE
-    $<${compiler_is_msvc}:
+        $<${compiler_is_msvc}:
         /EHsc
         /utf-8
         /Zc:preprocessor
-    >
-    $<$<NOT:${compiler_is_msvc}>:
+        >
+        $<$<NOT:${compiler_is_msvc}>:
         -Wno-unused-value
         $<${compiler_is_gnu}:
-            -Wno-attributes
-            -Wno-attributes=rl::
+        -Wno-attributes
+        -Wno-attributes=rl::
         >
         $<${compiler_is_clang}:
-            -Wno-ignored-attributes
-            -Wno-unknown-attributes
+        -Wno-ignored-attributes
+        -Wno-unknown-attributes
         >
         $<$<CONFIG:Debug>:
-            -g
-            -fno-omit-frame-pointer
-            -O0
+        -g
+        -fno-omit-frame-pointer
+        -O0
         >
         $<$<CONFIG:Release>:
-            -O3
+        -O3
         >
-    >
+        >
 )
 
 # Define the directories containing inclusion headers (CMake needs to know this after running add_library):
 target_include_directories(${PROJECT_NAME} PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
 if (NOT APPLE)
     # linker options for the gdextension library
     target_link_options(${PROJECT_NAME} PRIVATE
-        $<${compiler_is_gnu}:
+            $<${compiler_is_gnu}:
             -static-libgcc
             -static-libstdc++
-        >
-        $<$<NOT:${compiler_is_msvc}>:
+            >
+            $<$<NOT:${compiler_is_msvc}>:
             -Wl,-rpath,'$$ORIGIN'
-        >
+            >
     )
 endif()
 
@@ -251,27 +262,27 @@ endif()
 
 # Define built library output name:
 string(TOLOWER
-    "${PROJECT_NAME}.${CMAKE_SYSTEM_NAME}.${arch_label}.${CMAKE_BUILD_TYPE}"
-    gde_lib_name
+        "${PROJECT_NAME}.${CMAKE_SYSTEM_NAME}.${arch_label}.${CMAKE_BUILD_TYPE}"
+        gde_lib_name
 )
 
 set_target_properties(${PROJECT_NAME}
-  PROPERTIES
-    # Generate position-independent code (PIC), necessary for shared/dynamic libraries.
-    POSITION_INDEPENDENT_CODE ON
-    # Enable interprocedural optimization for Release builds.
-    INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
-    # Place the static library archive in the specified directory.
-    ARCHIVE_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
-    # Place the shared library in the specified directory.
-    LIBRARY_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
-    # Place the runtime library (.dll on Windows) in the specified directory.
-    RUNTIME_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
-    # Place PDB debug info files in the specified directory (Windows/MSVC).
-    PDB_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
-    COMPILE_PDB_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
-    # Set the output name for the built library.
-    OUTPUT_NAME "${gde_lib_name}"
+        PROPERTIES
+        # Generate position-independent code (PIC), necessary for shared/dynamic libraries.
+        POSITION_INDEPENDENT_CODE ON
+        # Enable interprocedural optimization for Release builds.
+        INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
+        # Place the static library archive in the specified directory.
+        ARCHIVE_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
+        # Place the shared library in the specified directory.
+        LIBRARY_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
+        # Place the runtime library (.dll on Windows) in the specified directory.
+        RUNTIME_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
+        # Place PDB debug info files in the specified directory (Windows/MSVC).
+        PDB_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
+        COMPILE_PDB_OUTPUT_DIRECTORY "${GDEXTENSION_LIB_PATH}"
+        # Set the output name for the built library.
+        OUTPUT_NAME "${gde_lib_name}"
 )
 
 # =======================================================================

@@ -6,8 +6,6 @@
 #include <godot_cpp/core/class_db.hpp>
 
 class GameRuntime;
-
-// Mounts screens and activity scenes under their Godot roots and handles navigation.
 class SceneCoordinator : public godot::Node {
     GDCLASS(SceneCoordinator, godot::Node)
 public:
@@ -23,6 +21,7 @@ private:
 
 public:
     void _ready() override;
+    void _exit_tree() override;
 
 public:
     // Stores a borrowed runtime pointer for scene navigation.
@@ -31,16 +30,20 @@ public:
     void display_title_scene();
 
 private:
+    // display "Camp" Scene
     void display_camp_scene();
-    // Reserves the battle navigation hook. Currently logs the request.
+    // display "Battle" scene
     void display_battle_scene();
+    // display "Summoning" scene
     void display_shrine_scene();
-    // The two routes share the same slot picker.
+    // display save/load scene
     void display_new_game_scene();
     void display_load_game_scene();
     void display_save_scene(bool new_game);
-    // Instantiates and attaches the content catalog browser under the debug root.
+#ifdef SKYLAKE_DEBUG_TOOLS
+    // Mount once, after receiving the runtime. Gameplay navigation leaves this root alone.
     void attach_debug_tools();
+#endif
     // Attaches an unparented screen node under the screen root and tracks it as current.
     void mount_scene(godot::Node* root);
     // Attaches an unparented activity node under the activity root and tracks it as current.
@@ -57,6 +60,12 @@ private:
     godot::Node* m_activity_root = nullptr;
     godot::Node* m_current_scene = nullptr;
     godot::Node* m_current_activity = nullptr;
-    godot::Node* m_debug_root = nullptr;
     bool         m_is_transitioning = false;
+#ifdef SKYLAKE_DEBUG_TOOLS
+    std::uint64_t m_workspace_id = 0;
+#endif
 };
+
+class GameRuntime;
+
+// Mounts screens and activity scenes under their Godot roots and handles navigation.

@@ -35,12 +35,33 @@ void CampUISceneController::_ready() {
         return;
     this->get_godot_objects();
     this->bind_signals();
+    refresh();
 }
 
-void CampUISceneController::configure(const GameState& state) {
-    m_points_display->set_text(godot::String::num_int64(state.m_wallet.get_balance_for_resource(ResourceID{"resource.points"})));
-    m_summon_currency_display->set_text(godot::String::num_int64(state.m_wallet.get_balance_for_resource(ResourceID{"resource.summon_token"})));
-    m_floor_progress_display->set_text(godot::String::num_uint64(state.m_progression.m_highest_completed.m_value + 1));
+void CampUISceneController::configure(GameRuntime& runtime) {
+    m_runtime = &runtime;
+}
+
+void CampUISceneController::_process(double) {
+    if (m_runtime && m_displayed_revision != m_runtime->get_revision())
+        refresh();
+}
+
+void CampUISceneController::_exit_tree() {
+    m_runtime = nullptr;
+}
+
+void CampUISceneController::refresh() {
+    if (!m_runtime || !m_runtime->has_profile())
+        return;
+    const auto& state = m_runtime->get_game_state();
+    m_displayed_revision = m_runtime->get_revision();
+    if (m_points_display)
+        m_points_display->set_text(godot::String::num_int64(state.m_wallet.get_balance_for_resource(ResourceID{"resource.points"})));
+    if (m_summon_currency_display)
+        m_summon_currency_display->set_text(godot::String::num_int64(state.m_wallet.get_balance_for_resource(ResourceID{"resource.summon_token"})));
+    if (m_floor_progress_display)
+        m_floor_progress_display->set_text(godot::String::num_uint64(static_cast<std::uint64_t>(state.m_progression.m_highest_completed.m_value) + 1));
 }
 
 void CampUISceneController::on_barracks_button_pressed() {
