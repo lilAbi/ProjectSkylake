@@ -189,11 +189,10 @@ void SaveSceneController::on_back_button_pressed() {
     this->emit_signal(core::labels::signal::SaveSceneController::game_title_requested);
 }
 godot::String SaveSceneController::slot_details(const SaveMetadata& saved) {
+    using namespace std::chrono;
     auto roster = godot::String::num_int64(static_cast<std::int64_t>(saved.m_roster_size));
     roster += saved.m_roster_size == 1 ? " character" : " characters";
-
     // The timestamp comes from a file. Limit formatting to four-digit years.
-    using namespace std::chrono;
     constexpr sys_seconds end = sys_days{year{10000} / January / 1};
     if (saved.m_saved_at < sys_seconds{} || saved.m_saved_at >= end)
         return roster;
