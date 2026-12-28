@@ -1,5 +1,7 @@
 #pragma once
 
+#include "game/debug/catalog_inspection.h"
+
 #include <string>
 
 namespace core::inline labels {
@@ -33,6 +35,11 @@ namespace core::inline labels {
             constexpr inline auto mouse_exited{"mouse_exited"};
             constexpr inline auto button_down{"button_down"};
             constexpr inline auto button_up{"button_up"};
+        }
+
+        namespace ConfirmationDialog {
+            constexpr inline auto confirmed{"confirmed"};
+            constexpr inline auto canceled{"canceled"};
         }
 
         //godot "Control" node signals
@@ -162,6 +169,17 @@ namespace core::inline labels {
             constexpr inline auto MultiCostLabel{"%MultiCostLabel"};
             constexpr inline auto CostLabel{"%CostLabel"};
             constexpr inline auto StatusMessageLabel{"%StatusMessageLabel"};
+        }
+
+        namespace debug {
+
+            namespace SaveDebugToolController {
+                constexpr inline auto SaveNow{"%SaveNow"};
+                constexpr inline auto ReloadSlot{"%ReloadSlot"};
+                constexpr inline auto ReloadConfirmation{"%ReloadConfirmation"};
+                constexpr inline auto SaveStatus{"%SaveStatus"};
+                constexpr inline auto RefreshSlots{"%RefreshSlots"};
+            }
         }
 
     } //END OF "NODE" NAMESPACE

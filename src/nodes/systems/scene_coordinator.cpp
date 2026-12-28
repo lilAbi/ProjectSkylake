@@ -6,7 +6,7 @@
 #include "nodes/controllers/shrine_scene_controller.h"
 #include "nodes/controllers/title_scene_controller.h"
 #ifdef SKYLAKE_DEBUG_TOOLS
-    //#include "nodes/debug/developer_tools_scene_controller.h"
+    #include "nodes/debug/developer_tools_scene_controller.h"
 #endif
 #include "util/constants.hpp"
 #include "util/engine.hpp"

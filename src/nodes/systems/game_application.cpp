@@ -8,6 +8,7 @@
 #include "godot_cpp/classes/project_settings.hpp"
 #include "game/content/json_content_source.h"
 
+
 void GameApplication::_bind_methods() {
 }
 
@@ -16,7 +17,6 @@ void GameApplication::get_godot_objects() {
     m_save_controller = core::gdcast<SaveController>(this->get_node_or_null(core::labels::node::Main::SaveController));
     m_input_controller = core::gdcast<InputController>(this->get_node_or_null(core::labels::node::Main::InputController));
     m_audio_controller = core::gdcast<AudioController>(this->get_node_or_null(core::labels::node::Main::AudioController));
-    m_debug_root = core::gdcast<godot::Control>(this->get_node_or_null(core::labels::node::Main::DebugRoot));
 }
 
 void GameApplication::bind_signals() {
@@ -26,12 +26,11 @@ void GameApplication::_enter_tree() {
     if (core::Engine::is_editor_active())
         return;
     m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
-    // grab path to local game save directory
+    // grab path to local game directory
     const auto directory = godot::ProjectSettings::get_singleton()->globalize_path("user://saves").utf8();
-    // create GameRuntime
+    //create GameRuntime
     m_runtime = std::make_unique<GameRuntime>(std::filesystem::path(std::u8string(directory.ptr(), directory.ptr() + directory.length())));
-    JSONContentSource content{"res://content/catalog.json"};
-    if (std::holds_alternative<Error>(m_runtime->initialize(content))) {
+    if ( JSONContentSource content{"res://content/catalog.json"}; std::holds_alternative<Error>(m_runtime->initialize(content)) ) {
         m_runtime.reset();
         return;
     }
@@ -84,27 +83,4 @@ void GameApplication::start_game() {
     m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
     m_logger->print("[GameApplication] Display Title Scene");
     m_scene_coordinator->display_title_scene();
-}
-
-/*
-void GameApplication::start_game() {
-    if (!m_runtime || !m_scene_coordinator) {
-        return;
-    }
-    m_logger->debug("[GameApplication] {}() called", __FUNCTION__);
-    m_logger->print("[GameApplication] Configuring Debug Tools");
-    this->configure_debug();
-    m_logger->print("[GameApplication] Display Title Scene");
-    m_scene_coordinator->display_title_scene();
-}
-*/
-
-void GameApplication::configure_debug() {
-    if (!core::Engine::is_in_debug_mode() || !m_debug_root)
-        return;
-    auto* browser = core::utils::gdcast<ContentCatalogSceneController>(m_debug_root->get_node_or_null(core::labels::node::Main::ContentCatalog));
-    if (browser) {
-        browser->configure(m_runtime->get_content_catalog());
-        m_logger->print("[GameApplication] Configured Debug Tools");
-    }
 }

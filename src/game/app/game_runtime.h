@@ -43,35 +43,36 @@ public:
     Result<void> save_profile();
     // On the owner thread, calls the save hook for an active profile and shuts down the event bus.
     Result<void> shutdown();
-
-    const GameState& get_game_state() const;
-    const ContentCatalog& get_content_catalog() const;
-    EventBus& get_event_bus();
-    RosterService& get_roster_service();
-    SummoningService& get_summoning_service();
-    EquipmentService& get_equipment_service();
+    // Return references to sub system
+    const GameState&             get_game_state() const;
+    const ContentCatalog&        get_content_catalog() const;
+    EventBus&                    get_event_bus();
+    RosterService&               get_roster_service();
+    SummoningService&            get_summoning_service();
+    EquipmentService&            get_equipment_service();
     CharacterProgressionService& get_character_progression_service();
-    CraftingService& get_crafting_service();
-    CampService& get_camp_service();
-    ProgressionService& get_progression_service();
-    BattleApplicationService& get_battles_service();
-    IdleProgressionService& get_idle_service();
-    SaveService& get_save_service();
-    ActivityCoordinator& get_activities();
+    CraftingService&             get_crafting_service();
+    CampService&                 get_camp_service();
+    ProgressionService&          get_progression_service();
+    BattleApplicationService&    get_battles_service();
+    IdleProgressionService&      get_idle_service();
+    SaveService&                 get_save_service();
+    ActivityCoordinator&         get_activities();
     // Returns the current game-state revision.
     Revision get_revision() const noexcept;
     // Reports whether a profile is active.
     bool has_profile() const noexcept;
 
 private:
-    Logger*                              m_logger = Logger::get();
-    EventBus                             m_event_bus{};
-    FilesystemSaveStore                   m_save_store;
-    ContentCatalog                       m_content_catalog{};
-    RandomStreamFactory                  m_rng{};
-    GameState                            m_game_state{};
-    ActivityReservations                 m_reservations{};
-    Revision                             m_revision{};
+    // Metadata
+    Logger*              m_logger = Logger::get();
+    EventBus             m_event_bus{};
+    FilesystemSaveStore  m_save_store;
+    ContentCatalog       m_content_catalog{};
+    RandomStreamFactory  m_rng{};
+    GameState            m_game_state{};
+    ActivityReservations m_reservations{};
+    Revision             m_revision{};
     //Service Context
     ServiceContext m_context{
         .m_game_state = m_game_state,
@@ -81,12 +82,12 @@ private:
         .m_reservations = m_reservations,
         .m_rng = m_rng
     };
-    //domain/application helpers
+    // Generators
     CharacterGenerator m_character_generator{m_content_catalog};
     EncounterGenerator m_encounter_generator{m_content_catalog};
     ItemGenerator      m_item_generator;
     RewardGenerator    m_reward_generator;
-    //application services
+    // Sub Systems
     RosterService               m_roster_service{m_context};
     SummoningService            m_summoning_service{m_context, m_character_generator};
     EquipmentService            m_equipment_service{m_context};
