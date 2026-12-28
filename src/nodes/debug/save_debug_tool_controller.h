@@ -17,8 +17,12 @@ class SaveDebugToolController : public DebugToolController {
 protected:
     static void _bind_methods() {}
 
+private:
+    inline void get_godot_objects();
+    inline void bind_signals();
+
 public:
-    bool bind_controls() override;
+    void _ready() override;
 
 private:
     void refresh(GameRuntime& runtime) override;
@@ -34,6 +38,7 @@ private:
     std::array<godot::Label*, 3> m_slots{};
     godot::Button*               m_save = nullptr;
     godot::Button*               m_reload = nullptr;
+    godot::Button*               m_scan = nullptr;
     godot::ConfirmationDialog*   m_confirm = nullptr;
     godot::Label*                m_status = nullptr;
 };

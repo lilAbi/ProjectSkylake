@@ -13,6 +13,44 @@
 #include <spdlog/sinks/sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
+// Choose exactly one destination per message. Sink minimum levels alone
+// cannot express stdout's upper bound. The contained *_mt sinks handle
+// their own synchronization, including formatter access.
+class SplitConsoleSink final : public spdlog::sinks::sink {
+public:
+    void log(const spdlog::details::log_msg& message) override {
+        if (message.level == spdlog::level::off) {
+            return;
+        }
+        if (message.level < spdlog::level::err) {
+            m_stdout.log(message);
+        } else {
+            m_stderr.log(message);
+        }
+    }
+
+    void flush() override {
+        m_stdout.flush();
+        m_stderr.flush();
+    }
+
+    void set_pattern(const std::string& pattern) override {
+        m_stdout.set_pattern(pattern);
+        m_stderr.set_pattern(pattern);
+    }
+
+    void set_formatter(std::unique_ptr<spdlog::formatter> formatter) override {
+        // Formatters hold mutable state; each output owns its own instance.
+        m_stdout.set_formatter(formatter->clone());
+        m_stderr.set_formatter(std::move(formatter));
+    }
+
+private:
+    spdlog::sinks::stdout_color_sink_mt m_stdout;
+    spdlog::sinks::stderr_color_sink_mt m_stderr;
+};
+
+
 // C++ logging service. It owns no Godot objects and starts no worker threads.
 // Keep all users inside this extension; stop/join workers before unloading it.
 class Logger final {
@@ -111,43 +149,6 @@ public:
     }
 
 private:
-    // Choose exactly one destination per message. Sink minimum levels alone
-    // cannot express stdout's upper bound. The contained *_mt sinks handle
-    // their own synchronization, including formatter access.
-    class SplitConsoleSink final : public spdlog::sinks::sink {
-    public:
-        void log(const spdlog::details::log_msg& message) override {
-            if (message.level == spdlog::level::off) {
-                return;
-            }
-            if (message.level < spdlog::level::err) {
-                m_stdout.log(message);
-            } else {
-                m_stderr.log(message);
-            }
-        }
-
-        void flush() override {
-            m_stdout.flush();
-            m_stderr.flush();
-        }
-
-        void set_pattern(const std::string& pattern) override {
-            m_stdout.set_pattern(pattern);
-            m_stderr.set_pattern(pattern);
-        }
-
-        void set_formatter(std::unique_ptr<spdlog::formatter> formatter) override {
-            // Formatters hold mutable state; each output owns its own instance.
-            m_stdout.set_formatter(formatter->clone());
-            m_stderr.set_formatter(std::move(formatter));
-        }
-
-    private:
-        spdlog::sinks::stdout_color_sink_mt m_stdout;
-        spdlog::sinks::stderr_color_sink_mt m_stderr;
-    };
-
     Logger() : m_logger("Project Skylake", {std::make_shared<SplitConsoleSink>()}) {
         m_logger.set_level(spdlog::level::info);
         m_logger.set_pattern("%^[%H:%M:%S.%e] [%n] [%l] [thread %t] %v%$");

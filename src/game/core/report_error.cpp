@@ -24,9 +24,16 @@ Error report_error(Error_code code, std::string message, std::source_location lo
     try {
         const std::string_view file = location.file_name();
         const auto separator = file.find_last_of("/\\");
-        Logger::get()->log(level, "[{}:{}] {}: {}", file.substr(separator == std::string_view::npos ? 0 : separator + 1),
-                           location.line(), location.function_name(), message);
+        Logger::get()->log(
+            level,
+            "[{}:{}] {}: {}",
+            file.substr(separator == std::string_view::npos ? 0 : separator + 1),
+            location.line(),
+            location.function_name(),
+            message
+        );
     } catch (...) {
+        Logger::get()->critical("{}() failed to report error", __FUNCTION__);
     }
-    return Error{code, std::move(message)};
+    return Error{.m_code = code, .m_message = std::move(message)};
 }

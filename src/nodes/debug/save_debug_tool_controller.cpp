@@ -2,10 +2,10 @@
 
 #include "util/constants.hpp"
 #include "util/conversions.hpp"
+#include "util/engine.hpp"
 #include "util/godot_bindings.hpp"
 
-bool SaveDebugToolController::bind_controls() {
-    // grab references to godot objects
+void SaveDebugToolController::get_godot_objects() {
     m_slots = {
         core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Save::Slot1Button)),
         core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::Save::Slot2Button)),
@@ -15,16 +15,22 @@ bool SaveDebugToolController::bind_controls() {
     m_reload = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::debug::SaveDebugToolController::ReloadSlot));
     m_confirm = core::gdcast<godot::ConfirmationDialog>(this->get_node_or_null(core::labels::node::debug::SaveDebugToolController::ReloadConfirmation));
     m_status = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::debug::SaveDebugToolController::SaveStatus));
-    godot::Button* scan = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::debug::SaveDebugToolController::RefreshSlots));
-    // check for any invalid references to godot objects
-    if (std::ranges::find(m_slots, nullptr) != m_slots.end() || !m_save || !m_reload || !m_confirm || !m_status || !scan)
-        return false;
-    core::connect_signal(scan, core::labels::signal::BaseButton::pressed, callable_mp(this, &SaveDebugToolController::refresh_slots));
+    m_scan = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::debug::SaveDebugToolController::RefreshSlots));
+}
+
+void SaveDebugToolController::bind_signals() {
+    core::connect_signal(m_scan, core::labels::signal::BaseButton::pressed, callable_mp(this, &SaveDebugToolController::refresh_slots));
     core::connect_signal(m_save, core::labels::signal::BaseButton::pressed, callable_mp(this, &SaveDebugToolController::save_now));
     core::connect_signal(m_reload, core::labels::signal::BaseButton::pressed, callable_mp(this, &SaveDebugToolController::request_reload));
     core::connect_signal(m_confirm, core::labels::signal::ConfirmationDialog::confirmed, callable_mp(this, &SaveDebugToolController::confirm_reload));
     core::connect_signal(m_confirm, core::labels::signal::ConfirmationDialog::canceled, callable_mp(this, &SaveDebugToolController::cancel_reload));
-    return true;
+}
+
+void SaveDebugToolController::_ready() {
+    if (core::Engine::is_editor_active())
+        return;
+    this->get_godot_objects();
+    this->bind_signals();
 }
 
 void SaveDebugToolController::refresh(GameRuntime& runtime) {
