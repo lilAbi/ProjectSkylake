@@ -1,15 +1,14 @@
 #include "content_catalog_scene_controller.h"
 
+#include "game/app/game_runtime.h"
 #include "util/constants.hpp"
 #include "util/conversions.hpp"
-#include "game/app/game_runtime.h"
 #include "util/engine.hpp"
 #include "util/godot_bindings.hpp"
 
 #include <algorithm>
 
 namespace {
-
     godot::String text(const std::string_view value) {
         return godot::String::utf8(value.data(), static_cast<int64_t>(value.size()));
     }
@@ -40,7 +39,6 @@ namespace {
                                                   : std::string(1, c);
         return parent + "/" + escaped;
     }
-
 }
 
 void ContentCatalogSceneController::_bind_methods() {
