@@ -169,9 +169,13 @@ void ShrineSceneController::refresh() {
     }
     //check if banners exist
     const auto banners = m_summoning_service->get_banners();
-    auto banner = std::ranges::find_if(banners, [this](const BannerView& entry) { return entry.m_id == m_banner && entry.m_unlocked; });
+    auto       banner = std::ranges::find_if(banners, [this](const BannerView& entry) {
+        return entry.m_id == m_banner && entry.m_unlocked;
+    });
     if (banner == banners.end()) {
-        banner = std::ranges::find_if(banners, [](const BannerView& entry) { return entry.m_unlocked; });
+        banner = std::ranges::find_if(banners, [](const BannerView& entry) {
+            return entry.m_unlocked;
+        });
         m_banner = banner == banners.end() ? BannerID{} : banner->m_id;
     }
     const bool available = banner != banners.end();
@@ -188,14 +192,20 @@ void ShrineSceneController::refresh() {
     const bool can_pull = available && banner->m_affordable;
     const bool can_pull_ten = available && banner->m_affordable_ten;
     const bool move_focus = (!can_pull && m_summon_button && m_summon_button->has_focus()) || (!can_pull_ten && m_multi_summon_button && m_multi_summon_button->has_focus());
-    if (m_summon_button) m_summon_button->set_disabled(!can_pull);
-    if (m_multi_summon_button) m_multi_summon_button->set_disabled(!can_pull_ten);
-    if (m_save_button) m_save_button->set_disabled(!m_runtime->has_profile());
+    if (m_summon_button)
+        m_summon_button->set_disabled(!can_pull);
+    if (m_multi_summon_button)
+        m_multi_summon_button->set_disabled(!can_pull_ten);
+    if (m_save_button)
+        m_save_button->set_disabled(!m_runtime->has_profile());
     if (move_focus) {
-        if (m_summon_button && !m_summon_button->is_disabled()) m_summon_button->grab_focus();
-        else if (m_back_button) m_back_button->grab_focus();
+        if (m_summon_button && !m_summon_button->is_disabled())
+            m_summon_button->grab_focus();
+        else if (m_back_button)
+            m_back_button->grab_focus();
     }
-    if (!m_last_character) return;
+    if (!m_last_character)
+        return;
     // A roster clear or profile reload can invalidate the most recent reveal.
     if (!m_runtime->get_game_state().m_roster.m_characters.contains(*m_last_character)) {
         clear_preview();
@@ -211,7 +221,8 @@ void ShrineSceneController::refresh() {
     }
     const auto& summary = character_details->m_summary;
     this->show_class_art(summary.m_class_id);
-    if (m_stage_title_label) m_stage_title_label->set_text("SUMMONED");
+    if (m_stage_title_label)
+        m_stage_title_label->set_text("SUMMONED");
     if (m_character_name_label) {
         const auto name = godot::String::utf8(summary.m_display_name.c_str());
         m_character_name_label->set_text(name);
@@ -220,8 +231,9 @@ void ShrineSceneController::refresh() {
     if (m_character_class_label) {
         const auto* definition = content_catalog.find(summary.m_class_id);
         const auto& class_name = definition ? definition->m_name : summary.m_class_id.m_value;
-        auto line = "Lv. " + godot::String::num_int64(summary.m_level) + U"    \u00b7    #" + godot::String::num_int64(summary.m_id.m_value);
-        if (summary.m_display_name != class_name) line = godot::String::utf8(class_name.c_str()) + "    " + line;
+        auto        line = "Lv. " + godot::String::num_int64(summary.m_level) + U"    \u00b7    #" + godot::String::num_int64(summary.m_id.m_value);
+        if (summary.m_display_name != class_name)
+            line = godot::String::utf8(class_name.c_str()) + "    " + line;
         m_character_class_label->set_text(line);
         m_character_class_label->set_tooltip_text(line);
     }

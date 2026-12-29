@@ -26,13 +26,10 @@ namespace debug {
     class DebugService {
     public:
         explicit DebugService(ServiceContext& context) : m_context(context) {}
-
         // Uses the real wallet's validation, affordability and overflow checks.
-        [[nodiscard]] Result<void> edit_resource(const ResourceID& id, ResourceEdit operation, std::int64_t amount, Revision expected);
-
+        [[nodiscard]] Result<void> edit_resource(const ResourceID& id, ResourceEdit operation, std::int64_t amount, Revision expected) const;
         // Rejects stale confirmations and characters reserved by an activity.
         [[nodiscard]] Result<void> clear_roster(Revision expected);
-
     private:
         [[nodiscard]] Result<void> check_revision(Revision expected) const;
         ServiceContext&            m_context;

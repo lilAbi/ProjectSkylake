@@ -18,6 +18,10 @@
 #include "game/content/content_source.h"
 #include "game/core/results.h"
 #include "game/core/types.h"
+#ifdef SKYLAKE_DEBUG_TOOLS
+#include "game/debug/debug_service.h"
+#include <optional>
+#endif
 #include "game/event/event_bus.h"
 #include "game/generation/character_generation.h"
 #include "game/generation/encounter_generation.h"
@@ -43,7 +47,7 @@ public:
     Result<void> save_profile();
     // On the owner thread, calls the save hook for an active profile and shuts down the event bus.
     Result<void> shutdown();
-    // Return references to sub system
+
     const GameState&             get_game_state() const;
     const ContentCatalog&        get_content_catalog() const;
     EventBus&                    get_event_bus();
@@ -63,8 +67,17 @@ public:
     // Reports whether a profile is active.
     bool has_profile() const noexcept;
 
+#ifdef SKYLAKE_DEBUG_TOOLS
+    // No slot is active on the title screen, even though m_slot has a default.
+    [[nodiscard]] std::optional<SaveSlot> get_active_slot() const noexcept {
+        return m_profile_active ? std::optional{m_slot} : std::nullopt;
+    }
+    debug::DebugService& get_debug_service() noexcept {
+        return m_debug_service;
+    }
+#endif
+
 private:
-    // Metadata
     Logger*              m_logger = Logger::get();
     EventBus             m_event_bus{};
     FilesystemSaveStore  m_save_store;
@@ -82,12 +95,12 @@ private:
         .m_reservations = m_reservations,
         .m_rng = m_rng
     };
-    // Generators
+    //domain/application helpers
     CharacterGenerator m_character_generator{m_content_catalog};
     EncounterGenerator m_encounter_generator{m_content_catalog};
     ItemGenerator      m_item_generator;
     RewardGenerator    m_reward_generator;
-    // Sub Systems
+    //application services
     RosterService               m_roster_service{m_context};
     SummoningService            m_summoning_service{m_context, m_character_generator};
     EquipmentService            m_equipment_service{m_context};
@@ -99,6 +112,9 @@ private:
     IdleProgressionService      m_idle_service{m_context};
     SaveService                 m_saves_service{m_save_store, m_content_catalog};
     ActivityCoordinator         m_activities{m_progression_service, m_roster_service, m_battles_service};
+#ifdef SKYLAKE_DEBUG_TOOLS
+    debug::DebugService m_debug_service{m_context};
+#endif
     // metadata
     bool     m_profile_active = false;
     bool     m_initialized = false;

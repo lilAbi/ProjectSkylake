@@ -18,8 +18,6 @@ protected:
     static void _bind_methods() {}
 
 public:
-    // Called once after the tool is parented. Return false for an incomplete scene.
-    virtual bool bind_controls() = 0;
     void         activate(GameRuntime& runtime);
     void         deactivate();
     void         refresh_if_changed();

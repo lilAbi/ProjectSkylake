@@ -1,6 +1,7 @@
 #pragma once
 
-#include "game/content/catalog.h"
+#include "debug_tool_controller.h"
+#include "game/app/game_runtime.h"
 #include "game/debug/catalog_inspection.h"
 #include "util/console.hpp"
 
@@ -12,44 +13,34 @@
 #include <godot_cpp/classes/text_edit.hpp>
 #include <godot_cpp/classes/tree.hpp>
 #include <godot_cpp/classes/control.hpp>
-#include <godot_cpp/classes/input_event.hpp>
 #include <godot_cpp/core/class_db.hpp>
 
-// Displays a debug snapshot of loaded content with links between related definitions.
-class ContentCatalogSceneController : public godot::Control {
-    GDCLASS(ContentCatalogSceneController, godot::Control)
-    // Remembers a catalog entry and its active detail tab for navigation.
-    struct Selection {
-        debug::CatalogKey m_key;
-        int               m_tab = 0;
-    };
+// Remembers a catalog entry and its active detail tab for navigation.
+struct Selection {
+    debug::CatalogKey m_key;
+    int               m_tab = 0;
+};
 
+// Displays a debug snapshot of loaded content with links between related definitions.
+class ContentCatalogSceneController : public DebugToolController {
+    GDCLASS(ContentCatalogSceneController, DebugToolController)
 public:
     ContentCatalogSceneController() = default;
     ~ContentCatalogSceneController() override = default;
 
 protected:
-    // Provides the Godot binding hook for the catalog browser.
     static void _bind_methods();
 
 private:
-    // Resolves the controls used to browse and display the catalog.
     inline void get_godot_objects();
-    // Connects category, entry, reference, and navigation controls to their callbacks.
     inline void bind_signals();
 
 public:
-    // Initializes the browser controls and renders the current projection.
     void _ready() override;
-    // Toggles the browser on the debug catalog action and closes it on cancel.
-    void _input(const godot::Ref<godot::InputEvent>& event) override;
-    // C++-only injection. The scene owns its projection, not GameRuntime.
-    // Builds an owned inspection snapshot from the supplied catalog.
-    void configure(const ContentCatalog& catalog);
-    // Updates the browser to display a catalog load error.
-    void configure_error(const std::string& message);
 
 private:
+    // Build one snapshot lazily. Switching tools preserves selection and history.
+    void refresh(GameRuntime& runtime) override;
     // Refreshes the browser controls and entries from the current snapshot.
     void rebuild();
     // Switches the visible list to the chosen catalog category.
@@ -80,19 +71,14 @@ private:
     void on_reference_clicked(const godot::Variant& metadata);
     // Restores the previous selection from navigation history.
     void on_back_pressed();
-    // Hides the catalog browser.
-    void on_close_pressed();
 
 private:
-    Logger*                          m_logger = Logger::get();
     debug::CatalogSnapshot           m_snapshot;
-    std::string                      m_error;
     std::optional<debug::CatalogKey> m_selection;
     std::vector<Selection>           m_history;
     std::vector<std::size_t>         m_entry_indices;
     std::vector<godot::TreeItem*>    m_category_items;
     bool                             m_configured = false;
-    bool                             m_ready = false;
     bool                             m_rebuilding = false;
 
     godot::Tree*          m_categories = nullptr;
@@ -106,7 +92,6 @@ private:
     godot::Label*         m_detail_id = nullptr;
     godot::Label*         m_footer = nullptr;
     godot::Button*        m_back = nullptr;
-    godot::Button*        m_close = nullptr;
     godot::TabContainer*  m_tabs = nullptr;
     godot::RichTextLabel* m_fields = nullptr;
     godot::RichTextLabel* m_references = nullptr;

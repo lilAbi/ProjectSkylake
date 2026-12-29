@@ -1,9 +1,13 @@
 #include "save_debug_tool_controller.h"
 
+#include "debug_ui.h"
+
 #include "util/constants.hpp"
 #include "util/conversions.hpp"
 #include "util/engine.hpp"
 #include "util/godot_bindings.hpp"
+
+#include "godot_cpp/classes/time.hpp"
 
 void SaveDebugToolController::get_godot_objects() {
     m_slots = {
@@ -33,19 +37,14 @@ void SaveDebugToolController::_ready() {
     this->bind_signals();
 }
 
-void SaveDebugToolController::refresh(GameRuntime& runtime) {
+void SaveDebugToolController::refresh(GameRuntime&) {
     this->refresh_slots();
-}
-
-void SaveDebugToolController::on_deactivated() {
-    this->cancel_reload();
-    m_confirm->hide();
 }
 
 void SaveDebugToolController::refresh_slots() {
     auto* game = this->get_runtime();
     if (!game) return;
-    const auto active = game->active_slot();
+    const auto active = game->get_active_slot();
     debug_ui::status(*m_status, active ? "" : "Create or load a profile to enable saving and reloading.");
     m_save->set_disabled(!active);
     m_reload->set_disabled(true);
@@ -79,14 +78,64 @@ void SaveDebugToolController::refresh_slots() {
 }
 
 void SaveDebugToolController::save_now() {
+    auto* game = this->get_runtime();
+    if (!game || !game->has_profile())
+        return;
+    if (get_displayed_revision() != game->get_revision()) {
+        this->refresh_if_changed();
+        debug_ui::status(*m_status, "Profile changed. Review the current slot before saving.", true);
+        return;
+    }
+    const auto result = game->save_profile();
+    if (const auto* error = std::get_if<Error>(&result)) {
+        debug_ui::status(*m_status, debug_ui::text(error->m_message), true);
+        return;
+    }
+    refresh_slots();
+    if (m_status->get_text().is_empty())
+        debug_ui::status(*m_status, "Saved the active profile.");
 }
 
 void SaveDebugToolController::request_reload() {
+    auto* game = this->get_runtime();
+    if (!game || !game->has_profile() || m_pending)
+        return;
+    if (this->get_displayed_revision() != game->get_revision()) {
+        this->refresh_if_changed();
+        debug_ui::status(*m_status, "The profile changed. Review it before reloading.", true);
+        return;
+    }
+    m_pending = this->get_displayed_revision();
+    m_confirm->set_text("Reload slot " + godot::String::num_int64(game->get_active_slot()->m_value) + " from disk? All unsaved changes will be lost.");
+    m_confirm->popup_centered();
+    m_confirm->get_cancel_button()->grab_focus();
 }
 
 void SaveDebugToolController::confirm_reload() {
+    auto* game = this->get_runtime();
+    if (!game || !m_pending)
+        return;
+    const auto expected = *m_pending;
+    m_pending.reset();
+    const auto slot = game->get_active_slot();
+    if (!slot || game->get_revision() != expected) {
+        this->refresh_if_changed();
+        debug_ui::status(*m_status, "Profile changed. Reload canceled.", true);
+        return;
+    }
+    const auto result = game->load_profile(*slot);
+    this->refresh_if_changed();
+    if (const auto* error = std::get_if<Error>(&result))
+        debug_ui::status(*m_status, debug_ui::text(error->m_message), true);
+    else
+        debug_ui::status(*m_status, "Reloaded the active profile from disk.");
 }
 
 void SaveDebugToolController::cancel_reload() {
     m_pending.reset();
+}
+
+void SaveDebugToolController::on_deactivated() {
+    cancel_reload();
+    m_confirm->hide();
 }

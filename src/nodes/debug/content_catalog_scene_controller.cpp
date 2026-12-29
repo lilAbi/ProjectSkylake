@@ -2,18 +2,19 @@
 
 #include "util/constants.hpp"
 #include "util/conversions.hpp"
+#include "game/app/game_runtime.h"
 #include "util/engine.hpp"
 #include "util/godot_bindings.hpp"
 
-#include "godot_cpp/classes/viewport.hpp"
+#include <algorithm>
 
 namespace {
 
-    godot::String text(std::string_view value) {
+    godot::String text(const std::string_view value) {
         return godot::String::utf8(value.data(), static_cast<int64_t>(value.size()));
     }
 
-    godot::String title(std::string_view value) {
+    godot::String title(const std::string_view value) {
         return text(value).replace("_", " ").capitalize().replace("Hp", "HP");
     }
 
@@ -28,13 +29,13 @@ namespace {
         return static_cast<std::size_t>(kind);
     }
 
-    const debug::CatalogCategory& category(debug::Catalog_kind kind) {
+    const debug::CatalogCategory& category(const debug::Catalog_kind kind) {
         return debug::catalog_categories()[index_of(kind)];
     }
 
     std::string child_path(const std::string& parent, const std::string& key) {
         std::string escaped;
-        for (char c : key)
+        for (const char c : key)
             escaped += c == '~' ? "~0" : c == '/' ? "~1"
                                                   : std::string(1, c);
         return parent + "/" + escaped;
@@ -57,7 +58,6 @@ void ContentCatalogSceneController::get_godot_objects() {
     m_detail_id = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::ContentCatalogBrowser::DetailID));
     m_footer = core::gdcast<godot::Label>(this->get_node_or_null(core::labels::node::ContentCatalogBrowser::SelectionPath));
     m_back = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::ContentCatalogBrowser::BackButton));
-    m_close = core::gdcast<godot::Button>(this->get_node_or_null(core::labels::node::ContentCatalogBrowser::CloseButton));
     m_tabs = core::gdcast<godot::TabContainer>(this->get_node_or_null(core::labels::node::ContentCatalogBrowser::InspectorTabs));
     m_fields = core::gdcast<godot::RichTextLabel>(this->get_node_or_null(core::labels::node::ContentCatalogBrowser::FieldsText));
     m_references = core::gdcast<godot::RichTextLabel>(this->get_node_or_null(core::labels::node::ContentCatalogBrowser::ReferencesText));
@@ -70,64 +70,24 @@ void ContentCatalogSceneController::bind_signals() {
     core::connect_signal(m_fields, core::labels::signal::RichTextLabel::meta_clicked, callable_mp(this, &ContentCatalogSceneController::on_reference_clicked));
     core::connect_signal(m_references, core::labels::signal::RichTextLabel::meta_clicked, callable_mp(this, &ContentCatalogSceneController::on_reference_clicked));
     core::connect_signal(m_back, core::labels::signal::BaseButton::pressed, callable_mp(this, &ContentCatalogSceneController::on_back_pressed));
-    core::connect_signal(m_close, core::labels::signal::BaseButton::pressed, callable_mp(this, &ContentCatalogSceneController::on_close_pressed));
 }
 
 void ContentCatalogSceneController::_ready() {
     if (core::Engine::is_editor_active())
         return;
-    //hide node until shown
-    this->hide();
-    //disable processing on node if in debug mode
-    if (!core::Engine::is_in_debug_mode()) {
-        set_process_input(false);
-        return;
-    }
     this->get_godot_objects();
     this->bind_signals();
     //configure properties
     m_categories->set_column_expand(1, false);
     m_categories->set_column_custom_minimum_width(1, 32);
-    //build source
-    m_ready = true;
-    this->rebuild();
 }
 
-void ContentCatalogSceneController::_input(const godot::Ref<godot::InputEvent>& event) {
-    if (core::Engine::is_editor_active())
+void ContentCatalogSceneController::refresh(GameRuntime& runtime) {
+    if (m_configured)
         return;
-    if (!m_ready || event.is_null())
-        return;
-    if (event->is_action_pressed("debug_content_catalog")) {
-        m_logger->print("[ContentCatalogSceneController] F3 Pressed");
-        this->set_visible(!is_visible());
-        if (this->is_visible())
-            m_categories->grab_focus();
-        this->get_viewport()->set_input_as_handled();
-    } else if (is_visible() && event->is_action_pressed("ui_cancel")) {
-        this->hide();
-        this->get_viewport()->set_input_as_handled();
-    }
-}
-
-void ContentCatalogSceneController::configure(const ContentCatalog& catalog) {
-    m_snapshot = debug::inspect_catalog(catalog);
-    m_error.clear();
+    m_snapshot = debug::inspect_catalog(runtime.get_content_catalog());
     m_configured = true;
-    m_selection.reset();
-    m_history.clear();
-    if (m_ready)
-        rebuild();
-}
-
-void ContentCatalogSceneController::configure_error(const std::string& message) {
-    m_snapshot = {};
-    m_error = message;
-    m_configured = false;
-    m_selection.reset();
-    m_history.clear();
-    if (m_ready)
-        rebuild();
+    rebuild();
 }
 
 void ContentCatalogSceneController::rebuild() {
@@ -137,9 +97,13 @@ void ContentCatalogSceneController::rebuild() {
     auto* root = m_categories->create_item();
     for (const auto& kind : debug::catalog_categories()) {
         auto*      item = m_categories->create_item(root);
-        const auto count = std::ranges::count(m_snapshot.m_entries, kind.m_kind, [](const auto& entry) {
-            return entry.m_key.m_kind;
-        });
+        const auto count = std::ranges::count(
+            m_snapshot.m_entries,
+            kind.m_kind,
+            [](const auto& entry) {
+                return entry.m_key.m_kind;
+            }
+        );
         item->set_text(0, text(kind.m_name));
         item->set_text(1, godot::String::num_int64(count));
         item->set_selectable(1, false);
@@ -147,11 +111,15 @@ void ContentCatalogSceneController::rebuild() {
         item->set_metadata(0, static_cast<int64_t>(kind.m_kind));
         m_category_items.push_back(item);
     }
-    if (m_configured) {
-        m_summary->set_text("v" + text(m_snapshot.m_content_version) + " / " + godot::String::num_uint64(m_snapshot.m_entries.size()) + " definitions / 16 types");
-    } else {
-        m_summary->set_text("Catalog unavailable");
-    }
+    m_summary->set_text(
+        "v" +
+        text(m_snapshot.m_content_version) +
+        " / " +
+        godot::String::num_uint64(m_snapshot.m_entries.size()) +
+        " definitions / " +
+        godot::String::num_uint64(debug::catalog_categories().size()) +
+        " types"
+    );
     m_rebuilding = false;
     this->select_category(debug::Catalog_kind::classes);
 }
@@ -179,10 +147,10 @@ void ContentCatalogSceneController::select_category(debug::Catalog_kind kind) {
     this->populate_entries(kind);
     m_rebuilding = false;
     m_detail_type->set_text(text(category(kind).m_name).to_upper());
-    m_detail_name->set_text(m_configured ? "No definitions" : "Catalog unavailable");
+    m_detail_name->set_text("No definitions");
     m_detail_id->set_text("");
     m_fields->clear();
-    m_fields->add_text(m_configured ? "This category is empty." : text(m_error.empty() ? "Run the main scene to inspect its initialized catalog." : m_error));
+    m_fields->add_text("This category is empty.");
     m_references->clear();
     m_data->set_text("");
     m_tabs->set_tab_title(1, "References");
@@ -448,8 +416,4 @@ void ContentCatalogSceneController::on_back_pressed() {
     const auto previous = std::move(m_history.back());
     m_history.pop_back();
     this->select_entry(previous.m_key, previous.m_tab, false);
-}
-
-void ContentCatalogSceneController::on_close_pressed() {
-    this->hide();
 }
