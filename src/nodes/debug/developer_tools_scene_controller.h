@@ -1,6 +1,9 @@
 #ifndef PROJECTSKYLAKE_DEVELOPER_TOOLS_SCENE_CONTROLLER_H
 #define PROJECTSKYLAKE_DEVELOPER_TOOLS_SCENE_CONTROLLER_H
 
+#include "debug_tool_controller.h"
+#include "godot_cpp/classes/item_list.hpp"
+
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/input_event.hpp>
 #include <godot_cpp/core/class_db.hpp>

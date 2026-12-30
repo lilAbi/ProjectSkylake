@@ -81,17 +81,18 @@ void SaveDebugToolController::refresh_slots() {
 }
 
 void SaveDebugToolController::save_now() {
+    // Get game runtime
     auto* game = this->get_runtime();
     if (!game || !game->has_profile())
         return;
-    if (get_displayed_revision() != game->get_revision()) {
+    if (this->get_displayed_revision() != game->get_revision()) {
         this->refresh_if_changed();
         debug_ui::status(*m_status, "Profile changed. Review the current slot before saving.", true);
         return;
     }
     const auto result = game->save_profile();
     if (const auto* error = std::get_if<Error>(&result)) {
-        debug_ui::status(*m_status, debug_ui::text(error->m_message), true);
+        debug_ui::status(*m_status, godot::String(core::utils::GodotStringConverter(error->m_message)), true);
         return;
     }
     refresh_slots();
@@ -100,7 +101,8 @@ void SaveDebugToolController::save_now() {
 }
 
 void SaveDebugToolController::request_reload() {
-    auto* game = this->get_runtime();
+    // Get game runtime
+    const auto* game = this->get_runtime();
     if (!game || !game->has_profile() || m_pending)
         return;
     if (this->get_displayed_revision() != game->get_revision()) {

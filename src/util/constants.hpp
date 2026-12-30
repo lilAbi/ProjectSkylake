@@ -180,6 +180,18 @@ namespace core::inline labels {
                 constexpr inline auto SaveStatus{"%SaveStatus"};
                 constexpr inline auto RefreshSlots{"%RefreshSlots"};
             }
+
+            namespace RosterDebugToolController {
+                constexpr inline auto CharacterList{"%CharacterList"};
+                constexpr inline auto RosterCount{"%RosterCount"};
+                constexpr inline auto CharacterTitle{"%CharacterTitle"};
+                constexpr inline auto CharacterDetails{"%CharacterDetails"};
+                constexpr inline auto ClearRoster{"%ClearRoster"};
+                constexpr inline auto ClearRosterConfirmation{"%ClearRosterConfirmation"};
+                constexpr inline auto RosterStatus{"%RosterStatus"};
+            }
+
+
         }
 
     } //END OF "NODE" NAMESPACE
