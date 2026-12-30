@@ -42,19 +42,22 @@ void SaveDebugToolController::refresh(GameRuntime&) {
 }
 
 void SaveDebugToolController::refresh_slots() {
+    // Get game runtime
     auto* game = this->get_runtime();
     if (!game) return;
     const auto active = game->get_active_slot();
     debug_ui::status(*m_status, active ? "" : "Create or load a profile to enable saving and reloading.");
     m_save->set_disabled(!active);
     m_reload->set_disabled(true);
+    // Grab all current save slots and mark them inactive
     const auto result = game->get_save_service().slots();
     if (const auto* error = std::get_if<Error>(&result)) {
         for (auto* slot : m_slots)
             slot->set_text("Unavailable");
-        debug_ui::status(*m_status, debug_ui::text(error->m_message), true);
+        debug_ui::status(*m_status, godot::String(core::utils::GodotStringConverter(error->m_message)), true);
         return;
     }
+    // Enable save slots if they are valid and correctly configured
     const auto& slots = std::get<std::vector<SaveSlotInfo>>(result);
     for (std::size_t i = 0; i < m_slots.size(); ++i) {
         const SaveSlot number{static_cast<std::int32_t>(i + 1)};
@@ -65,10 +68,10 @@ void SaveDebugToolController::refresh_slots() {
         } else if (!it->m_metadata || it->m_error) {
             line += "Unreadable";
             if (it->m_error)
-                line += "    " + debug_ui::text(it->m_error->m_message);
+                line += "    " + godot::String(core::utils::GodotStringConverter(it->m_error->m_message));
         } else {
             const auto& info = *it->m_metadata;
-            line += debug_ui::text(info.m_profile_id) + "      /      Floors cleared    " + godot::String::num_int64(info.m_highest_completed.m_value);
+            line += godot::String(core::utils::GodotStringConverter(info.m_profile_id)) + "      /      Floors cleared    " + godot::String::num_int64(info.m_highest_completed.m_value);
             line += "\nSaved    " + godot::Time::get_singleton()->get_datetime_string_from_unix_time(info.m_saved_at.time_since_epoch().count(), true) + " UTC";
             if (active == number)
                 m_reload->set_disabled(false);
