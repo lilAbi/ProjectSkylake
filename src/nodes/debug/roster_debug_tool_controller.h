@@ -23,7 +23,7 @@ public:
     void _ready() override;
 
 private:
-    void refresh(GameRuntime& runtime) override;
+    void refresh(GameRuntime& game_runtime) override;
     void on_deactivated() override;
     void select_character(std::int64_t index);
     void request_clear();
